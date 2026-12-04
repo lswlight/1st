@@ -12,10 +12,10 @@
 
 1. https://dash.cloudflare.com 로그인 (유튜브 커넥터 때 쓴 계정 그대로)
 2. **Storage & Databases → D1 SQL Database → Create** → 이름 `moneybook` → Create
-3. **Compute (Workers) → Workers & Pages → Create → Worker → "Hello World"** → 이름 `moneybook-sync` → **Deploy**
+3. **Compute (Workers) → Workers & Pages → Create → Worker → "Hello World"** → 이름 `graftkorea` → **Deploy**
 4. **Edit code** → 기본 코드를 모두 지우고 이 폴더의 `worker.js` 를 통째로 붙여 넣기 → **Deploy**
 5. Worker 화면 → **Settings → Bindings → Add → D1 database** → Variable name **`DB`**, 데이터베이스 `moneybook` 선택 → **Deploy**
-6. Worker 주소 확인: `https://moneybook-sync.<내계정>.workers.dev` — 브라우저로 열어
+6. Worker 주소 확인: `https://graftkorea.<내계정>.workers.dev/health` — 브라우저로 열어
    "자동가계부 가족 공유 서버가 동작 중입니다." 가 보이면 성공입니다. 표는 첫 요청 때 자동으로 만들어집니다.
 7. 이 주소를 앱에 넣습니다: 앱 코드 `FamilySync.DEFAULT_SERVER` 에 넣고 다시 빌드하거나,
    당장은 앱 [가족] → [공유 설정] → '공유 서버 주소' 에 붙여 넣습니다.
