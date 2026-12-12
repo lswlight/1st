@@ -269,6 +269,16 @@
       ]
     },
     {
+      "id": "lookalike",
+      "category": "가품",
+      "score": 25,
+      "label": "유사품 (○○ 스타일·디자인)",
+      "patterns": [
+        "스타일\\s*[\\])]",
+        "(다이슨|에어랩|샤넬|에르메스|루이비통|구찌|프라다|디올|애플|에어팟|아이패드)\\s*(st\\b|스타일(?!\\s*(러|링|리스트))|느낌|디자인)"
+      ]
+    },
+    {
       "id": "locked",
       "category": "장물·잠금",
       "score": 25,
@@ -323,7 +333,8 @@
         "본체\\s*만",
         "케이스\\s*만",
         "(배럴|브러시|노즐|부품)\\s*(만|단품)",
-        "부품\\s*용"
+        "부품\\s*용",
+        "(에어팟|버즈|이어폰|airpods)[^\\n]{0,25}본체"
       ]
     },
     {
@@ -509,6 +520,23 @@
       ],
       "level": "위험",
       "label": "가품 표현 + 싼 가격",
+      "unless": [
+        "disclosed_defect",
+        "trusted",
+        "manner_good",
+        "official"
+      ]
+    },
+    {
+      "all": [
+        "lookalike"
+      ],
+      "any": [
+        "bait_price",
+        "low_price"
+      ],
+      "level": "위험",
+      "label": "유사품 표현 + 싼 가격",
       "unless": [
         "disclosed_defect",
         "trusted",

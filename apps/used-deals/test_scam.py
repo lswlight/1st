@@ -44,6 +44,8 @@ class TextRules(unittest.TestCase):
         "distant": ["지금 출장 중이라", "지방이라 직거래 어려워요"],
         "counterfeit": ["정품급 퀄리티", "미러급", "레플리카입니다"],
         "authenticity_unknown": ["정품 여부는 모릅니다"],
+        "lookalike": ["jmw 블로우셋 [다이슨에어랩스타일]", "샤넬 st 가방"],
+        "part_item": ["에어팟 프로2 오른쪽 유닛", "에어팟 프로 2세대 라이트닝 본체"],
         "locked": ["아이클라우드 잠김", "할부 잔여 있음", "분실폰"],
         "disclosed_defect": ["수리이력 있음", "사설 액정 교체"],
         "meet_ok": ["직거래 환영합니다"],
@@ -60,6 +62,15 @@ class TextRules(unittest.TestCase):
     def test_clean_text(self):
         s, why, look, h = scam.text_flags("깨끗하게 사용했습니다. 배터리 90%, 채팅 주세요.")
         self.assertEqual((s, why, look), (0, [], []))
+
+    def test_real_product_names_not_lookalike(self):
+        for t in ["다이슨 에어랩 멀티 스타일러", "에어랩 스타일러 컴플리트"]:
+            with self.subTest(text=t):
+                self.assertNotIn("lookalike", hits(t))
+
+    def test_combo_needs_signal(self):
+        # 조합 규칙은 신호 없이 싼 가격만으로는 '위험'이 되지 않아야 한다
+        self.assertNotEqual(level("상태 좋아요", ratio=0.6), "위험")
 
     def test_tv_is_not_telegram(self):
         self.assertNotIn("messenger", hits("삼성 텔레비전 리모컨 포함"))

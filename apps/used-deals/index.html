@@ -70,6 +70,10 @@
   .why .look a { color: #2563eb; margin-right: 6px; }
   .why button { margin-top: 4px; }
   .stat.alert b { color: #dc2626; }
+  .best { background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 14px; padding: 12px; margin-bottom: 14px; }
+  .best h2 { font-size: 15px; margin: 0 0 4px; color: #065f46; }
+  .best p { font-size: 12px; color: #047857; margin: 0 0 10px; }
+  .best .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%;
              animation: spin .8s linear infinite; margin: 0 auto 10px; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -115,7 +119,7 @@
   <div id="out"><p class="msg">찾고 싶은 물건을 검색하면 세 곳의 매물을 모아 가격순으로 보여줍니다.<br>시세(중간값)보다 20% 이상 싼 매물은 <b style="color:var(--good)">저렴</b> 표시가 붙습니다.<br>싼 매물은 판매자 이력·본문까지 검사해 <b style="color:#dc2626">사기 위험</b>을 표시합니다.</p></div>
 </main>
 <script>
-const DEFAULT_EXCLUDE = "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구";
+const DEFAULT_EXCLUDE = "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구,구매),[구매],(구매)";
 const ACCESSORY = "케이스,필름,박스만,파우치,거치대,커버,부품,액정,충전기,케이블";
 const SITE_NAME = { daangn: "당근", bunjang: "번개장터", joongna: "중고나라" };
 const $ = s => document.querySelector(s);
@@ -124,8 +128,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 let last = null;
 
 const saved = JSON.parse(localStorage.getItem("ud-settings") || "{}");
-const OLD_DEFAULT = "구합니다,구해요,구매합니다,삽니다,매입,구함,사요";
-$("#exclude").value = (!saved.exclude || saved.exclude === OLD_DEFAULT) ? DEFAULT_EXCLUDE : saved.exclude;
+const OLD_DEFAULTS = ["구합니다,구해요,구매합니다,삽니다,매입,구함,사요", "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구"];
+$("#exclude").value = (!saved.exclude || OLD_DEFAULTS.includes(saved.exclude)) ? DEFAULT_EXCLUDE : saved.exclude;
 if (saved.sort) $("#sort").value = saved.sort;
 function saveSettings() {
   localStorage.setItem("ud-settings", JSON.stringify({ exclude: $("#exclude").value, sort: $("#sort").value }));
@@ -161,20 +165,29 @@ function render() {
   const cheap = d.items.filter(i => i.tag === "저렴" && i.risk.level !== "위험");
   const risky = d.items.filter(i => i.risk.level === "위험").length;
   const caution = d.items.filter(i => i.risk.level === "주의").length;
-  const best = cheap[0];
+  const best = (d.best || []).length ? d.items[d.best[0]] : null;
   const errs = Object.entries(d.errors || {}).map(([s, m]) => `<div class="err">⚠ ${SITE_NAME[s]} 검색 실패: ${esc(m)}</div>`).join("");
   const per = Object.entries(d.per_site).map(([s, n]) => `${SITE_NAME[s]} ${n}`).join(" · ");
   $("#out").innerHTML = `
     ${errs}
     <div class="summary">
       <div class="stat"><small>시세(중간값)${d.stats.reliable ? "" : " · 편차 큼, 참고용"}</small><b>${won(Math.round(med))}</b></div>
-      <div class="stat"><small>안전한 최저가 (본품 추정)</small><b>${best ? won(best.price) : "-"}</b></div>
+      <div class="stat"><small>검사 통과 최저가</small><b>${best ? won(best.price) : "-"}</b></div>
       <div class="stat"><small>저렴 매물</small><b>${cheap.length}건</b></div>
       <div class="stat${risky ? " alert" : ""}"><small>사기 위험 ${$("#hideRisk").checked && risky ? "(숨김)" : ""} · 주의</small><b>${risky}건 · ${caution}건</b></div>
       <div class="stat"><small>매물 수 (${per}) · 판매자 검사 ${d.checked}건</small><b>${d.count}건</b></div>
     </div>
+    ${bestBlock(d)}
     ${items.length ? "" : '<p class="msg">조건에 맞는 매물이 없습니다.</p>'}
     <div class="grid">${items.map(card).join("")}</div>`;
+}
+
+function bestBlock(d) {
+  const picks = (d.best || []).map(i => d.items[i]).filter(Boolean);
+  if (!picks.length) return `<div class="best"><h2>🏆 판매자 검사를 통과한 최저가 매물이 없습니다</h2><p>싼 매물이 모두 '주의' 이상입니다. 아래 목록의 이유를 확인하세요.</p></div>`;
+  return `<div class="best"><h2>🏆 사기 검사를 통과한 가장 싼 매물</h2>
+    <p>세 곳 전체에서 판매자 이력·본문 검사가 '양호'인 매물 중 가장 싼 ${picks.length}건 (부품·부분품 제외)</p>
+    <div class="grid">${picks.map(card).join("")}</div></div>`;
 }
 
 function riskBlock(i, idx) {
@@ -202,7 +215,7 @@ function card(i) {
   const badge = r.level === "위험" ? `<span class="risk 위험">🚨 사기 위험 ${r.score}</span>`
               : r.level === "주의" ? `<span class="risk 주의">⚠ 주의 ${r.score}</span>`
               : r.checked ? `<span class="risk 양호">✓ 판매자 확인</span>` : "";
-  return `<div class="card${r.level === "위험" ? " danger" : ""}" id="c${idx}">
+  return `<div class="card${r.level === "위험" ? " danger" : ""}">
     <a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">
     <div class="thumb">
       <span class="noimg">이미지 없음</span>

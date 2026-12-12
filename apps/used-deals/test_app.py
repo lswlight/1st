@@ -1,0 +1,26 @@
+"""검색어 일치 테스트: python3 -m unittest test_app"""
+import unittest
+
+import app
+
+
+class Matches(unittest.TestCase):
+    CASES = [
+        ("아이패드 미니 6", "아이패드 미니 5 256GB", False),   # 256의 6
+        ("아이패드 미니 6", "아이패드미니6 64g", True),
+        ("아이패드 미니 6", "아이패드 미니6세대", True),
+        ("에어팟 프로 2", "에어팟프로1세대 A2190", False),      # A2190의 2
+        ("에어팟 프로 2", "에어팟 프로2 c타입", True),
+        ("아이폰 15 프로", "아이폰15프로맥스", True),
+        ("아이폰 15 프로", "아이폰 15 pro 128", False),
+        ("다이슨 에어랩", "다이슨에어랩 컴플리트", True),
+    ]
+
+    def test_cases(self):
+        for q, t, exp in self.CASES:
+            with self.subTest(q=q, t=t):
+                self.assertEqual(app.matches(q, t), exp)
+
+
+if __name__ == "__main__":
+    unittest.main()
