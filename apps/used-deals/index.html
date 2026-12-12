@@ -166,7 +166,7 @@ function render() {
   $("#out").innerHTML = `
     ${errs}
     <div class="summary">
-      <div class="stat"><small>시세(중간값)</small><b>${won(Math.round(med))}</b></div>
+      <div class="stat"><small>시세(중간값)${d.stats.reliable ? "" : " · 편차 큼, 참고용"}</small><b>${won(Math.round(med))}</b></div>
       <div class="stat"><small>안전한 최저가 (본품 추정)</small><b>${best ? won(best.price) : "-"}</b></div>
       <div class="stat"><small>저렴 매물</small><b>${cheap.length}건</b></div>
       <div class="stat${risky ? " alert" : ""}"><small>사기 위험 ${$("#hideRisk").checked && risky ? "(숨김)" : ""} · 주의</small><b>${risky}건 · ${caution}건</b></div>
@@ -178,7 +178,8 @@ function render() {
 
 function riskBlock(i, idx) {
   const r = i.risk;
-  const li = [...r.reasons.map(t => `<li class="bad">${esc(t)}</li>`), ...r.good.map(t => `<li class="ok">${esc(t)}</li>`)];
+  const fmt = x => `<b>[${esc(x.cat)}]</b> ${esc(x.text)}${x.score ? ` <small>${x.score > 0 ? "+" : ""}${x.score}</small>` : ""}`;
+  const li = [...r.reasons.map(x => `<li class="bad">${fmt(x)}</li>`), ...r.good.map(x => `<li class="ok">${fmt(x)}</li>`)];
   if (!r.checked && i.tag !== "의심") li.push(`<li style="list-style:none;margin-left:-15px">판매자 미검사 <button class="chip" data-check="${idx}">판매자 검사</button></li>`);
   let look = "";
   if (r.lookups.length) {
@@ -220,7 +221,7 @@ $("#out").addEventListener("click", async e => {
   const i = last.items[+idx];
   e.target.disabled = true; e.target.textContent = "검사 중…";
   try {
-    const p = new URLSearchParams({ site: i.site, key: i.key, title: i.title, ratio: i.ratio, tag: i.tag });
+    const p = new URLSearchParams({ site: i.site, key: i.key, title: i.title, ratio: i.ratio, tag: i.tag, price: i.price, reliable: last.stats.reliable ? 1 : 0 });
     const res = await fetch("/api/check?" + p);
     const j = await res.json();
     if (!res.ok) throw new Error(j.error);

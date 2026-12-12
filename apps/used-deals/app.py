@@ -144,6 +144,7 @@ def detail_bunjang(pid):
             "reviews": shop.get("reviewCount"), "rating": shop.get("reviewRating"),
             "sales": shop.get("salesCount"), "official": bool(shop.get("isOfficialSeller")),
             "products": d.get("shopProductCount"),
+            "meet": (d.get("product", {}).get("trade") or {}).get("inPerson"),
         },
     }
 
@@ -164,6 +165,7 @@ def detail_joongna(seq):
             "reviews": int(m.group(2)) if m else 0,
             "rating": float(m.group(1)) if m else 0,
             "safe_pay": obj.get("isSafePayment"),
+            "meet": (obj.get("tradeType") or {}).get("isMeet"),
         },
     }
 
@@ -248,6 +250,11 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
         else:
             it["tag"] = ""
     kept.sort(key=lambda i: i["price"])
+    # 시세 신뢰도: 본품 가격의 3사분위/1사분위 (가방·지갑처럼 다른 물건이 섞이면 커진다)
+    spread = (core[len(core) * 3 // 4] / core[len(core) // 4]) if len(core) >= 4 and core[len(core) // 4] else 1
+    reliable = spread <= scam.RULES["price"]["spread_limit"]
+    for it in kept:
+        it["_reliable"] = reliable
 
     # 사기 검사: 본품으로 보이는 싼 매물 상위 deep 개는 상세(판매자 이력·본문)까지 확인
     targets = [i for i in kept if i["tag"] != "의심"][:deep]
@@ -262,6 +269,7 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
     for it in kept:
         scam.assess(it, details.get(id(it)))
         it.pop("_desc", None)
+        it.pop("_reliable", None)
     risky = sum(1 for i in kept if i["risk"]["level"] == "위험")
     q1 = prices[len(prices) // 4] if prices else 0
     return {
@@ -272,7 +280,7 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
         "risky": risky,
         "checked": len(details),
         "lookup_sites": scam.RULES["lookup_sites"],
-        "stats": {"median": median, "min": prices[0] if prices else 0,
+        "stats": {"median": median, "spread": round(spread, 2), "reliable": reliable, "min": prices[0] if prices else 0,
                   "max": prices[-1] if prices else 0, "q1": q1},
         "items": kept,
         "errors": errors,
@@ -316,7 +324,9 @@ class Handler(BaseHTTPRequestHandler):
             if site not in DETAILS or not key:
                 return self._send(400, json.dumps({"error": "site/key 필요"}), "application/json")
             item = {"site": site, "title": qs.get("title", [""])[0],
-                    "ratio": float(qs.get("ratio", ["1"])[0]), "tag": qs.get("tag", [""])[0]}
+                    "ratio": float(qs.get("ratio", ["1"])[0]), "tag": qs.get("tag", [""])[0],
+                    "price": to_int(qs.get("price", [""])[0]),
+                    "_reliable": qs.get("reliable", ["1"])[0] == "1"}
             try:
                 scam.assess(item, get_detail(site, key))
             except Exception as e:
@@ -341,8 +351,8 @@ def main():
         for it in r["items"][:20]:
             rk = it["risk"]
             print(f"{it['price']:>10,}원  {it['tag']:<3} {rk['level']}{rk['score']:>3} [{it['site']}] {it['title'][:36]}  {it['url']}")
-            for why in rk["reasons"]:
-                print(f"{'':>16}- {why}")
+            for why in rk["reasons"] + rk["good"]:
+                print(f"{'':>16}- [{why['cat']}] {why['text']} ({why['score']:+d})")
         return
     srv = ThreadingHTTPServer((a.host, a.port), Handler)
     print(f"중고 최저가 찾기 실행 중 → http://localhost:{a.port}  (종료: Ctrl+C)")

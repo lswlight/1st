@@ -1,7 +1,8 @@
 """사기 의심 매물 판별. 규칙은 scam_rules.json 에 있다.
 
-점수 = 본문 위험 문구 + 가격(시세 대비) + 판매자 이력.
+점수 = 본문 문구(카테고리별) + 가격(시세 대비) + 판매자 이력 + 조합 규칙.
 판매자 이력은 상세 페이지를 가져온 매물(checked=True)에만 반영된다.
+각 이유는 {"cat": 카테고리, "text": 설명, "score": 점수} 형태로 돌려준다.
 """
 import json
 import re
@@ -10,42 +11,66 @@ from pathlib import Path
 
 RULES = json.loads((Path(__file__).resolve().parent / "scam_rules.json").read_text("utf-8"))
 _TEXT = [(r, [re.compile(p, re.I) for p in r["patterns"]]) for r in RULES["text_rules"]]
+_NEG = re.compile(RULES["negation_pattern"], re.I)
 _PHONE = re.compile(r"0\s*1\s*[016789][\s\-.]*\d{3,4}[\s\-.]*\d{4}")
 _ACCOUNT = re.compile(r"(?<!\d)\d{2,6}-\d{2,6}-\d{2,8}(?!\d)")
+_LEVEL_RANK = {"양호": 0, "주의": 1, "위험": 2}
 
 
-def text_flags(text):
-    """본문/제목에서 위험 문구를 찾는다. (점수, 위험 이유, 조회할 번호, 안심 이유)"""
+def _reason(cat, text, score):
+    return {"cat": cat, "text": text, "score": score}
+
+
+def _find(pats, text, negatable):
+    """패턴이 걸린 첫 위치를 찾는다. 부정어가 바로 뒤에 붙은 경우('카톡 안 해요')는 건너뛴다."""
+    for p in pats:
+        for m in p.finditer(text):
+            if negatable and _NEG.match(text[m.end():m.end() + 20]):
+                continue
+            return m
+    return None
+
+
+def text_flags(text, site=None):
+    """본문/제목 검사. 반환: (점수, 이유 목록, 조회할 번호, 걸린 규칙 id 집합)"""
     text = text or ""
-    score, reasons, good = 0, [], []
+    score, reasons, hits = 0, [], set()
     for rule, pats in _TEXT:
-        for p in pats:
-            m = p.search(text)
-            if m:
-                score += rule["score"]
-                (good if rule["score"] < 0 else reasons).append(
-                    f"{rule['label']} ('{m.group(0).strip()[:20]}')")
-                break
+        m = _find(pats, text, rule.get("negatable", False))
+        if not m:
+            continue
+        hits.add(rule["id"])
+        sc = rule.get("site_scores", {}).get(site, rule["score"])
+        if sc == 0:
+            continue
+        score += sc
+        reasons.append(_reason(rule["category"], f"{rule['label']} ('{m.group(0).strip()[:20]}')", sc))
     lookups = []
     for m in _PHONE.finditer(text):
         lookups.append({"type": "전화번호", "value": re.sub(r"\D", "", m.group(0))})
     for m in _ACCOUNT.finditer(text):
-        v = m.group(0)
-        if not _PHONE.fullmatch(v):
-            lookups.append({"type": "계좌번호", "value": v})
-    return score, reasons, lookups, good
+        lookups.append({"type": "계좌번호", "value": m.group(0)})
+    return score, reasons, lookups, hits
 
 
-def price_flags(ratio, tag):
-    """부품·액세서리로 분류된 초저가(tag='의심')는 가격 점수를 매기지 않는다."""
+def price_flags(ratio, tag, reliable=True, part=False):
+    """시세 대비 가격 검사.
+    - 부품·액세서리 초저가(tag='의심')와 부분품(part)은 가격 비교를 하지 않는다.
+    - 시세 편차가 크면(reliable=False) 점수를 줄이고 '미끼 가격'으로 단정하지 않는다."""
     pr = RULES["price"]
-    if tag == "의심" or ratio is None:
-        return 0, []
+    if tag == "의심" or ratio is None or part:
+        return 0, [], set()
+    pct = round((ratio - 1) * 100)
+    note = "" if reliable else " · 시세 편차가 커서 참고만"
+    f = 1 if reliable else pr["unreliable_factor"]
     if ratio < pr["bait_ratio"]:
-        return pr["bait_score"], [f"{pr['bait_label']} (시세 {round((ratio - 1) * 100)}%)"]
+        sc = round(pr["bait_score"] * f)
+        return sc, [_reason("가격", f"{pr['bait_label']} (시세 {pct}%{note})", sc)], \
+            {"bait_price"} if reliable else {"low_price"}
     if ratio < pr["low_ratio"]:
-        return pr["low_score"], [pr["low_label"]]
-    return 0, []
+        sc = round(pr["low_score"] * f)
+        return sc, [_reason("가격", f"{pr['low_label']} (시세 {pct}%{note})", sc)], {"low_price"}
+    return 0, [], set()
 
 
 def _days_since(iso):
@@ -58,85 +83,114 @@ def _days_since(iso):
         return None
 
 
-def seller_flags(site, s):
-    """판매자 정보로 점수를 매긴다. 좋은 이력은 점수를 깎는다(음수)."""
+def seller_flags(site, s, price=None, desc=None):
+    """판매자 정보 검사. 좋은 이력은 음수 점수. 반환: (점수, 이유 목록, 걸린 id 집합)"""
     r = RULES["seller"]
     if not s:
-        return 0, [], []
-    score, bad, good = 0, [], []
-    reviews = s.get("reviews")
+        return 0, [], set()
+    out, hits = [], set()
+
+    def add(hid, text, sc):
+        hits.add(hid)
+        out.append(_reason("판매자" if sc > 0 else "안심", text, sc))
+
+    reviews = s.get("reviews") or 0
     rating = s.get("rating") or 0
 
     if site == "bunjang":
         if s.get("official"):
-            score += r["official_bonus"]
-            good.append("번개장터 공식 인증 판매자")
+            add("official", "번개장터 공식 인증 판매자", r["official_bonus"])
         days = _days_since(s.get("join_date"))
         if days is not None:
             if days < r["new_account_days"]:
-                score += r["new_account_score"]
-                bad.append(f"가입 {days}일 된 새 계정")
+                add("new_account", f"가입 {days}일 된 새 계정", r["new_account_score"])
             elif days < r["young_account_days"]:
-                score += r["young_account_score"]
-                bad.append(f"가입 {days}일 (3개월 미만)")
+                add("young_account", f"가입 {days}일 (3개월 미만)", r["young_account_score"])
         if not reviews and not s.get("sales"):
-            score += r["no_history_score"]
-            bad.append("거래 후기·판매 이력 없음")
+            add("no_history", "거래 후기·판매 이력 없음", r["no_history_score"])
+            if (s.get("products") or 0) >= r["many_products_no_review"]:
+                add("many_products", f"후기 없이 매물만 {s['products']}개 올린 계정",
+                    r["many_products_no_review_score"])
 
     if site == "joongna":
         if not reviews:
-            score += r["joongna_no_review_score"]
-            bad.append("판매자 후기 없음")
+            add("no_history", "판매자 후기 없음", r["joongna_no_review_score"])
         if s.get("safe_pay") is False:
-            score += r["no_safepay_score"]
-            bad.append("안전결제 미지원")
+            add("no_safepay", "안전결제 미지원", r["no_safepay_score"])
 
     if site == "daangn":
         m = s.get("manner")
         if m is not None:
             if m < r["manner_bad"]:
-                score += r["manner_bad_score"]
-                bad.append(f"매너온도 매우 낮음 ({m}°C)")
+                add("manner_bad", f"매너온도 매우 낮음 ({m}°C)", r["manner_bad_score"])
             elif m < r["manner_low"]:
-                score += r["manner_low_score"]
-                bad.append(f"매너온도 낮음 ({m}°C)")
+                add("manner_low", f"매너온도 낮음 ({m}°C)", r["manner_low_score"])
             elif m >= r["manner_good"]:
-                score += r["manner_good_bonus"]
-                good.append(f"매너온도 {m}°C")
+                add("manner_good", f"매너온도 {m}°C", r["manner_good_bonus"])
+            elif m == r["manner_default"] and (s.get("articles") or 0) <= 1:
+                add("new_account", "기본 매너온도(36.5°C) 그대로인 새 계정 추정", r["default_manner_new_score"])
         if s.get("articles") == 1:
-            score += r["single_article_score"]
-            bad.append("판매글이 이것 하나뿐")
+            add("single_article", "판매글이 이것 하나뿐", r["single_article_score"])
 
-    if reviews and reviews >= r["bad_rating_min_reviews"] and rating and rating < r["bad_rating"]:
-        score += r["bad_rating_score"]
-        bad.append(f"평점 낮음 ({rating:.1f})")
-    if reviews and reviews >= r["trusted_reviews"] and rating >= r["trusted_rating"]:
-        score += r["trusted_bonus"]
-        good.append(f"후기 {reviews}개 · 평점 {rating:.1f}")
-    return score, bad, good
+    if s.get("meet") is False:
+        add("no_meet", "직거래 옵션 꺼짐 (택배만)", r["no_meet_score"])
+    if reviews >= r["bad_rating_min_reviews"] and rating and rating < r["bad_rating"]:
+        add("bad_rating", f"평점 낮음 ({rating:.1f})", r["bad_rating_score"])
+    if reviews >= r["trusted_reviews"] and rating >= r["trusted_rating"]:
+        add("trusted", f"후기 {reviews}개 · 평점 {rating:.1f}", r["trusted_bonus"])
+    if price and price >= r["short_desc_price"] and desc is not None and len(desc.strip()) < r["short_desc_len"]:
+        add("short_desc", "고가 제품인데 설명이 거의 없음", r["short_desc_score"])
+    return sum(x["score"] for x in out), out, hits
+
+
+def combo_flags(hits):
+    """전형적인 수법 조합. 반환: (추가 점수, 최소 등급, 이유 목록)"""
+    bonus, level, out = 0, "양호", []
+    for c in RULES["combos"]:
+        if not set(c.get("all", [])) <= hits:
+            continue
+        if c.get("any") and not (set(c["any"]) & hits):
+            continue
+        if set(c.get("unless", [])) & hits:
+            continue
+        b = c.get("bonus", 0)
+        bonus += b
+        if _LEVEL_RANK.get(c.get("level"), 0) > _LEVEL_RANK[level]:
+            level = c["level"]
+        out.append(_reason("조합", c["label"] if b else f"{c['label']} → {c.get('level')}", b))
+    return bonus, level, out
 
 
 def assess(item, detail=None):
     """item 에 risk 필드를 붙인다."""
-    text = item["title"] + "\n" + (item.get("_desc") or "")
+    desc = item.get("_desc") or ""
     seller = None
     if detail:
-        text = item["title"] + "\n" + (detail.get("description") or "")
+        desc = detail.get("description") or ""
         seller = detail.get("seller")
-    ts, treasons, lookups, tgood = text_flags(text)
-    ps, preasons = price_flags(item.get("ratio"), item.get("tag"))
-    ss, sbad, sgood = seller_flags(item["site"], seller)
-    total = max(0, ts + ps + ss)
-    # 미끼 가격 + 앱 밖 유도가 겹치면 전형적인 사기 패턴이므로 위험으로 올린다
-    if ps >= RULES["price"]["bait_score"] and ts >= 20:
-        total = max(total, RULES["levels"]["danger"])
+    site = item["site"]
+    ts, treasons, lookups, thits = text_flags(item["title"] + "\n" + desc, site)
+    ps, preasons, phits = price_flags(item.get("ratio"), item.get("tag"),
+                                      item.get("_reliable", True), "part_item" in thits)
+    ss, sreasons, shits = seller_flags(site, seller, item.get("price"), desc if detail else None)
+    allhits = thits | phits | shits
+    cb, min_level, creasons = combo_flags(allhits)
+    total = max(0, ts + ps + ss + cb)
+
     lv = RULES["levels"]
     level = "위험" if total >= lv["danger"] else "주의" if total >= lv["caution"] else "양호"
+    if _LEVEL_RANK[min_level] > _LEVEL_RANK[level]:
+        level = min_level
+        total = max(total, lv["danger"] if level == "위험" else lv["caution"])
+
+    allr = treasons + preasons + sreasons
+    if "part_item" in thits and item.get("tag") != "의심":
+        allr.append(_reason("표시", "부분품이라 완제품 시세와 비교하지 않음", 0))
     item["risk"] = {
         "score": total,
         "level": level,
-        "reasons": treasons + preasons + sbad,
-        "good": tgood + sgood,
+        "reasons": creasons + [x for x in allr if x["score"] > 0],
+        "good": [x for x in allr if x["score"] < 0 or (x["score"] == 0 and x["cat"] == "표시")],
         "lookups": lookups,
         "checked": detail is not None,
         "seller": seller,

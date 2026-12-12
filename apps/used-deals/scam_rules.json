@@ -1,89 +1,220 @@
 {
-  "_설명": "사기 의심 판별 규칙. 점수를 더해 위험도를 매긴다. 앱(APK)으로 옮길 때도 이 파일을 그대로 쓴다.",
+  "_설명": "사기 의심 판별 규칙 v2. 점수를 더해 위험도를 매기고, 조합 규칙(combos)으로 전형적인 수법은 등급을 바로 올린다. 앱(APK)으로 옮길 때도 이 파일을 그대로 쓴다.",
+  "_필드": {
+    "score": "기본 점수 (음수면 안심 신호)",
+    "site_scores": "사이트별로 다른 점수 (예: 당근에서 택배만 고집하면 더 위험)",
+    "negatable": "true면 바로 뒤에 '안 해요·불가·사절' 같은 부정어가 오면 무시 (예: '카톡 안 받아요')",
+    "score 0": "점수 없이 조합 규칙 판단용 표시만 남김",
+    "unless": "조합 규칙에서, 이 신호 중 하나라도 있으면 조합을 적용하지 않음"
+  },
   "levels": {
     "danger": 60,
     "caution": 30
   },
+  "negation_pattern": "^[\\s\\S]{0,8}?(안\\s*(해|받|합|됩|돼|함|하|드)|않|불가|사절|금지|노노|절대\\s*안|아님|아닙|아니|없(음|습|어|고)|조회|확인\\s*(완료|됨|했)|\\bno\\b|\\bx\\b|ㄴㄴ)",
   "text_rules": [
     {
       "id": "messenger",
-      "label": "카톡·텔레그램 등 외부 메신저로 대화 유도",
+      "category": "연락 우회",
       "score": 35,
+      "negatable": true,
+      "label": "카톡·텔레그램 등 앱 밖 메신저로 유도",
       "patterns": [
-        "카\\s*톡",
+        "카\\s*[.\\-_·@*]?\\s*톡",
         "카카오\\s*톡",
-        "오픈\\s*채팅",
-        "오픈\\s*톡",
+        "카카오\\s*(아이디|id)",
+        "ㅋ\\s*ㅌ\\s*(아이디|id|주|으로|로)",
+        "k\\s*톡",
+        "오픈\\s*(채팅|톡|카톡)",
         "open\\.kakao",
-        "텔레그램",
+        "텔레\\s*(그램|아이디|id|로)",
         "telegram",
-        "라인\\s*아이디",
-        "카톡\\s*아이디",
-        "톡\\s*아이디",
-        "아이디\\s*[:：]?\\s*[a-z0-9_]{4,}"
+        "라인\\s*(아이디|id)",
+        "인스타\\s*(디엠|dm|으로|로\\s*연락)",
+        "(디엠|\\bdm\\b)\\s*(주|으로|로|보내)",
+        "톡\\s*(아이디|id)",
+        "(아이디|\\bid)\\s*[:：]\\s*[a-z0-9_.]{4,}"
       ]
     },
     {
-      "id": "fake_safepay",
-      "label": "가짜 안전결제 링크 수법 문구",
-      "score": 40,
+      "id": "phone",
+      "category": "연락 우회",
+      "score": 20,
+      "label": "본문에 전화번호 노출",
       "patterns": [
-        "안전\\s*결제\\s*링크",
-        "결제\\s*링크",
-        "네이버\\s*페이\\s*안전",
-        "안전\\s*거래\\s*(사이트|링크|주소)",
-        "링크\\s*(보내|드릴|드려)",
-        "결제\\s*창\\s*(보내|드릴)"
+        "0\\s*1\\s*[016789][\\s\\-.]*\\d{3,4}[\\s\\-.]*\\d{4}",
+        "0\\s*[lI]\\s*0[\\s\\-.]*\\d{3,4}",
+        "공\\s*일\\s*공",
+        "영\\s*일\\s*영"
+      ]
+    },
+    {
+      "id": "sms",
+      "category": "연락 우회",
+      "score": 12,
+      "negatable": true,
+      "label": "문자·전화로 연락 요청",
+      "patterns": [
+        "문자\\s*(주세요|줘|로\\s*연락|남겨|부탁)",
+        "전화\\s*(주세요|로\\s*연락|문의)",
+        "연락\\s*처\\s*(남겨|주시면)"
       ]
     },
     {
       "id": "external_link",
-      "label": "본문에 외부 사이트 주소",
+      "category": "연락 우회",
       "score": 25,
+      "label": "본문에 외부 사이트 주소",
       "patterns": [
         "https?://",
         "www\\.",
         "bit\\.ly",
         "naver\\.me",
         "me2\\.do",
-        "[a-z0-9-]+\\.(com|co\\.kr|kr|net|shop|site|xyz|me)\\b"
+        "han\\.gl",
+        "[a-z0-9-]+\\.(com|co\\.kr|kr|net|shop|site|xyz|me|top|store|link)\\b"
       ]
     },
     {
-      "id": "phone",
-      "label": "본문에 전화번호 노출 (앱 밖 연락 유도)",
-      "score": 20,
+      "id": "fake_safepay",
+      "category": "결제 유도",
+      "score": 40,
+      "label": "가짜 안전결제 링크·결제창 수법",
       "patterns": [
-        "0\\s*1\\s*[016789][\\s\\-.]*\\d{3,4}[\\s\\-.]*\\d{4}",
-        "공\\s*일\\s*공"
+        "안전\\s*결제\\s*(링크|주소|url|창\\s*보내)",
+        "결제\\s*(링크|창)\\s*(보내|드릴|드려|전송)",
+        "네이버\\s*페이\\s*(안전|링크|결제창)",
+        "카카오\\s*(페이\\s*)?(안전|결제창)",
+        "안전\\s*거래\\s*(사이트|링크|주소)",
+        "링크\\s*(보내|드릴|드려)",
+        "에스크로\\s*(링크|사이트)"
       ]
     },
     {
       "id": "prepay",
-      "label": "선입금·계좌이체 요구",
+      "category": "결제 유도",
       "score": 20,
+      "negatable": true,
+      "label": "선입금·계좌이체 요구",
       "patterns": [
         "선\\s*입금",
+        "먼저\\s*입금",
         "계좌\\s*(로|번호|이체만|입금)",
-        "입금\\s*(먼저|후\\s*발송|확인\\s*후)",
+        "입금\\s*(먼저|후\\s*발송|확인\\s*후|해\\s*주시면|하시면)",
         "무통장",
         "송금\\s*(해|하시)"
+      ],
+      "site_scores": {
+        "daangn": 12
+      }
+    },
+    {
+      "id": "avoid_safepay",
+      "category": "결제 유도",
+      "score": 18,
+      "label": "안전결제 회피 유도 (이체 할인·수수료 핑계)",
+      "patterns": [
+        "이체\\s*시?\\s*\\d*\\s*(만\\s*원|천\\s*원|원)?\\s*(할인|빼|에\\s*드)",
+        "현금\\s*(거래|이체)\\s*(시|만)",
+        "수수료\\s*(아끼|빼|없이|부담|때문)",
+        "안전\\s*결제\\s*(안\\s*(돼|됩|받|해|함|합)|불가|x\\b|사절|싫|말고)",
+        "(번개|중고나라|당근)\\s*페이\\s*(안\\s*(돼|됩|받|해|함|합)|불가|x\\b|말고|사절)",
+        "페이\\s*(말고|대신|없이)"
+      ]
+    },
+    {
+      "id": "pay_app",
+      "category": "결제 유도",
+      "score": 15,
+      "label": "토스·카카오페이 송금 요구",
+      "patterns": [
+        "토스\\s*(로|송금|아이디|id)",
+        "카카오\\s*페이\\s*(로|송금)",
+        "페이\\s*송금"
+      ]
+    },
+    {
+      "id": "urgency",
+      "category": "결제 유도",
+      "score": 10,
+      "label": "다른 구매자 핑계로 입금 재촉",
+      "patterns": [
+        "다른\\s*(분|구매자|사람|분들).{0,8}(입금|대기|기다|연락|예약)",
+        "선착순\\s*(입금|결제)",
+        "먼저\\s*(입금|결제)\\s*하시는\\s*분",
+        "오늘\\s*(만|까지만)\\s*(이\\s*가격|판매|할인)"
+      ]
+    },
+    {
+      "id": "third_party",
+      "category": "결제 유도",
+      "score": 15,
+      "label": "남의 물건·남의 계좌 (삼자사기 패턴)",
+      "patterns": [
+        "(지인|친구|동생|가족|형|누나|언니|오빠|동료|와이프|남편|아는\\s*분)\\s*(분\\s*)?(계좌|명의|대신|부탁|꺼|거\\s*(올|팝|판))",
+        "대리\\s*판매",
+        "판매\\s*대행",
+        "명의\\s*(가\\s*)?(다르|다를|다름)",
+        "법인\\s*계좌"
+      ]
+    },
+    {
+      "id": "id_bait",
+      "category": "신뢰 조작",
+      "score": 15,
+      "label": "신분증 사진으로 신뢰 유도",
+      "patterns": [
+        "신분증\\s*(사진|보내|인증|첨부|드릴)",
+        "주민\\s*(등록)?증\\s*(사진|보내|인증)",
+        "면허증\\s*(사진|보내|인증)",
+        "사업자\\s*등록증\\s*(보내|첨부|드릴)"
+      ]
+    },
+    {
+      "id": "trust_claim",
+      "category": "신뢰 조작",
+      "score": 8,
+      "label": "'사기 아닙니다' 식 강조",
+      "patterns": [
+        "사기\\s*(아님|아닙니다|아니에요|절대|안\\s*칩|치지|꾼\\s*아)",
+        "믿고\\s*(거래|구매|사)",
+        "100\\s*%\\s*(믿|안전)",
+        "안심\\s*하고\\s*입금"
       ]
     },
     {
       "id": "parcel_only",
-      "label": "직거래 거절·택배거래만 고집",
+      "category": "거래 방식",
       "score": 12,
+      "site_scores": {
+        "daangn": 25
+      },
+      "label": "직거래 거절·택배거래만 고집",
       "patterns": [
         "택배\\s*(거래)?\\s*만",
-        "직거래\\s*(불가|안\\s*돼|안\\s*됩|어렵|x)",
+        "택배\\s*(로|만)\\s*(가능|거래)",
+        "직거래\\s*(불가|안\\s*돼|안\\s*됩|어렵|힘들|x)",
         "비대면\\s*(거래)?\\s*만"
       ]
     },
     {
+      "id": "distant",
+      "category": "거래 방식",
+      "score": 8,
+      "label": "먼 곳·출장 핑계로 만남 회피",
+      "patterns": [
+        "출장\\s*(중|가|이라|으로)",
+        "지방\\s*(이라|이어서|에\\s*있)",
+        "해외\\s*(에\\s*있|체류|거주)",
+        "멀어서\\s*(택배|직거래)",
+        "시간이\\s*(없어|안\\s*돼)서\\s*택배"
+      ]
+    },
+    {
       "id": "story",
-      "label": "급처 사연 (출국·입대·이민 등)",
+      "category": "거래 방식",
       "score": 6,
+      "label": "급처 사연 (출국·입대·이민 등)",
       "patterns": [
         "출국",
         "이민",
@@ -92,24 +223,114 @@
         "군인",
         "해외\\s*(발령|이주|유학)",
         "급\\s*처",
-        "급\\s*매"
+        "급\\s*매",
+        "이사\\s*(가|때문|로\\s*인해)"
       ]
     },
     {
       "id": "bulk",
-      "label": "새 제품 여러 대·다량 판매",
+      "category": "거래 방식",
       "score": 10,
+      "label": "새 제품 여러 대·다량 판매",
       "patterns": [
         "미개봉\\s*\\d+\\s*(대|개)",
         "여러\\s*대",
         "다량",
-        "재고\\s*(있|많|보유)"
+        "재고\\s*(있|많|보유)",
+        "수량\\s*(많|여유|\\d+)"
+      ]
+    },
+    {
+      "id": "counterfeit",
+      "category": "가품",
+      "score": 35,
+      "negatable": true,
+      "label": "가품 의심 표현",
+      "patterns": [
+        "정품\\s*급",
+        "미러\\s*급",
+        "미러\\s*(제품|퀄)",
+        "레플(리카)?",
+        "이미테이션",
+        "\\bs\\s*a?\\s*급\\s*(레플|미러)",
+        "커스텀\\s*급",
+        "짝퉁",
+        "1\\s*:\\s*1\\s*(제작|퀄)"
+      ]
+    },
+    {
+      "id": "authenticity_unknown",
+      "category": "가품",
+      "score": 15,
+      "label": "정품 여부 모름",
+      "patterns": [
+        "정품\\s*(여부|인지)\\s*(는\\s*)?(모름|모릅|몰라|확인\\s*(불가|못))",
+        "정가품\\s*(모름|모릅)"
+      ]
+    },
+    {
+      "id": "locked",
+      "category": "장물·잠금",
+      "score": 25,
+      "label": "잠금·분실·할부 기기 관련 (장물 위험)",
+      "patterns": [
+        "아이클라우드\\s*(잠|락|미해제)",
+        "icloud\\s*(lock|잠|락)",
+        "액티베이션\\s*락",
+        "(락|잠금)\\s*(걸린|걸림|된)",
+        "분실\\s*(폰|기기|신고)",
+        "습득",
+        "도난",
+        "임대\\s*폰",
+        "미납",
+        "할부\\s*(잔여|남)"
+      ],
+      "negatable": true
+    },
+    {
+      "id": "source_unclear",
+      "category": "장물·잠금",
+      "score": 8,
+      "label": "출처 불명",
+      "patterns": [
+        "출처\\s*(모름|불명|몰라)",
+        "주워",
+        "회사\\s*(에서\\s*)?(나온|지급|남은)"
+      ]
+    },
+    {
+      "id": "new_item",
+      "category": "표시",
+      "score": 0,
+      "label": "새 제품 주장",
+      "patterns": [
+        "미개봉",
+        "새\\s*상품",
+        "새\\s*제품",
+        "택\\s*(도\\s*)?안\\s*뗀"
+      ]
+    },
+    {
+      "id": "part_item",
+      "category": "표시",
+      "score": 0,
+      "label": "부분품 (한쪽 유닛·본체만 등) — 완제품 시세와 비교 안 함",
+      "patterns": [
+        "(왼쪽|오른쪽|좌측|우측)\\s*(유닛|이어폰|만|한쪽)?",
+        "유닛",
+        "한\\s*쪽",
+        "단품",
+        "본체\\s*만",
+        "케이스\\s*만",
+        "(배럴|브러시|노즐|부품)\\s*(만|단품)",
+        "부품\\s*용"
       ]
     },
     {
       "id": "disclosed_defect",
-      "label": "하자·수리 이력을 밝힘 (싼 이유가 설명됨)",
+      "category": "안심",
       "score": -10,
+      "label": "하자·수리 이력을 밝힘 (싼 이유가 설명됨)",
       "patterns": [
         "수리\\s*이력",
         "사설\\s*(수리|액정|교체)",
@@ -117,6 +338,49 @@
         "하자\\s*있",
         "부품\\s*용",
         "고장"
+      ]
+    },
+    {
+      "id": "meet_ok",
+      "category": "안심",
+      "score": -8,
+      "label": "직거래 가능 (만남 회피 없음)",
+      "patterns": [
+        "직거래\\s*(환영|가능|선호|우선|ok|오케이)",
+        "(역|동)\\s*(에서|근처)\\s*직거래"
+      ]
+    },
+    {
+      "id": "safepay_ok",
+      "category": "안심",
+      "score": -8,
+      "label": "안전결제 가능 명시",
+      "patterns": [
+        "안전\\s*결제[^\\n]{0,25}(가능|환영|ok|오케이|로\\s*거래)",
+        "(번개|중고나라|당근)\\s*페이\\s*(안전\\s*결제|가능|환영|ok|바로)",
+        "번개\\s*케어"
+      ]
+    },
+    {
+      "id": "proof",
+      "category": "안심",
+      "score": -5,
+      "label": "구매 증빙·실물 인증 제시",
+      "patterns": [
+        "닉네임\\s*(인증|메모)",
+        "실물\\s*인증",
+        "(구매|구입)\\s*(영수증|내역|증빙)\\s*(있|첨부|보유|드)",
+        "보증\\s*(기간|서)\\s*(남|있)"
+      ]
+    },
+    {
+      "id": "refund_guarantee",
+      "category": "안심",
+      "score": -5,
+      "label": "가품이면 환불·보상 보장",
+      "patterns": [
+        "가품\\s*(일\\s*시|시|이면|일\\s*경우|으로\\s*판정|판정)[\\s\\S]{0,15}(환불|보상)",
+        "가품[^\\n]{0,10}걱정\\s*(없|no)"
       ]
     }
   ],
@@ -126,7 +390,10 @@
     "bait_label": "시세보다 45% 이상 싼 미끼 가격 의심",
     "low_ratio": 0.7,
     "low_score": 12,
-    "low_label": "시세보다 30% 이상 저렴"
+    "low_label": "시세보다 30% 이상 저렴",
+    "spread_limit": 2.5,
+    "unreliable_factor": 0.5,
+    "_spread_설명": "본품 가격의 3사분위/1사분위가 이 값보다 크면(가방·지갑이 섞인 검색 등) 시세를 덜 믿고 가격 점수를 절반으로 줄인다"
   },
   "seller": {
     "new_account_days": 30,
@@ -134,16 +401,24 @@
     "young_account_days": 90,
     "young_account_score": 10,
     "no_history_score": 20,
+    "many_products_no_review": 10,
+    "many_products_no_review_score": 15,
     "bad_rating": 3.5,
     "bad_rating_min_reviews": 3,
     "bad_rating_score": 15,
     "joongna_no_review_score": 12,
     "no_safepay_score": 10,
+    "no_meet_score": 5,
     "manner_low": 36.5,
     "manner_low_score": 15,
     "manner_bad": 34.0,
     "manner_bad_score": 30,
+    "manner_default": 36.5,
+    "default_manner_new_score": 10,
     "single_article_score": 8,
+    "short_desc_price": 300000,
+    "short_desc_len": 15,
+    "short_desc_score": 8,
     "trusted_reviews": 20,
     "trusted_rating": 4.5,
     "trusted_bonus": -15,
@@ -151,6 +426,134 @@
     "manner_good_bonus": -10,
     "official_bonus": -20
   },
+  "combos": [
+    {
+      "all": [
+        "fake_safepay"
+      ],
+      "level": "위험",
+      "label": "가짜 안전결제 링크 수법"
+    },
+    {
+      "all": [
+        "bait_price"
+      ],
+      "any": [
+        "messenger",
+        "external_link",
+        "prepay",
+        "pay_app",
+        "avoid_safepay",
+        "phone",
+        "sms"
+      ],
+      "level": "위험",
+      "label": "미끼 가격 + 안전결제 밖 거래 유도",
+      "unless": [
+        "disclosed_defect",
+        "trusted",
+        "manner_good",
+        "official"
+      ]
+    },
+    {
+      "all": [
+        "bait_price",
+        "new_account"
+      ],
+      "level": "위험",
+      "label": "미끼 가격 + 새 계정",
+      "unless": [
+        "disclosed_defect",
+        "trusted",
+        "manner_good",
+        "official"
+      ]
+    },
+    {
+      "all": [
+        "third_party"
+      ],
+      "any": [
+        "prepay",
+        "pay_app",
+        "avoid_safepay"
+      ],
+      "level": "위험",
+      "label": "남의 물건 + 직접 입금 유도 (삼자사기)"
+    },
+    {
+      "all": [
+        "locked"
+      ],
+      "any": [
+        "bait_price",
+        "low_price"
+      ],
+      "level": "위험",
+      "label": "잠금·분실 기기를 싸게 판매 (장물 의심)",
+      "unless": [
+        "disclosed_defect",
+        "trusted",
+        "manner_good",
+        "official"
+      ]
+    },
+    {
+      "all": [
+        "counterfeit"
+      ],
+      "any": [
+        "bait_price",
+        "low_price"
+      ],
+      "level": "위험",
+      "label": "가품 표현 + 싼 가격",
+      "unless": [
+        "disclosed_defect",
+        "trusted",
+        "manner_good",
+        "official"
+      ]
+    },
+    {
+      "all": [
+        "new_item"
+      ],
+      "any": [
+        "bait_price",
+        "low_price"
+      ],
+      "bonus": 15,
+      "label": "새 제품인데 시세보다 크게 쌈",
+      "unless": [
+        "disclosed_defect",
+        "trusted",
+        "manner_good",
+        "official"
+      ]
+    },
+    {
+      "all": [
+        "id_bait"
+      ],
+      "any": [
+        "prepay",
+        "pay_app",
+        "avoid_safepay"
+      ],
+      "bonus": 20,
+      "label": "신분증 보여주며 입금 유도"
+    },
+    {
+      "all": [
+        "parcel_only",
+        "no_history"
+      ],
+      "bonus": 10,
+      "label": "후기 없는 판매자가 택배만 고집"
+    }
+  ],
   "lookup_sites": [
     {
       "name": "경찰청 사이버사기 조회",
