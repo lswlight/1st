@@ -1,0 +1,164 @@
+{
+  "_설명": "사기 의심 판별 규칙. 점수를 더해 위험도를 매긴다. 앱(APK)으로 옮길 때도 이 파일을 그대로 쓴다.",
+  "levels": {
+    "danger": 60,
+    "caution": 30
+  },
+  "text_rules": [
+    {
+      "id": "messenger",
+      "label": "카톡·텔레그램 등 외부 메신저로 대화 유도",
+      "score": 35,
+      "patterns": [
+        "카\\s*톡",
+        "카카오\\s*톡",
+        "오픈\\s*채팅",
+        "오픈\\s*톡",
+        "open\\.kakao",
+        "텔레그램",
+        "telegram",
+        "라인\\s*아이디",
+        "카톡\\s*아이디",
+        "톡\\s*아이디",
+        "아이디\\s*[:：]?\\s*[a-z0-9_]{4,}"
+      ]
+    },
+    {
+      "id": "fake_safepay",
+      "label": "가짜 안전결제 링크 수법 문구",
+      "score": 40,
+      "patterns": [
+        "안전\\s*결제\\s*링크",
+        "결제\\s*링크",
+        "네이버\\s*페이\\s*안전",
+        "안전\\s*거래\\s*(사이트|링크|주소)",
+        "링크\\s*(보내|드릴|드려)",
+        "결제\\s*창\\s*(보내|드릴)"
+      ]
+    },
+    {
+      "id": "external_link",
+      "label": "본문에 외부 사이트 주소",
+      "score": 25,
+      "patterns": [
+        "https?://",
+        "www\\.",
+        "bit\\.ly",
+        "naver\\.me",
+        "me2\\.do",
+        "[a-z0-9-]+\\.(com|co\\.kr|kr|net|shop|site|xyz|me)\\b"
+      ]
+    },
+    {
+      "id": "phone",
+      "label": "본문에 전화번호 노출 (앱 밖 연락 유도)",
+      "score": 20,
+      "patterns": [
+        "0\\s*1\\s*[016789][\\s\\-.]*\\d{3,4}[\\s\\-.]*\\d{4}",
+        "공\\s*일\\s*공"
+      ]
+    },
+    {
+      "id": "prepay",
+      "label": "선입금·계좌이체 요구",
+      "score": 20,
+      "patterns": [
+        "선\\s*입금",
+        "계좌\\s*(로|번호|이체만|입금)",
+        "입금\\s*(먼저|후\\s*발송|확인\\s*후)",
+        "무통장",
+        "송금\\s*(해|하시)"
+      ]
+    },
+    {
+      "id": "parcel_only",
+      "label": "직거래 거절·택배거래만 고집",
+      "score": 12,
+      "patterns": [
+        "택배\\s*(거래)?\\s*만",
+        "직거래\\s*(불가|안\\s*돼|안\\s*됩|어렵|x)",
+        "비대면\\s*(거래)?\\s*만"
+      ]
+    },
+    {
+      "id": "story",
+      "label": "급처 사연 (출국·입대·이민 등)",
+      "score": 6,
+      "patterns": [
+        "출국",
+        "이민",
+        "입대",
+        "파병",
+        "군인",
+        "해외\\s*(발령|이주|유학)",
+        "급\\s*처",
+        "급\\s*매"
+      ]
+    },
+    {
+      "id": "bulk",
+      "label": "새 제품 여러 대·다량 판매",
+      "score": 10,
+      "patterns": [
+        "미개봉\\s*\\d+\\s*(대|개)",
+        "여러\\s*대",
+        "다량",
+        "재고\\s*(있|많|보유)"
+      ]
+    },
+    {
+      "id": "disclosed_defect",
+      "label": "하자·수리 이력을 밝힘 (싼 이유가 설명됨)",
+      "score": -10,
+      "patterns": [
+        "수리\\s*이력",
+        "사설\\s*(수리|액정|교체)",
+        "액정\\s*(파손|깨짐|금)",
+        "하자\\s*있",
+        "부품\\s*용",
+        "고장"
+      ]
+    }
+  ],
+  "price": {
+    "bait_ratio": 0.55,
+    "bait_score": 30,
+    "bait_label": "시세보다 45% 이상 싼 미끼 가격 의심",
+    "low_ratio": 0.7,
+    "low_score": 12,
+    "low_label": "시세보다 30% 이상 저렴"
+  },
+  "seller": {
+    "new_account_days": 30,
+    "new_account_score": 25,
+    "young_account_days": 90,
+    "young_account_score": 10,
+    "no_history_score": 20,
+    "bad_rating": 3.5,
+    "bad_rating_min_reviews": 3,
+    "bad_rating_score": 15,
+    "joongna_no_review_score": 12,
+    "no_safepay_score": 10,
+    "manner_low": 36.5,
+    "manner_low_score": 15,
+    "manner_bad": 34.0,
+    "manner_bad_score": 30,
+    "single_article_score": 8,
+    "trusted_reviews": 20,
+    "trusted_rating": 4.5,
+    "trusted_bonus": -15,
+    "manner_good": 40.0,
+    "manner_good_bonus": -10,
+    "official_bonus": -20
+  },
+  "lookup_sites": [
+    {
+      "name": "경찰청 사이버사기 조회",
+      "url": "https://www.police.go.kr/www/security/cyber/cyber04.jsp"
+    },
+    {
+      "name": "더치트 사기 피해 조회",
+      "url": "https://thecheat.co.kr/"
+    }
+  ]
+}

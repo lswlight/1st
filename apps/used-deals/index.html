@@ -43,9 +43,9 @@
   .msg { color: var(--muted); padding: 30px 0; text-align: center; }
   .err { color: #b91c1c; font-size: 13px; margin-bottom: 10px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
-  a.card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  .card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
            overflow: hidden; text-decoration: none; color: inherit; transition: transform .1s, box-shadow .1s; }
-  a.card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
   .thumb { position: relative; aspect-ratio: 1; background: #eef0f3; }
   .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .thumb .noimg { position: absolute; inset: 0; display: grid; place-items: center; color: #9ca3af; font-size: 12px; }
@@ -60,6 +60,16 @@
   .vs.down { color: var(--good); } .vs.up { color: var(--muted); }
   .meta { font-size: 11.5px; color: var(--muted); }
   .status { font-size: 11px; color: #fff; background: #6b7280; border-radius: 4px; padding: 1px 5px; margin-right: 4px; }
+  .card > a { text-decoration: none; color: inherit; display: flex; flex-direction: column; flex: 1; }
+  .card.danger { border-color: #fca5a5; }
+  .risk { position: absolute; left: 8px; bottom: 8px; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 6px; }
+  .risk.위험 { background: #dc2626; color: #fff; } .risk.주의 { background: #fbbf24; color: #3b2a00; } .risk.양호 { background: rgba(255,255,255,.92); color: var(--good); }
+  .why { border-top: 1px dashed var(--line); padding: 7px 10px 9px; font-size: 11.5px; line-height: 1.45; }
+  .why ul { margin: 0; padding-left: 15px; } .why li.bad { color: #b91c1c; } .why li.ok { color: var(--good); }
+  .why .look { margin-top: 5px; color: var(--text); }
+  .why .look a { color: #2563eb; margin-right: 6px; }
+  .why button { margin-top: 4px; }
+  .stat.alert b { color: #dc2626; }
   .spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%;
              animation: spin .8s linear infinite; margin: 0 auto 10px; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -84,6 +94,7 @@
           <option value="time">최신순</option>
         </select>
       </label>
+      <label><input type="checkbox" id="hideRisk" checked>사기 위험 매물 숨기기</label>
       <label><input type="checkbox" id="showSus">초저가(부품·액세서리 의심) 보기</label>
       <details class="more">
         <summary>상세 조건</summary>
@@ -101,7 +112,7 @@
   </div>
 </header>
 <main class="wrap">
-  <div id="out"><p class="msg">찾고 싶은 물건을 검색하면 세 곳의 매물을 모아 가격순으로 보여줍니다.<br>시세(중간값)보다 20% 이상 싼 매물은 <b style="color:var(--good)">저렴</b> 표시가 붙습니다.</p></div>
+  <div id="out"><p class="msg">찾고 싶은 물건을 검색하면 세 곳의 매물을 모아 가격순으로 보여줍니다.<br>시세(중간값)보다 20% 이상 싼 매물은 <b style="color:var(--good)">저렴</b> 표시가 붙습니다.<br>싼 매물은 판매자 이력·본문까지 검사해 <b style="color:#dc2626">사기 위험</b>을 표시합니다.</p></div>
 </main>
 <script>
 const DEFAULT_EXCLUDE = "구합니다,구해요,구매합니다,삽니다,매입,구함,사요";
@@ -140,12 +151,15 @@ $("#recent").addEventListener("click", e => {
 function render() {
   if (!last) return;
   const d = last, med = d.stats.median;
-  let items = d.items.filter(i => $("#showSus").checked || i.tag !== "의심");
+  let items = d.items.filter(i => ($("#showSus").checked || i.tag !== "의심")
+                                && !($("#hideRisk").checked && i.risk.level === "위험"));
   const sort = $("#sort").value;
   if (sort === "deal") items.sort((a, b) => a.ratio - b.ratio);
   else if (sort === "time") items.sort((a, b) => new Date(b.time || 0) - new Date(a.time || 0));
   else items.sort((a, b) => a.price - b.price);
-  const cheap = d.items.filter(i => i.tag === "저렴");
+  const cheap = d.items.filter(i => i.tag === "저렴" && i.risk.level !== "위험");
+  const risky = d.items.filter(i => i.risk.level === "위험").length;
+  const caution = d.items.filter(i => i.risk.level === "주의").length;
   const best = cheap[0];
   const errs = Object.entries(d.errors || {}).map(([s, m]) => `<div class="err">⚠ ${SITE_NAME[s]} 검색 실패: ${esc(m)}</div>`).join("");
   const per = Object.entries(d.per_site).map(([s, n]) => `${SITE_NAME[s]} ${n}`).join(" · ");
@@ -153,32 +167,66 @@ function render() {
     ${errs}
     <div class="summary">
       <div class="stat"><small>시세(중간값)</small><b>${won(Math.round(med))}</b></div>
-      <div class="stat"><small>본품 추정 최저가</small><b>${best ? won(best.price) : "-"}</b></div>
+      <div class="stat"><small>안전한 최저가 (본품 추정)</small><b>${best ? won(best.price) : "-"}</b></div>
       <div class="stat"><small>저렴 매물</small><b>${cheap.length}건</b></div>
-      <div class="stat"><small>매물 수 (${per})</small><b>${d.count}건</b></div>
+      <div class="stat${risky ? " alert" : ""}"><small>사기 위험 ${$("#hideRisk").checked && risky ? "(숨김)" : ""} · 주의</small><b>${risky}건 · ${caution}건</b></div>
+      <div class="stat"><small>매물 수 (${per}) · 판매자 검사 ${d.checked}건</small><b>${d.count}건</b></div>
     </div>
     ${items.length ? "" : '<p class="msg">조건에 맞는 매물이 없습니다.</p>'}
     <div class="grid">${items.map(card).join("")}</div>`;
 }
 
+function riskBlock(i, idx) {
+  const r = i.risk;
+  const li = [...r.reasons.map(t => `<li class="bad">${esc(t)}</li>`), ...r.good.map(t => `<li class="ok">${esc(t)}</li>`)];
+  if (!r.checked && i.tag !== "의심") li.push(`<li style="list-style:none;margin-left:-15px">판매자 미검사 <button class="chip" data-check="${idx}">판매자 검사</button></li>`);
+  let look = "";
+  if (r.lookups.length) {
+    const sites = (last.lookup_sites || []).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join("");
+    look = `<div class="look">${r.lookups.map(l => `${esc(l.type)} <b>${esc(l.value)}</b>`).join(", ")}<br>→ 거래 전 조회: ${sites}</div>`;
+  }
+  if (!li.length && !look) return "";
+  return `<div class="why">${li.length ? `<ul>${li.join("")}</ul>` : ""}${look}</div>`;
+}
+
 function card(i) {
+  const idx = last.items.indexOf(i);
   const pct = Math.round((i.ratio - 1) * 100);
   const vs = pct < 0 ? `<span class="vs down">시세 ${pct}%</span>` : pct > 0 ? `<span class="vs up">+${pct}%</span>` : "";
   const tag = i.tag === "저렴" ? '<span class="tag cheap">저렴</span>' : i.tag === "의심" ? '<span class="tag sus">부품/액세서리?</span>' : "";
   const st = i.status && i.status !== "판매중" ? `<span class="status">${esc(i.status)}</span>` : "";
   const meta = [SITE_NAME[i.site], i.location, timeAgo(i.time)].filter(Boolean).join(" · ");
-  return `<a class="card" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">
+  const r = i.risk;
+  const badge = r.level === "위험" ? `<span class="risk 위험">🚨 사기 위험 ${r.score}</span>`
+              : r.level === "주의" ? `<span class="risk 주의">⚠ 주의 ${r.score}</span>`
+              : r.checked ? `<span class="risk 양호">✓ 판매자 확인</span>` : "";
+  return `<div class="card${r.level === "위험" ? " danger" : ""}" id="c${idx}">
+    <a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">
     <div class="thumb">
       <span class="noimg">이미지 없음</span>
       ${i.image ? `<img src="${esc(i.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
-      <span class="site ${i.site}">${SITE_NAME[i.site]}</span>${tag}
+      <span class="site ${i.site}">${SITE_NAME[i.site]}</span>${tag}${badge}
     </div>
     <div class="body">
       <div class="title">${st}${esc(i.title)}</div>
       <div><span class="price">${won(i.price)}</span>${vs}</div>
       <div class="meta">${esc(meta)}</div>
-    </div></a>`;
+    </div></a>${riskBlock(i, idx)}</div>`;
 }
+
+$("#out").addEventListener("click", async e => {
+  const idx = e.target.dataset.check;
+  if (idx === undefined) return;
+  const i = last.items[+idx];
+  e.target.disabled = true; e.target.textContent = "검사 중…";
+  try {
+    const p = new URLSearchParams({ site: i.site, key: i.key, title: i.title, ratio: i.ratio, tag: i.tag });
+    const res = await fetch("/api/check?" + p);
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error);
+    i.risk = j; render();
+  } catch (err) { e.target.textContent = "실패: " + err.message; }
+});
 
 async function search() {
   const q = $("#q").value.trim();
@@ -203,6 +251,7 @@ async function search() {
 $("#f").addEventListener("submit", e => { e.preventDefault(); search(); });
 $("#sort").addEventListener("change", () => { saveSettings(); render(); });
 $("#showSus").addEventListener("change", render);
+$("#hideRisk").addEventListener("change", render);
 $("#addAcc").addEventListener("click", () => {
   const cur = new Set($("#exclude").value.split(",").map(s => s.trim()).filter(Boolean));
   ACCESSORY.split(",").forEach(w => cur.add(w));

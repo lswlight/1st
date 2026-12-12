@@ -15,6 +15,8 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import scam
+
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 TIMEOUT = 15
@@ -56,6 +58,7 @@ def search_bunjang(q):
             "price": to_int(p.get("price")),
             "image": img,
             "url": f"https://m.bunjang.co.kr/products/{p['pid']}",
+            "key": str(p["pid"]),
             "location": "",
             "time": p.get("updatedAt", ""),
             "status": "판매중" if p.get("status") == "SELLING" else "예약/완료",
@@ -80,6 +83,8 @@ def search_daangn(q):
             "price": to_int(a.get("price")),
             "image": a.get("thumbnail") or "",
             "url": "https://www.daangn.com" + a.get("href", ""),
+            "key": a.get("href", ""),
+            "_desc": a.get("content") or "",
             "location": (a.get("region") or {}).get("name", ""),
             "time": a.get("boostedAt") or a.get("createdAt", ""),
             "status": status_map.get(a.get("status"), a.get("status", "")),
@@ -112,6 +117,7 @@ def search_joongna(q):
             "price": to_int(p.get("price")),
             "image": img,
             "url": f"https://web.joongna.com/product/{p['seq']}",
+            "key": str(p["seq"]),
             "location": p.get("mainLocationName") or "",
             "time": (p.get("sortDate") or "").replace(" ", "T") + "+09:00" if p.get("sortDate") else "",
             "status": state_map.get(p.get("state"), "판매중"),
@@ -122,6 +128,72 @@ def search_joongna(q):
 SITES = {"daangn": search_daangn, "bunjang": search_bunjang, "joongna": search_joongna}
 
 
+# ───────────────────────── 상세(판매자 정보) ─────────────────────────
+def _rsc_payload(html):
+    chunks = re.findall(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)', html)
+    return "".join(json.loads(c) for c in chunks)
+
+
+def detail_bunjang(pid):
+    d = json.loads(http_get(f"https://api.bunjang.co.kr/api/pms/v1/products/{pid}/detail/web"))["data"]
+    shop = d.get("shop") or {}
+    return {
+        "description": d.get("product", {}).get("description", ""),
+        "seller": {
+            "name": shop.get("name"), "join_date": shop.get("joinDate"),
+            "reviews": shop.get("reviewCount"), "rating": shop.get("reviewRating"),
+            "sales": shop.get("salesCount"), "official": bool(shop.get("isOfficialSeller")),
+            "products": d.get("shopProductCount"),
+        },
+    }
+
+
+def detail_joongna(seq):
+    p = _rsc_payload(http_get(f"https://web.joongna.com/product/{seq}"))
+    i = p.find('"productSeq":' + str(seq))
+    if i < 0:
+        i = p.find('"productSeq":"%s"' % seq)
+    obj = {}
+    if i >= 0:
+        obj, _ = json.JSONDecoder().raw_decode(p, p.rfind("{", 0, i))
+    m = re.search(r'"aggregateRating":\{[^}]*"ratingValue":([\d.]+),"reviewCount":(\d+)', p)
+    return {
+        "description": obj.get("productDescription", ""),
+        "seller": {
+            "name": obj.get("nickName"),
+            "reviews": int(m.group(2)) if m else 0,
+            "rating": float(m.group(1)) if m else 0,
+            "safe_pay": obj.get("isSafePayment"),
+        },
+    }
+
+
+def detail_daangn(href):
+    html = http_get("https://www.daangn.com" + href)
+    j = html.find('"seller":{"id"')
+    seller = {}
+    if j >= 0:
+        o, _ = json.JSONDecoder().raw_decode(html, j + 9)
+        seller = {"name": o.get("nickname"), "manner": o.get("score"),
+                  "articles": len(o.get("articles") or [])}
+    c = re.search(r'"content":("(?:[^"\\]|\\.)*")', html)
+    return {"description": json.loads(c.group(1)) if c else "", "seller": seller}
+
+
+DETAILS = {"daangn": detail_daangn, "bunjang": detail_bunjang, "joongna": detail_joongna}
+_cache = {}
+
+
+def get_detail(site, key):
+    ck = (site, key)
+    hit = _cache.get(ck)
+    if hit and time.time() - hit[0] < 600:
+        return hit[1]
+    d = DETAILS[site](key)
+    _cache[ck] = (time.time(), d)
+    return d
+
+
 # ───────────────────────── 가격 분석 ─────────────────────────
 def matches(q, title):
     """검색어의 모든 단어가 제목에 들어 있는지(띄어쓰기·대소문자 무시)."""
@@ -129,7 +201,7 @@ def matches(q, title):
     return all(tok in t for tok in q.lower().split())
 
 
-def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True):
+def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, deep=30):
     results, errors = [], {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
         futs = {ex.submit(SITES[s], q): s for s in sites if s in SITES}
@@ -176,12 +248,30 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True):
         else:
             it["tag"] = ""
     kept.sort(key=lambda i: i["price"])
+
+    # 사기 검사: 본품으로 보이는 싼 매물 상위 deep 개는 상세(판매자 이력·본문)까지 확인
+    targets = [i for i in kept if i["tag"] != "의심"][:deep]
+    details = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+        futs = {ex.submit(get_detail, i["site"], i["key"]): id(i) for i in targets}
+        for f in concurrent.futures.as_completed(futs):
+            try:
+                details[futs[f]] = f.result()
+            except Exception:
+                pass
+    for it in kept:
+        scam.assess(it, details.get(id(it)))
+        it.pop("_desc", None)
+    risky = sum(1 for i in kept if i["risk"]["level"] == "위험")
     q1 = prices[len(prices) // 4] if prices else 0
     return {
         "query": q,
         "count": len(kept),
         "raw_count": len(results),
         "per_site": counts,
+        "risky": risky,
+        "checked": len(details),
+        "lookup_sites": scam.RULES["lookup_sites"],
         "stats": {"median": median, "min": prices[0] if prices else 0,
                   "max": prices[-1] if prices else 0, "q1": q1},
         "items": kept,
@@ -220,6 +310,19 @@ class Handler(BaseHTTPRequestHandler):
                           qs.get("sold", ["0"])[0] == "1",
                           qs.get("strict", ["1"])[0] == "1")
             return self._send(200, json.dumps(res, ensure_ascii=False), "application/json; charset=utf-8")
+        if u.path == "/api/check":
+            qs = urllib.parse.parse_qs(u.query)
+            site, key = qs.get("site", [""])[0], qs.get("key", [""])[0]
+            if site not in DETAILS or not key:
+                return self._send(400, json.dumps({"error": "site/key 필요"}), "application/json")
+            item = {"site": site, "title": qs.get("title", [""])[0],
+                    "ratio": float(qs.get("ratio", ["1"])[0]), "tag": qs.get("tag", [""])[0]}
+            try:
+                scam.assess(item, get_detail(site, key))
+            except Exception as e:
+                return self._send(502, json.dumps({"error": f"상세 조회 실패: {e}"}, ensure_ascii=False),
+                                  "application/json; charset=utf-8")
+            return self._send(200, json.dumps(item["risk"], ensure_ascii=False), "application/json; charset=utf-8")
         self._send(404, "not found", "text/plain")
 
     def log_message(self, fmt, *args):
@@ -236,7 +339,10 @@ def main():
         r = analyze(a.cli, list(SITES), BUYING_WORDS, None, None, False)
         print(f"'{a.cli}' {r['count']}건, 중간값 {r['stats']['median']:,.0f}원  {r['errors'] or ''}")
         for it in r["items"][:20]:
-            print(f"{it['price']:>10,}원  {it['tag']:<3} [{it['site']}] {it['title'][:40]}  {it['url']}")
+            rk = it["risk"]
+            print(f"{it['price']:>10,}원  {it['tag']:<3} {rk['level']}{rk['score']:>3} [{it['site']}] {it['title'][:36]}  {it['url']}")
+            for why in rk["reasons"]:
+                print(f"{'':>16}- {why}")
         return
     srv = ThreadingHTTPServer((a.host, a.port), Handler)
     print(f"중고 최저가 찾기 실행 중 → http://localhost:{a.port}  (종료: Ctrl+C)")
