@@ -22,8 +22,9 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 TIMEOUT = 15
 HERE = Path(__file__).resolve().parent
 
-# 판매글이 아닌 '삽니다' 글을 거르는 기본 단어
-BUYING_WORDS = ["구합니다", "구해요", "구매합니다", "삽니다", "매입", "구함", "사요"]
+# 판매글이 아닌 '삽니다'·'교환 원해요' 글을 거르는 기본 단어
+BUYING_WORDS = ["구합니다", "구해요", "구매합니다", "삽니다", "매입", "구함", "사요",
+                "교환 원", "교환원", "[교환]", "교환만", "교환 구", "교환구"]
 
 
 def http_get(url, headers=None):

@@ -115,7 +115,7 @@
   <div id="out"><p class="msg">찾고 싶은 물건을 검색하면 세 곳의 매물을 모아 가격순으로 보여줍니다.<br>시세(중간값)보다 20% 이상 싼 매물은 <b style="color:var(--good)">저렴</b> 표시가 붙습니다.<br>싼 매물은 판매자 이력·본문까지 검사해 <b style="color:#dc2626">사기 위험</b>을 표시합니다.</p></div>
 </main>
 <script>
-const DEFAULT_EXCLUDE = "구합니다,구해요,구매합니다,삽니다,매입,구함,사요";
+const DEFAULT_EXCLUDE = "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구";
 const ACCESSORY = "케이스,필름,박스만,파우치,거치대,커버,부품,액정,충전기,케이블";
 const SITE_NAME = { daangn: "당근", bunjang: "번개장터", joongna: "중고나라" };
 const $ = s => document.querySelector(s);
@@ -124,7 +124,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 let last = null;
 
 const saved = JSON.parse(localStorage.getItem("ud-settings") || "{}");
-$("#exclude").value = saved.exclude ?? DEFAULT_EXCLUDE;
+const OLD_DEFAULT = "구합니다,구해요,구매합니다,삽니다,매입,구함,사요";
+$("#exclude").value = (!saved.exclude || saved.exclude === OLD_DEFAULT) ? DEFAULT_EXCLUDE : saved.exclude;
 if (saved.sort) $("#sort").value = saved.sort;
 function saveSettings() {
   localStorage.setItem("ud-settings", JSON.stringify({ exclude: $("#exclude").value, sort: $("#sort").value }));
