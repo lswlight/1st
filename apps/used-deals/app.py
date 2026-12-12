@@ -45,8 +45,10 @@ def to_int(v):
 PRICE_PAGES = 3  # 낮은가격순으로 더 볼 페이지 수 (번개장터·중고나라)
 
 
-def _bunjang_page(q, sort, cursor=None):
+def _bunjang_page(q, sort, cursor=None, min_price=None):
     params = {"policyKey": "pw.product.keyword", "q": q, "sort": sort, "size": 60}
+    if min_price:
+        params["minPrice"] = int(min_price)
     if cursor:
         params["cursor"] = cursor
     data = json.loads(http_get("https://api.bunjang.co.kr/api/search/v8/web/search?"
@@ -73,13 +75,18 @@ def _bunjang_page(q, sort, cursor=None):
 
 
 def search_bunjang(q):
-    """정확도순 1페이지(시세 계산용 표본) + 낮은가격순 여러 페이지(최저가 탐색용)."""
+    """정확도순 1페이지 (시세 계산용 표본)."""
     items, _ = _bunjang_page(q, "score")
     for it in items:
         it["_sample"] = True
-    cursor = None
+    return items
+
+
+def cheap_bunjang(q, min_price):
+    """부품 기준선 이상 가격만 낮은가격순으로 여러 페이지 (최저가 탐색용)."""
+    items, cursor = [], None
     for _ in range(PRICE_PAGES):
-        page, cursor = _bunjang_page(q, "price_asc", cursor)
+        page, cursor = _bunjang_page(q, "price_asc", cursor, min_price)
         items += page
         if not cursor:
             break
@@ -114,8 +121,9 @@ def search_daangn(q):
 
 
 # ───────────────────────── 중고나라 ─────────────────────────
-def _joongna_page(q, sort=None, page=1):
-    params = {k: v for k, v in {"sort": sort, "page": page if page > 1 else None}.items() if v}
+def _joongna_page(q, sort=None, page=1, min_price=None):
+    params = {k: v for k, v in {"sort": sort, "page": page if page > 1 else None,
+                                "minPrice": int(min_price) if min_price else None}.items() if v}
     url = "https://web.joongna.com/search/" + urllib.parse.quote(q) + ("?" + urllib.parse.urlencode(params) if params else "")
     html = http_get(url)
     # Next.js RSC 조각(self.__next_f.push([1,"..."]))을 이어 붙여 원문 JSON을 복원
@@ -148,22 +156,25 @@ def _joongna_page(q, sort=None, page=1):
 
 
 def search_joongna(q):
-    """추천순 1페이지(표본) + 낮은가격순 여러 페이지를 동시에 가져온다."""
-    with concurrent.futures.ThreadPoolExecutor(max_workers=PRICE_PAGES + 1) as ex:
-        first = ex.submit(_joongna_page, q)
-        rest = [ex.submit(_joongna_page, q, "PRICE_ASC_SORT", p) for p in range(1, PRICE_PAGES + 1)]
-        items = first.result()
-        for it in items:
-            it["_sample"] = True
-        for f in rest:
-            try:
-                items += f.result()
-            except Exception:
-                pass
+    """추천순 1페이지 (시세 계산용 표본)."""
+    items = _joongna_page(q)
+    for it in items:
+        it["_sample"] = True
+    return items
+
+
+def cheap_joongna(q, min_price):
+    """부품 기준선 이상 가격만 낮은가격순으로 여러 페이지를 동시에."""
+    items = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=PRICE_PAGES) as ex:
+        for f in [ex.submit(_joongna_page, q, "PRICE_ASC_SORT", p, min_price) for p in range(1, PRICE_PAGES + 1)]:
+            items += f.result()
     return items
 
 
 SITES = {"daangn": search_daangn, "bunjang": search_bunjang, "joongna": search_joongna}
+# 당근 웹은 정렬·다음 페이지를 지원하지 않아 표본 검색만 한다
+CHEAP = {"bunjang": cheap_bunjang, "joongna": cheap_joongna}
 
 
 # ───────────────────────── 상세(판매자 정보) ─────────────────────────
@@ -241,14 +252,15 @@ def matches(q, title):
     for tok in q.lower().split():
         if tok.isdigit():
             # '미니 6'이 '256GB'의 6에, '프로 2'가 'A2190'의 2에 걸리지 않도록 숫자 앞뒤를 확인
-            if not re.search(r"(?<!\d)" + re.escape(tok) + r"(?!\d)", title.lower()):
+            # 날짜(21.1.15)·버전(15.2)의 숫자도 제외
+            if not re.search(r"(?<![\d.])" + re.escape(tok) + r"(?!\.?\d)", title.lower()):
                 return False
         elif tok not in t:
             return False
     return True
 
 
-def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, deep=30):
+def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, deep=36):
     results, errors = [], {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
         futs = {ex.submit(SITES[s], q): s for s in sites if s in SITES}
@@ -258,6 +270,25 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
                 results.extend(f.result())
             except Exception as e:  # 한 사이트가 실패해도 나머지는 보여준다
                 errors[s] = f"{type(e).__name__}: {e}"
+
+    # 2단계: 표본으로 부품 기준선(시세의 35%)을 구하고, 그 이상 가격만 낮은가격순으로 더 본다.
+    # 0원부터 보면 앞 페이지가 케이스·필름으로 채워져 본품 최저가에 닿지 못한다 (아이폰은 5페이지 내내 케이스).
+    words0 = [w for w in exclude if w]
+    sp = sorted(i["price"] for i in results if i["price"] and i["price"] > 0
+                and not any(w in i["title"] for w in words0) and (not strict or matches(q, i["title"])))
+    floor = 0
+    if sp:
+        m0 = statistics.median(sp)
+        core0 = [p for p in sp if p >= m0 * 0.35]
+        floor = int(statistics.median(core0) * 0.35) if core0 else 0
+    floor = max(floor, min_price or 0)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+        futs = {ex.submit(CHEAP[s], q, floor): s for s in sites if s in CHEAP and s not in errors}
+        for f in concurrent.futures.as_completed(futs):
+            try:
+                results.extend(f.result())
+            except Exception as e:
+                errors.setdefault(futs[f], f"낮은가격순 검색 실패 {type(e).__name__}: {e}")
 
     # 정확도순과 낮은가격순에 같은 매물이 겹치면 하나로 합친다 (표본 표시는 유지)
     uniq = {}
@@ -314,9 +345,14 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
         it["_reliable"] = reliable
 
     # 사기 검사: 본품으로 보이는 싼 매물 상위 deep 개는 상세(판매자 이력·본문)까지 확인
-    # 부분품(한쪽 유닛·충전 케이스 등)은 빼고 완제품 위주로 검사 대상을 고른다
-    targets = [i for i in kept if i["tag"] != "의심"
-               and "part_item" not in scam.text_flags(i["title"])[3]][:deep]
+    # 부분품·액세서리·여러 모델 나열 글은 빼고 완제품 위주로 검사 대상을 고른다
+    # 두 구간을 나눠 검사한다: 미끼 가격 구간(사기 표시용) + 추천 가능 구간(최저가 추천용)
+    whole = [i for i in kept if i["tag"] != "의심"
+             and not (scam.text_flags(i["title"])[3] & scam.NOT_WHOLE)]
+    bait_r = scam.RULES["price"]["bait_ratio"]
+    n_bait = deep // 2
+    targets = [i for i in whole if i["ratio"] < bait_r][:n_bait]
+    targets += [i for i in whole if i["ratio"] >= bait_r][:deep - len(targets)]
     details = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
         futs = {ex.submit(get_detail, i["site"], i["key"]): id(i) for i in targets}
@@ -332,8 +368,12 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
         it.pop("_sample", None)
     risky = sum(1 for i in kept if i["risk"]["level"] == "위험")
     # 가장 싼 '안전' 매물: 판매자 검사를 마쳤고 양호, 부품·부분품이 아닌 것
+    # 고장·하자를 밝힌 매물은 정상품 최저가와 비교가 안 되므로 뺀다
     best = [i for i in kept if i["tag"] != "의심" and i["risk"]["checked"] and i["risk"]["level"] == "양호"
-            and not any(g["cat"] == "표시" for g in i["risk"]["good"])][:3]
+            and not any(g["cat"] == "표시" for g in i["risk"]["good"])
+            and not any("하자" in g["text"] for g in i["risk"]["good"])
+            # 미끼 가격 수준(시세의 55% 미만)은 다른 검사를 통과해도 추천하지 않는다
+            and i["ratio"] >= scam.RULES["price"]["bait_ratio"]][:3]
     q1 = prices[len(prices) // 4] if prices else 0
     return {
         "query": q,
@@ -342,6 +382,7 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
         "per_site": counts,
         "risky": risky,
         "best": [kept.index(i) for i in best],
+        "price_floor": floor,
         "checked": len(details),
         "lookup_sites": scam.RULES["lookup_sites"],
         "stats": {"median": median, "spread": round(spread, 2), "reliable": reliable, "min": prices[0] if prices else 0,

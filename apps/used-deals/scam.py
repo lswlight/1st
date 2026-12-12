@@ -15,6 +15,8 @@ _NEG = re.compile(RULES["negation_pattern"], re.I)
 _PHONE = re.compile(r"0\s*1\s*[016789][\s\-.]*\d{3,4}[\s\-.]*\d{4}")
 _ACCOUNT = re.compile(r"(?<!\d)\d{2,6}-\d{2,6}-\d{2,8}(?!\d)")
 _LEVEL_RANK = {"양호": 0, "주의": 1, "위험": 2}
+NOT_WHOLE = set(RULES["not_whole"])  # 완제품이 아닌 표시 (부분품·액세서리·여러 모델 나열)
+_LABEL = {r["id"]: r["label"] for r in RULES["text_rules"]}
 
 
 def _reason(cat, text, score):
@@ -31,12 +33,14 @@ def _find(pats, text, negatable):
     return None
 
 
-def text_flags(text, site=None):
-    """본문/제목 검사. 반환: (점수, 이유 목록, 조회할 번호, 걸린 규칙 id 집합)"""
+def text_flags(text, site=None, title=None):
+    """본문/제목 검사. 반환: (점수, 이유 목록, 조회할 번호, 걸린 규칙 id 집합)
+    scope='title' 규칙은 title 에만 적용한다 (title 이 없으면 text 전체를 제목으로 본다)."""
     text = text or ""
     score, reasons, hits = 0, [], set()
     for rule, pats in _TEXT:
-        m = _find(pats, text, rule.get("negatable", False))
+        target = (title if title is not None else text) if rule.get("scope") == "title" else text
+        m = _find(pats, target, rule.get("negatable", False))
         if not m:
             continue
         hits.add(rule["id"])
@@ -169,9 +173,9 @@ def assess(item, detail=None):
         desc = detail.get("description") or ""
         seller = detail.get("seller")
     site = item["site"]
-    ts, treasons, lookups, thits = text_flags(item["title"] + "\n" + desc, site)
+    ts, treasons, lookups, thits = text_flags(item["title"] + "\n" + desc, site, item["title"])
     ps, preasons, phits = price_flags(item.get("ratio"), item.get("tag"),
-                                      item.get("_reliable", True), "part_item" in thits)
+                                      item.get("_reliable", True), bool(thits & NOT_WHOLE))
     ss, sreasons, shits = seller_flags(site, seller, item.get("price"), desc if detail else None)
     allhits = thits | phits | shits
     cb, min_level, creasons = combo_flags(allhits)
@@ -184,8 +188,9 @@ def assess(item, detail=None):
         total = max(total, lv["danger"] if level == "위험" else lv["caution"])
 
     allr = treasons + preasons + sreasons
-    if "part_item" in thits and item.get("tag") != "의심":
-        allr.append(_reason("표시", "부분품이라 완제품 시세와 비교하지 않음", 0))
+    if item.get("tag") != "의심":
+        for hid in sorted(thits & NOT_WHOLE):
+            allr.append(_reason("표시", _LABEL[hid], 0))
     item["risk"] = {
         "score": total,
         "level": level,

@@ -45,8 +45,8 @@ class TextRules(unittest.TestCase):
         "counterfeit": ["정품급 퀄리티", "미러급", "레플리카입니다"],
         "authenticity_unknown": ["정품 여부는 모릅니다"],
         "lookalike": ["jmw 블로우셋 [다이슨에어랩스타일]", "샤넬 st 가방"],
-        "part_item": ["에어팟 프로2 오른쪽 유닛", "에어팟 프로 2세대 라이트닝 본체"],
-        "locked": ["아이클라우드 잠김", "할부 잔여 있음", "분실폰"],
+        "part_item": ["에어팟 프로2 오른쪽 유닛", "에어팟 프로 2세대 라이트닝 본체", "[정품] 프로 2세대 8핀 본체 에어팟"],
+        "locked": ["아이클라우드 잠김", "할부 잔여 있음", "분실폰", "아이폰15 프로맥스 1TB 잠금", "잠금폰 판매"],
         "disclosed_defect": ["수리이력 있음", "사설 액정 교체"],
         "meet_ok": ["직거래 환영합니다"],
         "safepay_ok": ["안전결제 가능해요", "번개페이 환영"],
@@ -120,6 +120,31 @@ class RealFalsePositives(unittest.TestCase):
 
     def test_defect_disclosed_blocks_bait_combo(self):
         self.assertNotEqual(level("본체 고장, 통교체 필요. 문자 주세요", ratio=0.5), "위험")
+
+
+class NotWholeProduct(unittest.TestCase):
+    """완제품이 아닌 글: 가격 비교·최저가 추천에서 빠져야 한다 (실제 매물 사례)"""
+
+    def flags(self, title, desc=""):
+        return scam.text_flags(title + "\n" + desc, None, title)[3]
+
+    def test_accessory_title(self):
+        self.assertIn("accessory", self.flags("아이폰 15프로맥스 틸타 풀셋"))
+        self.assertIn("accessory", self.flags("아이폰 15 프로 케이스"))
+
+    def test_bundle_is_not_accessory(self):
+        for t in ["아이패드 미니6 + 케이스", "아이패드 미니6 케이스 포함", "아이폰 15 프로 256 풀박스"]:
+            with self.subTest(t=t):
+                self.assertNotIn("accessory", self.flags(t))
+        self.assertNotIn("accessory", self.flags("아이폰 15 프로", "케이스 드려요, 필름 부착"))
+
+    def test_keyword_stuffing(self):
+        self.assertIn("multi_model", self.flags("아이폰17e 판매합니다 +13,14,15,16,프로시리즈"))
+        self.assertNotIn("multi_model", self.flags("아이폰 15 프로 128/256"))
+
+    def test_not_whole_has_no_price_score(self):
+        r = scam.assess(item(title="아이폰 15프로맥스 틸타 풀셋", ratio=0.36))["risk"]
+        self.assertEqual(r["score"], 0)
 
 
 class Extraction(unittest.TestCase):
