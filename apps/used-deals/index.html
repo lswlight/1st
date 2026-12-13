@@ -27,6 +27,13 @@
   button { font: inherit; cursor: pointer; }
   .btn { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 0 18px; font-weight: 700; }
   .btn:disabled { opacity: .5; }
+  .btn { white-space: nowrap; flex-shrink: 0; }
+  form.search input { min-width: 0; }
+  /* 폰: 검색창+옵션이 화면 40%를 가리지 않도록 고정 해제 (위로 올리면 다시 보임) */
+  @media (max-width: 640px) {
+    header { position: static; }
+    h1 small { display: block; margin-top: 2px; }
+  }
   .opts { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); }
   .opts label { display: inline-flex; align-items: center; gap: 4px; }
   .opts input[type=number] { width: 92px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
