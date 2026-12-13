@@ -34,12 +34,44 @@
     header { position: static; }
     h1 small { display: block; margin-top: 2px; }
   }
-  .opts { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); }
-  .opts label { display: inline-flex; align-items: center; gap: 4px; }
-  .opts input[type=number] { width: 92px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
-  .opts input[type=text] { width: 230px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
-  .opts select { padding: 4px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
-  details.more summary { cursor: pointer; }
+  /* 터치용 옵션 패널: 누르는 영역은 모두 44px 이상 */
+  label, summary, button { -webkit-tap-highlight-color: transparent; }
+  .panel { margin-top: 12px; display: grid; gap: 8px; }
+  .row-label { font-size: 12px; color: var(--muted); margin: 2px 2px -2px; }
+  .seg { display: grid; gap: 6px; }
+  .seg.three { grid-template-columns: repeat(3, 1fr); }
+  .seg label { position: relative; display: block; }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg span { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; border-radius: 12px;
+              border: 1.5px solid var(--line); background: #fff; font-size: 15px; font-weight: 600; color: var(--muted);
+              transition: background .15s, color .15s, border-color .15s; user-select: none; }
+  .seg input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .seg:not(.radio) input:checked + span::before { content: "✓"; font-weight: 800; }
+  .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px;
+            padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 15px; cursor: pointer; }
+  .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .switch i { flex-shrink: 0; width: 46px; height: 28px; border-radius: 99px; background: #d1d5db; position: relative; transition: background .15s; }
+  .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+                     background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+  .switch input:checked + i { background: var(--accent); }
+  .switch input:checked + i::after { transform: translateX(18px); }
+  .switch input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+  details.more { border: 1.5px solid var(--line); border-radius: 12px; background: #fff; }
+  details.more summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 14px;
+                         font-size: 15px; list-style: none; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s; }
+  details.more[open] summary::after { transform: rotate(180deg); }
+  details.more summary small { color: var(--muted); font-size: 12px; }
+  .more-body { display: grid; gap: 10px; padding: 0 12px 12px; }
+  .more-body .switch { border-width: 1px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pair label, .field { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  .pair input, .field input { font-size: 16px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; width: 100%; box-sizing: border-box; }
+  .chip.big { min-height: 40px; font-size: 14px; padding: 0 14px; justify-self: start; }
+  @media (min-width: 720px) { .panel { grid-template-columns: 1fr 1fr; align-items: end; }
+    .panel .row-label { display: none; } details.more { grid-column: 1 / -1; } }
   .chip { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 3px 10px; font-size: 12px; color: var(--muted); }
   #recent { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   main { padding: 14px 16px 40px; }
@@ -94,28 +126,37 @@
       <input id="q" type="search" placeholder="예: 아이패드 미니 6, 다이슨 V15" autocomplete="off" autofocus>
       <button class="btn" id="go">검색</button>
     </form>
-    <div class="opts">
-      <label><input type="checkbox" name="site" value="daangn" checked>당근</label>
-      <label><input type="checkbox" name="site" value="bunjang" checked>번개장터</label>
-      <label><input type="checkbox" name="site" value="joongna" checked>중고나라</label>
-      <label>정렬
-        <select id="sort">
-          <option value="price">낮은 가격순</option>
-          <option value="deal">시세 대비 저렴한순</option>
-          <option value="time">최신순</option>
-        </select>
-      </label>
-      <label><input type="checkbox" id="hideRisk" checked>사기 가능성 높은 매물 숨기기</label>
-      <label><input type="checkbox" id="showSus">초저가(부품·액세서리 의심) 보기</label>
+    <div class="panel">
+      <div class="row-label">검색할 곳</div>
+      <div class="seg three">
+        <label><input type="checkbox" name="site" value="daangn" checked><span>당근</span></label>
+        <label><input type="checkbox" name="site" value="bunjang" checked><span>번개장터</span></label>
+        <label><input type="checkbox" name="site" value="joongna" checked><span>중고나라</span></label>
+      </div>
+      <div class="row-label">정렬</div>
+      <div class="seg three radio">
+        <label><input type="radio" name="sortSeg" value="price" checked><span>최저가순</span></label>
+        <label><input type="radio" name="sortSeg" value="deal"><span>할인율순</span></label>
+        <label><input type="radio" name="sortSeg" value="time"><span>최신순</span></label>
+      </div>
+      <select id="sort" hidden>
+        <option value="price">낮은 가격순</option>
+        <option value="deal">시세 대비 저렴한순</option>
+        <option value="time">최신순</option>
+      </select>
+      <label class="switch"><span>사기 가능성 높은 매물 숨기기</span><input type="checkbox" id="hideRisk" checked><i></i></label>
+      <label class="switch"><span>부품·액세서리 초저가도 보기</span><input type="checkbox" id="showSus"><i></i></label>
       <details class="more">
-        <summary>상세 조건</summary>
-        <div class="opts">
-          <label>최소 <input type="number" id="min" placeholder="원" step="1000"></label>
-          <label>최대 <input type="number" id="max" placeholder="원" step="1000"></label>
-          <label>제외어 <input type="text" id="exclude"></label>
-          <button type="button" class="chip" id="addAcc">+ 액세서리 제외</button>
-          <label><input type="checkbox" id="strict" checked>검색어 단어가 모두 들어간 제목만</label>
-          <label><input type="checkbox" id="sold">예약·판매완료 포함</label>
+        <summary>상세 조건 <small>가격 범위 · 제외어</small></summary>
+        <div class="more-body">
+          <div class="pair">
+            <label>최소 가격<input type="number" id="min" placeholder="원" step="1000" inputmode="numeric"></label>
+            <label>최대 가격<input type="number" id="max" placeholder="원" step="1000" inputmode="numeric"></label>
+          </div>
+          <label class="field">제외어 (쉼표로 구분)<input type="text" id="exclude"></label>
+          <button type="button" class="chip big" id="addAcc">+ 액세서리 단어 제외</button>
+          <label class="switch"><span>검색어 단어가 모두 들어간 제목만</span><input type="checkbox" id="strict" checked><i></i></label>
+          <label class="switch"><span>예약·판매완료도 보기</span><input type="checkbox" id="sold"><i></i></label>
         </div>
       </details>
     </div>
@@ -139,6 +180,10 @@ const saved = JSON.parse(localStorage.getItem("ud-settings") || "{}");
 const OLD_DEFAULTS = ["구합니다,구해요,구매합니다,삽니다,매입,구함,사요", "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구"];
 $("#exclude").value = (!saved.exclude || OLD_DEFAULTS.includes(saved.exclude)) ? DEFAULT_EXCLUDE : saved.exclude;
 if (saved.sort) $("#sort").value = saved.sort;
+document.querySelectorAll("input[name=sortSeg]").forEach(r => {
+  r.checked = r.value === $("#sort").value;
+  r.addEventListener("change", () => { $("#sort").value = r.value; $("#sort").dispatchEvent(new Event("change")); });
+});
 // 체크박스 설정도 마지막 값을 기억한다 (저장된 값이 없으면 화면 기본값 유지)
 const CHECKS = ["hideRisk", "showSus", "strict", "sold"];
 for (const id of CHECKS) if (typeof saved[id] === "boolean") $("#" + id).checked = saved[id];
