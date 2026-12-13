@@ -98,7 +98,7 @@
           <option value="time">최신순</option>
         </select>
       </label>
-      <label><input type="checkbox" id="hideRisk" checked>사기 위험 매물 숨기기</label>
+      <label><input type="checkbox" id="hideRisk" checked>사기 가능성 높은 매물 숨기기</label>
       <label><input type="checkbox" id="showSus">초저가(부품·액세서리 의심) 보기</label>
       <details class="more">
         <summary>상세 조건</summary>
@@ -116,7 +116,7 @@
   </div>
 </header>
 <main class="wrap">
-  <div id="out"><p class="msg">찾고 싶은 물건을 검색하면 세 곳의 매물을 모아 가격순으로 보여줍니다.<br>시세(중간값)보다 20% 이상 싼 매물은 <b style="color:var(--good)">저렴</b> 표시가 붙습니다.<br>싼 매물은 판매자 이력·본문까지 검사해 <b style="color:#dc2626">사기 위험</b>을 표시합니다.</p></div>
+  <div id="out"><p class="msg">찾고 싶은 물건을 검색하면 세 곳의 매물을 모아 가격순으로 보여줍니다.<br>시세(중간값)보다 20% 이상 싼 매물은 <b style="color:var(--good)">저렴</b> 표시가 붙습니다.<br>싼 매물은 판매자 이력·본문으로 <b style="color:#dc2626">사기 가능성을 1차 검증</b>해 표시합니다.<br><small>자동 검증이라 사기 여부를 확정하지 않습니다. 거래 전 판매자와 결제 방법을 직접 확인하세요.</small></p></div>
 </main>
 <script>
 const DEFAULT_EXCLUDE = "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구,구매),[구매],(구매)";
@@ -173,10 +173,10 @@ function render() {
     ${errs}
     <div class="summary">
       <div class="stat"><small>시세(중간값)${d.stats.reliable ? "" : " · 편차 큼, 참고용"}</small><b>${won(Math.round(med))}</b></div>
-      <div class="stat"><small>검사 통과 최저가</small><b>${best ? won(best.price) : "-"}</b></div>
+      <div class="stat"><small>1차 검증 통과 최저가</small><b>${best ? won(best.price) : "-"}</b></div>
       <div class="stat"><small>저렴 매물</small><b>${cheap.length}건</b></div>
-      <div class="stat${risky ? " alert" : ""}"><small>사기 위험 ${$("#hideRisk").checked && risky ? "(숨김)" : ""} · 주의</small><b>${risky}건 · ${caution}건</b></div>
-      <div class="stat"><small>매물 수 (${per}) · 판매자 검사 ${d.checked}건</small><b>${d.count}건</b></div>
+      <div class="stat${risky ? " alert" : ""}"><small>사기 가능성 높음 ${$("#hideRisk").checked && risky ? "(숨김)" : ""} · 주의</small><b>${risky}건 · ${caution}건</b></div>
+      <div class="stat"><small>매물 수 (${per}) · 1차 검증 ${d.checked}건</small><b>${d.count}건</b></div>
     </div>
     ${bestBlock(d)}
     ${items.length ? "" : '<p class="msg">조건에 맞는 매물이 없습니다.</p>'}
@@ -185,9 +185,9 @@ function render() {
 
 function bestBlock(d) {
   const picks = (d.best || []).map(i => d.items[i]).filter(Boolean);
-  if (!picks.length) return `<div class="best"><h2>🏆 판매자 검사를 통과한 최저가 매물이 없습니다</h2><p>싼 매물이 모두 '주의' 이상입니다. 아래 목록의 이유를 확인하세요.</p></div>`;
-  return `<div class="best"><h2>🏆 사기 검사를 통과한 가장 싼 매물</h2>
-    <p>세 곳 전체에서 판매자 이력·본문 검사가 '양호'인 매물 중 가장 싼 ${picks.length}건 (부품·부분품 제외)</p>
+  if (!picks.length) return `<div class="best"><h2>🏆 사기 가능성 1차 검증을 통과한 최저가 매물이 없습니다</h2><p>싼 매물이 모두 '주의' 이상입니다. 아래 목록의 이유를 확인하세요.</p></div>`;
+  return `<div class="best"><h2>🏆 사기 가능성 1차 검증 통과 · 가장 싼 매물</h2>
+    <p>세 곳 전체에서 판매자 이력·본문 1차 검증이 '양호'인 매물 중 가장 싼 ${picks.length}건 (부품·부분품 제외). 자동 검증이라 안전을 보장하지 않으니 거래 전 직접 확인하세요.</p>
     <div class="grid">${picks.map(card).join("")}</div></div>`;
 }
 
@@ -195,7 +195,7 @@ function riskBlock(i, idx) {
   const r = i.risk;
   const fmt = x => `<b>[${esc(x.cat)}]</b> ${esc(x.text)}${x.score ? ` <small>${x.score > 0 ? "+" : ""}${x.score}</small>` : ""}`;
   const li = [...r.reasons.map(x => `<li class="bad">${fmt(x)}</li>`), ...r.good.map(x => `<li class="ok">${fmt(x)}</li>`)];
-  if (!r.checked && i.tag !== "의심") li.push(`<li style="list-style:none;margin-left:-15px">판매자 미검사 <button class="chip" data-check="${idx}">판매자 검사</button></li>`);
+  if (!r.checked && i.tag !== "의심") li.push(`<li style="list-style:none;margin-left:-15px">1차 검증 전 <button class="chip" data-check="${idx}">1차 검증하기</button></li>`);
   let look = "";
   if (r.lookups.length) {
     const sites = (last.lookup_sites || []).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join("");
@@ -213,9 +213,9 @@ function card(i) {
   const st = i.status && i.status !== "판매중" ? `<span class="status">${esc(i.status)}</span>` : "";
   const meta = [SITE_NAME[i.site], i.location, timeAgo(i.time)].filter(Boolean).join(" · ");
   const r = i.risk;
-  const badge = r.level === "위험" ? `<span class="risk 위험">🚨 사기 위험 ${r.score}</span>`
-              : r.level === "주의" ? `<span class="risk 주의">⚠ 주의 ${r.score}</span>`
-              : r.checked ? `<span class="risk 양호">✓ 판매자 확인</span>` : "";
+  const badge = r.level === "위험" ? `<span class="risk 위험">🚨 사기 가능성 높음 ${r.score}</span>`
+              : r.level === "주의" ? `<span class="risk 주의">⚠ 사기 가능성 주의 ${r.score}</span>`
+              : r.checked ? `<span class="risk 양호">✓ 1차 검증 통과</span>` : "";
   return `<div class="card${r.level === "위험" ? " danger" : ""}">
     <a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">
     <div class="thumb">
@@ -234,7 +234,7 @@ $("#out").addEventListener("click", async e => {
   const idx = e.target.dataset.check;
   if (idx === undefined) return;
   const i = last.items[+idx];
-  e.target.disabled = true; e.target.textContent = "검사 중…";
+  e.target.disabled = true; e.target.textContent = "검증 중…";
   try {
     const p = new URLSearchParams({ site: i.site, key: i.key, title: i.title, ratio: i.ratio, tag: i.tag, price: i.price, reliable: last.stats.reliable ? 1 : 0 });
     const res = await fetch("/api/check?" + p);
