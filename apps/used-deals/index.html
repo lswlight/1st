@@ -132,8 +132,16 @@ const saved = JSON.parse(localStorage.getItem("ud-settings") || "{}");
 const OLD_DEFAULTS = ["구합니다,구해요,구매합니다,삽니다,매입,구함,사요", "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구"];
 $("#exclude").value = (!saved.exclude || OLD_DEFAULTS.includes(saved.exclude)) ? DEFAULT_EXCLUDE : saved.exclude;
 if (saved.sort) $("#sort").value = saved.sort;
+// 체크박스 설정도 마지막 값을 기억한다 (저장된 값이 없으면 화면 기본값 유지)
+const CHECKS = ["hideRisk", "showSus", "strict", "sold"];
+for (const id of CHECKS) if (typeof saved[id] === "boolean") $("#" + id).checked = saved[id];
+if (Array.isArray(saved.sites) && saved.sites.length)
+  document.querySelectorAll('input[name=site]').forEach(c => c.checked = saved.sites.includes(c.value));
 function saveSettings() {
-  localStorage.setItem("ud-settings", JSON.stringify({ exclude: $("#exclude").value, sort: $("#sort").value }));
+  const s = { exclude: $("#exclude").value, sort: $("#sort").value,
+              sites: [...document.querySelectorAll('input[name=site]:checked')].map(c => c.value) };
+  for (const id of CHECKS) s[id] = $("#" + id).checked;
+  localStorage.setItem("ud-settings", JSON.stringify(s));
 }
 
 function timeAgo(iso) {
@@ -266,8 +274,10 @@ async function search() {
 
 $("#f").addEventListener("submit", e => { e.preventDefault(); search(); });
 $("#sort").addEventListener("change", () => { saveSettings(); render(); });
-$("#showSus").addEventListener("change", render);
-$("#hideRisk").addEventListener("change", render);
+$("#showSus").addEventListener("change", () => { saveSettings(); render(); });
+$("#hideRisk").addEventListener("change", () => { saveSettings(); render(); });
+for (const el of [$("#strict"), $("#sold"), ...document.querySelectorAll('input[name=site]')])
+  el.addEventListener("change", saveSettings);
 $("#addAcc").addEventListener("click", () => {
   const cur = new Set($("#exclude").value.split(",").map(s => s.trim()).filter(Boolean));
   ACCESSORY.split(",").forEach(w => cur.add(w));
