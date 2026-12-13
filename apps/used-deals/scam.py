@@ -59,10 +59,10 @@ def text_flags(text, site=None, title=None):
 
 def price_flags(ratio, tag, reliable=True, part=False):
     """시세 대비 가격 검사.
-    - 부품·액세서리 초저가(tag='의심')와 부분품(part)은 가격 비교를 하지 않는다.
+    - 부품·액세서리 초저가(tag='의심'), 나눔 글, 부분품(part)은 가격 비교를 하지 않는다.
     - 시세 편차가 크면(reliable=False) 점수를 줄이고 '미끼 가격'으로 단정하지 않는다."""
     pr = RULES["price"]
-    if tag == "의심" or ratio is None or part:
+    if tag in ("의심", "나눔") or ratio is None or part:
         return 0, [], set()
     pct = round((ratio - 1) * 100)
     note = "" if reliable else " · 시세 편차가 커서 참고만"

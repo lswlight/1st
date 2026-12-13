@@ -23,6 +23,17 @@ class Matches(unittest.TestCase):
             with self.subTest(q=q, t=t):
                 self.assertEqual(app.matches(q, t), exp)
 
+class PriceFloor(unittest.TestCase):
+    def test_free_only_if_nanum(self):
+        ok = app.price_ok
+        self.assertTrue(ok({"title": "아이폰 박스 나눔", "price": 0}))
+        self.assertTrue(ok({"title": "케이스", "price": 500, "_desc": "필요하신 분 나눔합니다"}))
+        self.assertFalse(ok({"title": "아이폰 15 프로", "price": 1000}))
+        self.assertFalse(ok({"title": "아이폰 15 프로", "price": 0}))
+        self.assertFalse(ok({"title": "아이폰 15 프로 나눔 안해요", "price": 100}))
+        self.assertFalse(ok({"title": "아이폰", "price": None}))
+        self.assertTrue(ok({"title": "아이폰 15 프로", "price": 1001}))
+
 
 if __name__ == "__main__":
     unittest.main()

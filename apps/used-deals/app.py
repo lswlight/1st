@@ -42,7 +42,19 @@ def to_int(v):
 
 
 # ───────────────────────── 번개장터 ─────────────────────────
-PRICE_PAGES = 3  # 낮은가격순으로 더 볼 페이지 수 (번개장터·중고나라)
+PRICE_PAGES = 3
+FREE_MAX = 1000          # 이 금액 이하는 '나눔'이라고 적힌 글만 남긴다 (1원·100원 미끼글 제거)
+_FREE_RE = re.compile(r"나눔(?!\s*(?:안|불가|x|X|아님))")
+
+
+def price_ok(it):
+    """1,000원 이하는 제목·본문에 '나눔'이 있을 때만 통과. 통과한 글은 tag='나눔' 대상."""
+    p = it.get("price")
+    if p is None or p < 0:
+        return False
+    if p > FREE_MAX:
+        return True
+    return bool(_FREE_RE.search(it.get("title", "") + " " + (it.get("_desc") or "")))  # 낮은가격순으로 더 볼 페이지 수 (번개장터·중고나라)
 
 
 def _bunjang_page(q, sort, cursor=None, min_price=None):
@@ -274,7 +286,7 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
     # 2단계: 표본으로 부품 기준선(시세의 35%)을 구하고, 그 이상 가격만 낮은가격순으로 더 본다.
     # 0원부터 보면 앞 페이지가 케이스·필름으로 채워져 본품 최저가에 닿지 못한다 (아이폰은 5페이지 내내 케이스).
     words0 = [w for w in exclude if w]
-    sp = sorted(i["price"] for i in results if i["price"] and i["price"] > 0
+    sp = sorted(i["price"] for i in results if i["price"] and i["price"] > FREE_MAX
                 and not any(w in i["title"] for w in words0) and (not strict or matches(q, i["title"])))
     floor = 0
     if sp:
@@ -305,7 +317,7 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
     kept = []
     for it in results:
         p = it["price"]
-        if p is None or p <= 0:
+        if not price_ok(it):
             continue
         if any(w in it["title"] for w in words):
             continue
@@ -320,9 +332,10 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
         kept.append(it)
         counts[it["site"]] = counts.get(it["site"], 0) + 1
 
-    prices = sorted(i["price"] for i in kept)
+    # 나눔(1,000원 이하)은 시세·통계 계산에서 뺀다
+    prices = sorted(i["price"] for i in kept if i["price"] > FREE_MAX)
     # 시세는 정확도순 표본으로만 잡는다 (낮은가격순 결과가 섞이면 시세가 낮게 왜곡됨)
-    sample = sorted(i["price"] for i in kept if i.get("_sample")) or prices
+    sample = sorted(i["price"] for i in kept if i.get("_sample") and i["price"] > FREE_MAX) or prices
     median = statistics.median(sample) if sample else 0
     # 액세서리·박스 같은 초저가 글이 시세를 끌어내리지 않도록 한 번 더 걸러 중간값을 잡는다
     core = [p for p in sample if p >= median * 0.35]
@@ -331,7 +344,9 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
     for it in kept:
         ratio = it["price"] / median if median else 1
         it["ratio"] = round(ratio, 3)
-        if ratio < 0.35:
+        if it["price"] <= FREE_MAX:
+            it["tag"] = "나눔"
+        elif ratio < 0.35:
             it["tag"] = "의심"      # 부품·액세서리·미끼 가격일 가능성
         elif ratio <= 0.8:
             it["tag"] = "저렴"
@@ -347,7 +362,7 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
     # 사기 검사: 본품으로 보이는 싼 매물 상위 deep 개는 상세(판매자 이력·본문)까지 확인
     # 부분품·액세서리·여러 모델 나열 글은 빼고 완제품 위주로 검사 대상을 고른다
     # 두 구간을 나눠 검사한다: 미끼 가격 구간(사기 표시용) + 추천 가능 구간(최저가 추천용)
-    whole = [i for i in kept if i["tag"] != "의심"
+    whole = [i for i in kept if i["tag"] not in ("의심", "나눔")
              and not (scam.text_flags(i["title"])[3] & scam.NOT_WHOLE)]
     bait_r = scam.RULES["price"]["bait_ratio"]
     n_bait = deep // 2
@@ -369,7 +384,7 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
     risky = sum(1 for i in kept if i["risk"]["level"] == "위험")
     # 가장 싼 '안전' 매물: 판매자 검사를 마쳤고 양호, 부품·부분품이 아닌 것
     # 고장·하자를 밝힌 매물은 정상품 최저가와 비교가 안 되므로 뺀다
-    best = [i for i in kept if i["tag"] != "의심" and i["risk"]["checked"] and i["risk"]["level"] == "양호"
+    best = [i for i in kept if i["tag"] not in ("의심", "나눔") and i["risk"]["checked"] and i["risk"]["level"] == "양호"
             and not any(g["cat"] == "표시" for g in i["risk"]["good"])
             and not any("하자" in g["text"] for g in i["risk"]["good"])
             # 미끼 가격 수준(시세의 55% 미만)은 다른 검사를 통과해도 추천하지 않는다

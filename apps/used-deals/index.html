@@ -124,6 +124,7 @@ const ACCESSORY = "케이스,필름,박스만,파우치,거치대,커버,부품,
 const SITE_NAME = { daangn: "당근", bunjang: "번개장터", joongna: "중고나라" };
 const $ = s => document.querySelector(s);
 const won = n => n.toLocaleString("ko-KR") + "원";
+const priceText = i => i.tag === "나눔" ? (i.price ? `${won(i.price)} · 나눔` : "나눔") : won(i.price);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let last = null;
 
@@ -207,8 +208,8 @@ function riskBlock(i, idx) {
 function card(i) {
   const idx = last.items.indexOf(i);
   const pct = Math.round((i.ratio - 1) * 100);
-  const vs = pct < 0 ? `<span class="vs down">시세 ${pct}%</span>` : pct > 0 ? `<span class="vs up">+${pct}%</span>` : "";
-  const tag = i.tag === "저렴" ? '<span class="tag cheap">저렴</span>' : i.tag === "의심" ? '<span class="tag sus">부품/액세서리?</span>' : "";
+  const vs = i.tag === "나눔" ? "" : pct < 0 ? `<span class="vs down">시세 ${pct}%</span>` : pct > 0 ? `<span class="vs up">+${pct}%</span>` : "";
+  const tag = i.tag === "저렴" ? '<span class="tag cheap">저렴</span>' : i.tag === "의심" ? '<span class="tag sus">부품/액세서리?</span>' : i.tag === "나눔" ? '<span class="tag cheap">나눔</span>' : "";
   const st = i.status && i.status !== "판매중" ? `<span class="status">${esc(i.status)}</span>` : "";
   const meta = [SITE_NAME[i.site], i.location, timeAgo(i.time)].filter(Boolean).join(" · ");
   const r = i.risk;
@@ -224,7 +225,7 @@ function card(i) {
     </div>
     <div class="body">
       <div class="title">${st}${esc(i.title)}</div>
-      <div><span class="price">${won(i.price)}</span>${vs}</div>
+      <div><span class="price">${priceText(i)}</span>${vs}</div>
       <div class="meta">${esc(meta)}</div>
     </div></a>${riskBlock(i, idx)}</div>`;
 }
