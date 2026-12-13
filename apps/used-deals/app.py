@@ -258,9 +258,27 @@ def get_detail(site, key):
 
 
 # ───────────────────────── 가격 분석 ─────────────────────────
+# 같은 이름의 다른 모델: 검색어에 없는데 제목에 있으면 다른 물건으로 본다
+# ('아이폰 15 프로' 검색에 '프로맥스', '갤럭시 s24' 검색에 '울트라'가 섞이지 않게)
+VARIANTS = [
+    r"맥스|max",
+    r"울트라|ultra",
+    r"(?<!케어)(?<!케어 )플러스|(?<!care)(?<!care )plus|[a-z]\d{1,2}\+",
+    r"미니(?!멀)|mini",
+    r"라이트(?!닝|블루|그레이|그린|핑크|퍼플|골드|실버)|(?<![a-z])lite(?![a-z])",   # 라이트닝·라이트블루 등은 제외
+    r"(?<![a-z])fe(?![a-z])",
+    r"엣지|(?<![a-z])edge(?![a-z])",
+]
+
+
 def matches(q, title):
-    """검색어의 모든 단어가 제목에 들어 있는지(띄어쓰기·대소문자 무시)."""
+    """검색어의 모든 단어가 제목에 들어 있는지(띄어쓰기·대소문자 무시).
+    검색어에 없는 파생 모델명(맥스·울트라·플러스·미니 등)이 제목에 있으면 다른 모델로 보고 뺀다."""
     t = re.sub(r"\s+", "", title).lower()
+    ql = q.lower()
+    for v in VARIANTS:
+        if re.search(v, title.lower()) and not re.search(v, ql):
+            return False
     for tok in q.lower().split():
         if tok.isdigit():
             # '미니 6'이 '256GB'의 6에, '프로 2'가 'A2190'의 2에 걸리지 않도록 숫자 앞뒤를 확인
@@ -270,6 +288,23 @@ def matches(q, title):
         elif tok not in t:
             return False
     return True
+
+
+def merge_crossposts(items):
+    """제목(기호·띄어쓰기 무시)과 가격이 같고 사이트가 다른 글을 하나로 합친다.
+    대표 글에 also=[{site,url}]을 붙여 다른 곳에도 올라온 것을 알린다."""
+    out, seen = [], {}
+    for it in items:
+        k = (re.sub(r"[^0-9a-z가-힣]", "", it["title"].lower()), it["price"])
+        rep = seen.get(k)
+        if rep is not None and rep["site"] != it["site"] \
+                and all(o["site"] != it["site"] for o in rep.get("also", [])):
+            rep.setdefault("also", []).append({"site": it["site"], "url": it["url"]})
+            rep["_sample"] = rep.get("_sample") or it.get("_sample")
+            continue
+        seen.setdefault(k, it)
+        out.append(it)
+    return out
 
 
 def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, deep=36):
@@ -358,6 +393,12 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
     reliable = spread <= scam.RULES["price"]["spread_limit"]
     for it in kept:
         it["_reliable"] = reliable
+
+    # 같은 글을 여러 곳에 올린 경우(제목·가격 동일, 사이트 다름) 하나로 묶고 다른 곳 링크를 붙인다
+    kept = merge_crossposts(kept)
+    counts = {s: 0 for s in sites}
+    for it in kept:
+        counts[it["site"]] = counts.get(it["site"], 0) + 1
 
     # 사기 검사: 본품으로 보이는 싼 매물 상위 deep 개는 상세(판매자 이력·본문)까지 확인
     # 부분품·액세서리·여러 모델 나열 글은 빼고 완제품 위주로 검사 대상을 고른다

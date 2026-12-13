@@ -34,6 +34,18 @@
     header { position: static; }
     h1 small { display: block; margin-top: 2px; }
   }
+  details.fold summary { cursor: pointer; font-size: 12px; color: var(--muted); min-height: 32px; display: flex; align-items: center; }
+  details.fold ul { margin-top: 4px; }
+  .also { font-size: 12px; color: var(--muted); padding: 6px 12px 0; }
+  .also a { color: var(--accent); font-weight: 700; display: inline-block; padding: 4px 2px; }
+  details.opts-box { border: 1.5px solid var(--line); border-radius: 12px; background: #fff; }
+  details.opts-box > summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 14px;
+                               font-size: 15px; font-weight: 600; list-style: none; }
+  details.opts-box > summary::-webkit-details-marker { display: none; }
+  details.opts-box > summary small { color: var(--muted); font-weight: 400; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  details.opts-box > summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s; }
+  details.opts-box[open] > summary::after { transform: rotate(180deg); }
+  .opts-body { display: grid; gap: 8px; padding: 0 12px 12px; }
   /* 터치용 옵션 패널: 누르는 영역은 모두 44px 이상 */
   label, summary, button { -webkit-tap-highlight-color: transparent; }
   .panel { margin-top: 12px; display: grid; gap: 8px; }
@@ -70,8 +82,8 @@
   .pair label, .field { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
   .pair input, .field input { font-size: 16px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; width: 100%; box-sizing: border-box; }
   .chip.big { min-height: 40px; font-size: 14px; padding: 0 14px; justify-self: start; }
-  @media (min-width: 720px) { .panel { grid-template-columns: 1fr 1fr; align-items: end; }
-    .panel .row-label { display: none; } details.more { grid-column: 1 / -1; } }
+  @media (min-width: 720px) { .opts-body { grid-template-columns: 1fr 1fr; align-items: end; }
+    .opts-body .row-label { display: none; } .opts-body .seg, details.more { grid-column: 1 / -1; } }
   .chip { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 3px 10px; font-size: 12px; color: var(--muted); }
   #recent { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   main { padding: 14px 16px 40px; }
@@ -133,6 +145,9 @@
         <label><input type="checkbox" name="site" value="bunjang" checked><span>번개장터</span></label>
         <label><input type="checkbox" name="site" value="joongna" checked><span>중고나라</span></label>
       </div>
+      <details class="opts-box" id="optsBox">
+        <summary>⚙ 옵션 <small id="optsSum"></small></summary>
+        <div class="opts-body">
       <div class="row-label">정렬</div>
       <div class="seg three radio">
         <label><input type="radio" name="sortSeg" value="price" checked><span>최저가순</span></label>
@@ -159,6 +174,8 @@
           <label class="switch"><span>예약·판매완료도 보기</span><input type="checkbox" id="sold"><i></i></label>
         </div>
       </details>
+        </div>
+      </details>
     </div>
     <div id="recent"></div>
   </div>
@@ -167,7 +184,7 @@
   <div id="out"><p class="msg">찾고 싶은 물건을 검색하면 세 곳의 매물을 모아 가격순으로 보여줍니다.<br>시세(중간값)보다 20% 이상 싼 매물은 <b style="color:var(--good)">저렴</b> 표시가 붙습니다.<br>싼 매물은 판매자 이력·본문으로 <b style="color:#dc2626">사기 가능성을 1차 검증</b>해 표시합니다.<br><small>자동 검증이라 사기 여부를 확정하지 않습니다. 거래 전 판매자와 결제 방법을 직접 확인하세요.</small></p></div>
 </main>
 <script>
-const DEFAULT_EXCLUDE = "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구,구매),[구매],(구매)";
+const DEFAULT_EXCLUDE = "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구,구매),[구매],(구매),장난감,실바니안,미니어처,피규어,인형용";
 const ACCESSORY = "케이스,필름,박스만,파우치,거치대,커버,부품,액정,충전기,케이블";
 const SITE_NAME = { daangn: "당근", bunjang: "번개장터", joongna: "중고나라" };
 const $ = s => document.querySelector(s);
@@ -177,7 +194,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 let last = null;
 
 const saved = JSON.parse(localStorage.getItem("ud-settings") || "{}");
-const OLD_DEFAULTS = ["구합니다,구해요,구매합니다,삽니다,매입,구함,사요", "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구"];
+const OLD_DEFAULTS = ["구합니다,구해요,구매합니다,삽니다,매입,구함,사요", "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구", "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구,구매),[구매],(구매)"];
 $("#exclude").value = (!saved.exclude || OLD_DEFAULTS.includes(saved.exclude)) ? DEFAULT_EXCLUDE : saved.exclude;
 if (saved.sort) $("#sort").value = saved.sort;
 document.querySelectorAll("input[name=sortSeg]").forEach(r => {
@@ -189,7 +206,16 @@ const CHECKS = ["hideRisk", "showSus", "strict", "sold"];
 for (const id of CHECKS) if (typeof saved[id] === "boolean") $("#" + id).checked = saved[id];
 if (Array.isArray(saved.sites) && saved.sites.length)
   document.querySelectorAll('input[name=site]').forEach(c => c.checked = saved.sites.includes(c.value));
+function optsSummary() {
+  const sortName = { price: "최저가순", deal: "할인율순", time: "최신순" }[$("#sort").value];
+  const bits = [sortName, $("#hideRisk").checked ? "사기 가능성 높음 숨김" : "사기 가능성 높음 표시"];
+  if ($("#showSus").checked) bits.push("초저가 표시");
+  if ($("#min").value || $("#max").value) bits.push("가격 범위");
+  $("#optsSum").textContent = bits.join(" · ");
+}
+if (window.matchMedia("(min-width: 720px)").matches) $("#optsBox").open = true;
 function saveSettings() {
+  optsSummary();
   const s = { exclude: $("#exclude").value, sort: $("#sort").value,
               sites: [...document.querySelectorAll('input[name=site]:checked')].map(c => c.value) };
   for (const id of CHECKS) s[id] = $("#" + id).checked;
@@ -251,6 +277,12 @@ function bestBlock(d) {
     <div class="grid">${picks.map(card).join("")}</div></div>`;
 }
 
+function alsoBlock(i) {
+  if (!i.also || !i.also.length) return "";
+  const links = i.also.map(o => `<a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${SITE_NAME[o.site]}</a>`).join(" · ");
+  return `<div class="also">📎 같은 글이 ${links}에도 있어요 (같은 판매자일 가능성)</div>`;
+}
+
 function riskBlock(i, idx) {
   const r = i.risk;
   const fmt = x => `<b>[${esc(x.cat)}]</b> ${esc(x.text)}${x.score ? ` <small>${x.score > 0 ? "+" : ""}${x.score}</small>` : ""}`;
@@ -262,7 +294,13 @@ function riskBlock(i, idx) {
     look = `<div class="look">${r.lookups.map(l => `${esc(l.type)} <b>${esc(l.value)}</b>`).join(", ")}<br>→ 거래 전 조회: ${sites}</div>`;
   }
   if (!li.length && !look) return "";
-  return `<div class="why">${li.length ? `<ul>${li.join("")}</ul>` : ""}${look}</div>`;
+  let list = li.length ? `<ul>${li.join("")}</ul>` : "";
+  if (r.checked && r.level === "양호" && r.reasons.length) {
+    // 통과한 매물의 작은 감점은 접어 둔다 (빨간 사유가 '통과'와 함께 보여 헷갈리지 않게)
+    // 감점과 가점(직거래·안전결제 등)을 합친 최종 점수로 표시
+    list = `<details class="fold"><summary>참고 사항 보기 · 최종 ${r.score}점 (30점부터 주의)</summary>${list}</details>`;
+  }
+  return `<div class="why">${list}${look}</div>`;
 }
 
 function card(i) {
@@ -287,7 +325,7 @@ function card(i) {
       <div class="title">${st}${esc(i.title)}</div>
       <div><span class="price">${priceText(i)}</span>${vs}</div>
       <div class="meta">${esc(meta)}</div>
-    </div></a>${riskBlock(i, idx)}</div>`;
+    </div></a>${alsoBlock(i)}${riskBlock(i, idx)}</div>`;
 }
 
 $("#out").addEventListener("click", async e => {
@@ -330,6 +368,8 @@ $("#showSus").addEventListener("change", () => { saveSettings(); render(); });
 $("#hideRisk").addEventListener("change", () => { saveSettings(); render(); });
 for (const el of [$("#strict"), $("#sold"), ...document.querySelectorAll('input[name=site]')])
   el.addEventListener("change", saveSettings);
+for (const el of [$("#min"), $("#max")]) el.addEventListener("input", optsSummary);
+optsSummary();
 $("#addAcc").addEventListener("click", () => {
   const cur = new Set($("#exclude").value.split(",").map(s => s.trim()).filter(Boolean));
   ACCESSORY.split(",").forEach(w => cur.add(w));
