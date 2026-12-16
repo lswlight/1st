@@ -9,6 +9,10 @@ export const BUYING_WORDS = ['구합니다', '구해요', '구매합니다', '�
   '교환 원', '교환원', '[교환]', '교환만', '교환 구', '교환구',
   '구매)', '[구매]', '(구매)', '구매합니다'];
 
+// 시세가 이보다 낮은 값싼 생활용품은 '부품·액세서리 초저가(의심)' 판정을 하지 않는다
+// (옷걸이 9,000원이 묶음 판매 3만 원 때문에 의심으로 숨겨지던 문제)
+export const SUSPECT_MIN_MEDIAN = 50000;
+
 export const FREE_MAX = 1000; // 이 금액 이하는 '나눔'이라고 적힌 글만 남긴다 (1원·100원 미끼글 제거)
 const _FREE_RE = pyRe('나눔(?!\\s*(?:안|불가|x|X|아님))');
 
@@ -50,25 +54,33 @@ const _WS = pyRe('\\s+', { global: true });
 /**
  * 검색어의 모든 단어가 제목에 들어 있는지(띄어쓰기·대소문자 무시).
  * 검색어에 없는 파생 모델명(맥스·울트라·플러스·미니 등)이 제목에 있으면 다른 모델로 보고 뺀다.
+ * desc(본문)를 주면: 단어가 제목에 없어도 본문에 있으면 인정한다. 단, 검색어 단어 중
+ * 하나 이상은 제목에 있어야 한다 (본문에만 스치듯 나온 다른 물건을 막기 위해).
+ * 파생 모델명 검사는 제목으로만 한다.
  */
-export function matches(q, title) {
-  const t = title.replace(_WS, '').toLowerCase();
+export function matches(q, title, desc = '') {
   const ql = q.toLowerCase();
   const tl = title.toLowerCase();
   for (const v of VARIANTS) {
     if (v.test(tl) && !v.test(ql)) return false;
   }
-  for (const tok of pySplit(ql)) {
-    if (isDigitStr(tok)) {
-      // '미니 6'이 '256GB'의 6에, '프로 2'가 'A2190'의 2에 걸리지 않도록 숫자 앞뒤를 확인
-      // 날짜(21.1.15)·버전(15.2)의 숫자도 제외
-      if (!pyRe('(?<![\\d.])' + reEscape(tok) + '(?!\\.?\\d)').test(tl)) return false;
-    } else if (!t.includes(tok)) {
-      return false;
-    }
+  const dl = (desc || '').toLowerCase();
+  const has = (tok, text) => (isDigitStr(tok)
+    // '미니 6'이 '256GB'의 6에, '프로 2'가 'A2190'의 2에 걸리지 않도록 숫자 앞뒤를 확인
+    // 날짜(21.1.15)·버전(15.2)의 숫자도 제외
+    ? pyRe('(?<![\\d.])' + reEscape(tok) + '(?!\\.?\\d)').test(text)
+    : text.replace(_WS, '').includes(tok));
+  let inTitle = 0;
+  const toks = pySplit(ql);
+  for (const tok of toks) {
+    if (has(tok, tl)) { inTitle += 1; continue; }
+    if (!dl || !has(tok, dl)) return false;
   }
-  return true;
+  return !toks.length || inTitle > 0;
 }
+
+/** 매물 하나가 검색어와 맞는지 (제목 + 본문이 있으면 본문까지) */
+export const matchesItem = (q, it) => matches(q, it.title, it._desc || '');
 
 const _NOT_KEY = /[^0-9a-z가-힣]/g;
 
@@ -99,14 +111,15 @@ const containsAny = (title, words) => words.some((w) => title.includes(w));
 export function priceFloor(q, results, exclude, minPrice, strict = true) {
   const words0 = exclude.filter((w) => w);
   const sp = results
-    .filter((i) => i.price && i.price > FREE_MAX && !containsAny(i.title, words0) && (!strict || matches(q, i.title)))
+    .filter((i) => i.price && i.price > FREE_MAX && !containsAny(i.title, words0) && (!strict || matchesItem(q, i)))
     .map((i) => i.price)
     .sort((a, b) => a - b);
   let floor = 0;
   if (sp.length) {
     const m0 = median(sp);
     const core0 = sp.filter((p) => p >= m0 * 0.35);
-    floor = core0.length ? Math.trunc(median(core0) * 0.35) : 0;
+    const m1 = core0.length ? median(core0) : 0;
+    floor = m1 >= SUSPECT_MIN_MEDIAN ? Math.trunc(m1 * 0.35) : 0;
   }
   return Math.max(floor, minPrice || 0);
 }
@@ -134,7 +147,7 @@ export function filterItems(q, results, { exclude = [], minPrice = null, maxPric
     const p = it.price;
     if (!priceOk(it)) continue;
     if (containsAny(it.title, words)) continue;
-    if (strict && !matches(q, it.title)) continue;
+    if (strict && !matchesItem(q, it)) continue;
     if (!includeSold && !(it.status === '판매중' || it.status === '')) continue;
     if (minPrice && p < minPrice) continue;
     if (maxPrice && p > maxPrice) continue;
@@ -161,7 +174,7 @@ export function priceStats(kept) {
     const ratio = med ? it.price / med : 1;
     it.ratio = pyRound(ratio, 3);
     if (it.price <= FREE_MAX) it.tag = '나눔';
-    else if (ratio < 0.35) it.tag = '의심'; // 부품·액세서리·미끼 가격일 가능성
+    else if (ratio < 0.35 && med >= SUSPECT_MIN_MEDIAN) it.tag = '의심'; // 부품·액세서리·미끼 가격일 가능성
     else if (ratio <= 0.8) it.tag = '저렴';
     else it.tag = '';
   }

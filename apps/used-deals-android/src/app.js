@@ -16,6 +16,10 @@ export async function search(qs) {
   if (!q) throw new Error('검색어를 입력하세요');
   const siteList = String(qs.sites ?? 'daangn,bunjang,joongna').split(',').filter(Boolean);
   const exclude = qs.exclude === undefined ? BUYING_WORDS : String(qs.exclude).split(',').map((w) => w.trim());
+  // 당근 '내 동네' (화면이 JSON 글자로 보냄). 없으면 전국 검색
+  let regions = [];
+  try { regions = qs.regions ? JSON.parse(qs.regions) : []; } catch { regions = []; }
+  sites.setDaangnRegions(regions);
   return analyze(q, {
     sites: siteList,
     exclude,
@@ -39,4 +43,13 @@ export async function check(qs) {
   }
 }
 
-globalThis.UsedDealsApp = { search, check, native: Capacitor.isNativePlatform() };
+/** 동네 이름으로 당근 동네 후보 찾기 (전국) */
+export async function findRegions(keyword) {
+  try {
+    return await sites.findDaangnRegions(keyword);
+  } catch (e) {
+    throw new Error(`동네 찾기 실패: ${errText(e)}`);
+  }
+}
+
+globalThis.UsedDealsApp = { search, check, findRegions, native: Capacitor.isNativePlatform() };

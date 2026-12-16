@@ -21,7 +21,7 @@
 ## 실행법 (Node 22 이상)
 
 ```
-npm test                                   # 테스트 44개 (원본 37 + 네이티브 접속 7)
+npm test                                   # 테스트 53개 (원본 37 + 네이티브 접속 7 + 당근 동네·저가 물건 9)
 python3 compare/compare.py <원본 used-deals 폴더 경로>   # 파이썬과 대조
 ```
 

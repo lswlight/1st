@@ -24,7 +24,7 @@ out.seller = C.seller.map(([site, s, price, desc]) => {
   return [sc, r, sortedHits(h)];
 });
 out.assess = C.assess.map(([item, detail]) => scam.assess(clone(item), clone(detail)).risk);
-out.matches = C.matches.map(([q, t]) => core.matches(q, t));
+out.matches = C.matches.map(([q, t, d]) => core.matches(q, t, d));
 out.price_ok = C.price_ok.map((it) => core.priceOk(it));
 out.to_int = C.to_int.map((v) => core.toInt(v));
 out.merge = C.merge.map((items) => { const xs = clone(items); return [core.mergeCrossposts(xs), xs]; });

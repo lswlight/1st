@@ -142,24 +142,92 @@ export function createSites(fetchText = pickFetchText(), { maxConcurrent = 6 } =
   }
 
   // ───────────── 당근마켓 ─────────────
-  async function searchDaangn(q) {
-    const html = await fetchText('https://www.daangn.com/kr/search/buy-sell/?' + pyUrlencode({ q }));
-    const m = /"buySellArticles":\[/.exec(html);
-    if (!m) return [];
-    const [arr] = rawDecode(html, m.index + m[0].length - 1);
-    const statusMap = { Ongoing: '판매중', Reserved: '예약중', Closed: '판매완료' };
-    return arr.map((a) => ({
+  // 당근 웹 검색은 정렬·다음 페이지가 없고 한 번에 약 50~60건만 준다.
+  // 그래서 '내 동네'(in=동네이름-번호)를 정하면 동네마다 따로 검색해 합친다 (최대 5곳).
+  let daangnRegions = [];
+  const DAANGN_STATUS = { Ongoing: '판매중', Reserved: '예약중', Closed: '판매완료' };
+
+  /** 검색 결과 HTML/JSON 글자에서 매물 배열을 꺼낸다 (buySellArticles 또는 fleamarketArticles). */
+  function daangnArticles(text) {
+    for (const key of ['"buySellArticles":[', '"fleamarketArticles":[']) {
+      const i = text.indexOf(key);
+      if (i >= 0) return rawDecode(text, i + key.length - 1)[0];
+    }
+    return null;
+  }
+
+  function daangnItem(a) {
+    let href = g(a, 'href', '') || a.webUrl || '';
+    if (href.startsWith('https://www.daangn.com')) href = href.slice('https://www.daangn.com'.length);
+    return {
       site: 'daangn',
       title: g(a, 'title', ''),
       price: toInt(a.price),
       image: a.thumbnail || '',
-      url: 'https://www.daangn.com' + g(a, 'href', ''),
-      key: g(a, 'href', ''),
+      url: 'https://www.daangn.com' + href,
+      key: href,
       _desc: a.content || '',
       _sample: true,
       location: g(a.region || {}, 'name', ''),
       time: a.boostedAt || g(a, 'createdAt', ''),
-      status: Object.hasOwn(statusMap, String(a.status)) ? statusMap[a.status] : g(a, 'status', ''),
+      status: Object.hasOwn(DAANGN_STATUS, String(a.status)) ? DAANGN_STATUS[a.status] : g(a, 'status', ''),
+    };
+  }
+
+  /** 동네 하나(또는 동네 없이 전국)로 검색 */
+  async function searchDaangnIn(q, region = null) {
+    const params = region ? { in: `${region.name}-${region.id}`, q } : { q };
+    const html = await fetchText('https://www.daangn.com/kr/search/buy-sell/?' + pyUrlencode(params));
+    let arr = daangnArticles(html);
+    if (!arr && region) {
+      // 검색 페이지 모양이 다르면 동네 목록 페이지의 데이터 주소로 한 번 더 본다
+      const alt = await fetchText('https://www.daangn.com/kr/buy-sell/all/?'
+        + pyUrlencode({ in: `${region.name}-${region.id}`, search: q, _data: 'routes/kr.buy-sell._index' }));
+      arr = daangnArticles(alt);
+    }
+    return (arr || []).map(daangnItem);
+  }
+
+  async function searchDaangn(q) {
+    if (!daangnRegions.length) return searchDaangnIn(q);
+    const pages = await Promise.allSettled(daangnRegions.map((r) => searchDaangnIn(q, r)));
+    const ok = pages.filter((p) => p.status === 'fulfilled');
+    if (!ok.length) throw pages[0].reason; // 모든 동네가 실패했을 때만 오류
+    const seen = new Set();
+    const items = [];
+    for (const p of ok) {
+      for (const it of p.value) {
+        if (seen.has(it.key)) continue; // 이웃 동네 검색에 같은 글이 겹치면 하나만
+        seen.add(it.key);
+        items.push(it);
+      }
+    }
+    return items;
+  }
+
+  /** 당근 검색에 쓸 동네 정하기: [{id, name}] (최대 5곳) */
+  function setDaangnRegions(list) {
+    daangnRegions = (Array.isArray(list) ? list : [])
+      .filter((r) => r && r.name && r.id !== undefined && r.id !== null && /^\d+$/.test(String(r.id)))
+      .slice(0, 5)
+      .map((r) => ({ id: String(r.id), name: String(r.name) }));
+    return daangnRegions;
+  }
+
+  /**
+   * 동네 이름으로 당근 동네 후보 찾기 (전국). 예: '합정동' → 서울특별시 마포구 합정동 (id 231)
+   * 당근 웹이 쓰는 공개 동네 찾기 주소를 쓴다.
+   */
+  async function findDaangnRegions(keyword) {
+    const kw = String(keyword || '').trim();
+    if (!kw) return [];
+    const data = JSON.parse(await fetchText('https://www.daangn.com/kr/api/v1/regions/keyword?' + pyUrlencode({ keyword: kw })));
+    const locs = (data && (data.locations || data.regions)) || [];
+    return locs.filter((x) => x && x.id !== undefined && x.name).map((x) => ({
+      id: String(x.id),
+      name: String(x.name),
+      label: [x.name1, x.name2, x.name3].filter(Boolean).join(' ') || String(x.name),
+      depth: x.depth ?? null,
     }));
   }
 
@@ -276,7 +344,7 @@ export function createSites(fetchText = pickFetchText(), { maxConcurrent = 6 } =
 
   return {
     SITES, CHEAP, DETAILS, getDetail,
-    bunjangPage, searchBunjang, cheapBunjang, searchDaangn, joongnaPage, searchJoongna, cheapJoongna,
+    bunjangPage, searchBunjang, cheapBunjang, searchDaangn, searchDaangnIn, setDaangnRegions, findDaangnRegions, joongnaPage, searchJoongna, cheapJoongna,
     detailBunjang, detailJoongna, detailDaangn,
   };
 }

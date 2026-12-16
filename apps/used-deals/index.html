@@ -125,6 +125,14 @@
   .best h2 { font-size: 15px; margin: 0 0 4px; color: #065f46; }
   .best p { font-size: 12px; color: #047857; margin: 0 0 10px; }
   .best .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .region { display: grid; gap: 6px; }
+  .region-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .region-chips button { min-height: 36px; border: 1.5px solid var(--accent); color: var(--accent); background: #fff; border-radius: 99px; padding: 0 12px; font-size: 14px; font-weight: 600; }
+  .region-find { display: flex; gap: 6px; }
+  .region-find input { flex: 1; min-width: 0; font-size: 16px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; }
+  .region-list { display: grid; gap: 4px; }
+  .region-list button { text-align: left; min-height: 44px; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 0 12px; font-size: 14px; }
+  .region-list small { color: var(--muted); }
   .spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%;
              animation: spin .8s linear infinite; margin: 0 auto 10px; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -144,6 +152,15 @@
         <label><input type="checkbox" name="site" value="daangn" checked><span>당근</span></label>
         <label><input type="checkbox" name="site" value="bunjang" checked><span>번개장터</span></label>
         <label><input type="checkbox" name="site" value="joongna" checked><span>중고나라</span></label>
+      </div>
+      <div id="regionBox" class="region" hidden>
+        <div class="row-label">당근 내 동네 <small>(최대 5곳 · 안 정하면 전국 일부만 나와요)</small></div>
+        <div id="regionChips" class="region-chips"></div>
+        <form class="region-find" id="regionForm">
+          <input id="regionQ" type="search" placeholder="동 이름 (예: 합정동, 봉덕동)" autocomplete="off">
+          <button class="chip big" id="regionGo">동네 찾기</button>
+        </form>
+        <div id="regionList" class="region-list"></div>
       </div>
       <details class="opts-box" id="optsBox">
         <summary>⚙ 옵션 <small id="optsSum"></small></summary>
@@ -184,7 +201,8 @@
   <div id="out"><p class="msg">찾고 싶은 물건을 검색하면 세 곳의 매물을 모아 가격순으로 보여줍니다.<br>시세(중간값)보다 20% 이상 싼 매물은 <b style="color:var(--good)">저렴</b> 표시가 붙습니다.<br>싼 매물은 판매자 이력·본문으로 <b style="color:#dc2626">사기 가능성을 1차 검증</b>해 표시합니다.<br><small>자동 검증이라 사기 여부를 확정하지 않습니다. 거래 전 판매자와 결제 방법을 직접 확인하세요.</small></p></div>
 </main>
 <script>
-const DEFAULT_EXCLUDE = "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구,구매),[구매],(구매),장난감,실바니안,미니어처,피규어,인형용";
+// 제외어는 기본으로 비워 둔다. 사용자가 직접 넣은 단어만 쓴다.
+const DEFAULT_EXCLUDE = "";
 const ACCESSORY = "케이스,필름,박스만,파우치,거치대,커버,부품,액정,충전기,케이블";
 const SITE_NAME = { daangn: "당근", bunjang: "번개장터", joongna: "중고나라" };
 const $ = s => document.querySelector(s);
@@ -210,7 +228,7 @@ async function apiCheck(p) {
 }
 
 const saved = JSON.parse(localStorage.getItem("ud-settings") || "{}");
-const OLD_DEFAULTS = ["구합니다,구해요,구매합니다,삽니다,매입,구함,사요", "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구", "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구,구매),[구매],(구매)"];
+const OLD_DEFAULTS = ["구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구,구매),[구매],(구매),장난감,실바니안,미니어처,피규어,인형용", "구합니다,구해요,구매합니다,삽니다,매입,구함,사요", "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구", "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구,구매),[구매],(구매)"];
 $("#exclude").value = (!saved.exclude || OLD_DEFAULTS.includes(saved.exclude)) ? DEFAULT_EXCLUDE : saved.exclude;
 if (saved.sort) $("#sort").value = saved.sort;
 document.querySelectorAll("input[name=sortSeg]").forEach(r => {
@@ -246,6 +264,48 @@ function timeAgo(iso) {
   if (d < 86400) return Math.floor(d / 3600) + "시간 전";
   if (d < 86400 * 30) return Math.floor(d / 86400) + "일 전";
   return Math.floor(d / 86400 / 30) + "달 전";
+}
+
+// ── 당근 내 동네 (앱에서만: 동네 찾기는 폰이 직접 당근에 묻는다) ──
+let regions = JSON.parse(localStorage.getItem("ud-regions") || "[]");
+function saveRegions() { localStorage.setItem("ud-regions", JSON.stringify(regions)); renderRegions(); }
+function renderRegions() {
+  $("#regionChips").innerHTML = regions.length
+    ? regions.map((r, i) => `<button type="button" data-del="${i}" title="빼기">${esc(r.label || r.name)} ✕</button>`).join("")
+    : '<small style="color:var(--muted)">아직 정한 동네가 없어요 (지금은 전국 검색)</small>';
+}
+if (window.UsedDealsApp && window.UsedDealsApp.findRegions) {
+  $("#regionBox").hidden = false;
+  renderRegions();
+  $("#regionChips").addEventListener("click", e => {
+    const i = e.target.closest("[data-del]")?.dataset.del;
+    if (i === undefined) return;
+    regions.splice(+i, 1); saveRegions();
+  });
+  $("#regionForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const kw = $("#regionQ").value.trim();
+    if (!kw) return;
+    $("#regionList").innerHTML = '<small style="color:var(--muted)">찾는 중…</small>';
+    try {
+      const list = await window.UsedDealsApp.findRegions(kw);
+      $("#regionList").innerHTML = list.length
+        ? list.slice(0, 15).map((r, i) => `<button type="button" data-pick="${i}">${esc(r.label)}</button>`).join("")
+        : '<small style="color:var(--muted)">찾는 동네가 없어요. 동 이름(예: 합정동)으로 찾아보세요.</small>';
+      $("#regionList").onclick = ev => {
+        const k = ev.target.closest("[data-pick]")?.dataset.pick;
+        if (k === undefined) return;
+        const r = list[+k];
+        if (!regions.some(x => x.id === r.id)) {
+          if (regions.length >= 5) { alert("동네는 5곳까지 정할 수 있어요. 하나를 빼고 다시 골라 주세요."); return; }
+          regions.push({ id: r.id, name: r.name, label: r.label });
+        }
+        $("#regionList").innerHTML = ""; $("#regionQ").value = ""; saveRegions();
+      };
+    } catch (err) {
+      $("#regionList").innerHTML = `<small class="err">${esc(err.message)}</small>`;
+    }
+  });
 }
 
 function renderRecent() {
@@ -363,6 +423,7 @@ async function search() {
   localStorage.setItem("ud-recent", JSON.stringify(r)); renderRecent();
   const sites = [...document.querySelectorAll("input[name=site]:checked")].map(x => x.value).join(",");
   const p = new URLSearchParams({ q, sites, exclude: $("#exclude").value, min: $("#min").value, max: $("#max").value, sold: $("#sold").checked ? 1 : 0, strict: $("#strict").checked ? 1 : 0 });
+  if (regions.length) p.set("regions", JSON.stringify(regions.map(r => ({ id: r.id, name: r.name }))));
   $("#go").disabled = true;
   $("#out").innerHTML = '<div class="msg"><div class="spinner"></div>세 곳에서 검색하는 중…</div>';
   try {

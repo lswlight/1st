@@ -351,7 +351,11 @@ def main():
         C["assess"].append(list(rand_item()))
     for q in QUERIES:
         for t in TITLES:
-            C["matches"].append([q, t])
+            C["matches"].append([q, t, ""])
+    # 본문까지 보는 일치 (제목에 없고 본문에만 있는 단어)
+    descs = ["", "논슬립 옷걸이 20개 일괄", "프로 맥스 아님", "15 프로 256", "미니 6세대", "케이스 포함", "아이폰"]
+    for _ in range(600):
+        C["matches"].append([rnd.choice(QUERIES + ["논슬립 옷걸이"]), rnd.choice(TITLES + ["옷걸이 팝니다", "논슬립 20개"]), rnd.choice(descs)])
     for _ in range(500):
         C["price_ok"].append({"title": rnd.choice(TITLES + ["나눔", "나눔 안해요", "나눔X", "무료나눔", "나눔 불가", "나 눔"]),
                               "price": rnd.choice([None, -1, 0, 1, 999, 1000, 1001, 50000]),
@@ -375,7 +379,7 @@ def main():
     P["price"] = [[s, r, py_sets(h)] for s, r, h in (scam.price_flags(*a) for a in C["price"])]
     P["seller"] = [[s, r, py_sets(h)] for s, r, h in (scam.seller_flags(*a) for a in C["seller"])]
     P["assess"] = [scam.assess(copy.deepcopy(it), copy.deepcopy(d))["risk"] for it, d in C["assess"]]
-    P["matches"] = [app.matches(q, t) for q, t in C["matches"]]
+    P["matches"] = [app.matches(q, t, d) for q, t, d in C["matches"]]
     P["price_ok"] = [app.price_ok(it) for it in C["price_ok"]]
     P["to_int"] = [app.to_int(v) for v in C["to_int"]]
     P["merge"] = []

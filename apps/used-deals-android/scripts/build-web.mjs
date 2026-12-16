@@ -21,10 +21,10 @@ await build({
 });
 
 let html = readFileSync(join(here, '../used-deals/index.html'), 'utf8');
-const marker = '<script>\nconst DEFAULT_EXCLUDE';
-if (!html.includes(marker)) throw new Error('index.html 구조가 바뀌어 app.js 를 넣을 자리를 못 찾았습니다');
-// 앱 묶음을 화면 스크립트보다 먼저 읽게 한다 (window.UsedDealsApp 준비)
-html = html.replace(marker, '<script src="app.js"></script>\n' + marker);
+// 화면 스크립트(<script> 한 개, src 없음) 바로 앞에 앱 묶음을 넣는다 (window.UsedDealsApp 준비)
+const at = html.indexOf('<script>');
+if (at < 0 || html.indexOf('<script>', at + 1) >= 0) throw new Error('index.html 구조가 바뀌어 app.js 를 넣을 자리를 못 찾았습니다');
+html = html.slice(0, at) + '<script src="app.js"></script>\n' + html.slice(at);
 // 앱 안에는 웹앱 설치 파일이 필요 없다
 html = html.replace(/<link rel="manifest"[^>]*>\n?/, '');
 writeFileSync(join(out, 'index.html'), html);

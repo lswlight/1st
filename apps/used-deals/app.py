@@ -43,6 +43,8 @@ def to_int(v):
 
 # ───────────────────────── 번개장터 ─────────────────────────
 PRICE_PAGES = 3
+# 시세가 이보다 낮은 값싼 생활용품은 '부품·액세서리 초저가(의심)' 판정을 하지 않는다
+SUSPECT_MIN_MEDIAN = 50000
 FREE_MAX = 1000          # 이 금액 이하는 '나눔'이라고 적힌 글만 남긴다 (1원·100원 미끼글 제거)
 _FREE_RE = re.compile(r"나눔(?!\s*(?:안|불가|x|X|아님))")
 
@@ -271,23 +273,39 @@ VARIANTS = [
 ]
 
 
-def matches(q, title):
+def matches(q, title, desc=""):
     """검색어의 모든 단어가 제목에 들어 있는지(띄어쓰기·대소문자 무시).
-    검색어에 없는 파생 모델명(맥스·울트라·플러스·미니 등)이 제목에 있으면 다른 모델로 보고 뺀다."""
-    t = re.sub(r"\s+", "", title).lower()
+    검색어에 없는 파생 모델명(맥스·울트라·플러스·미니 등)이 제목에 있으면 다른 모델로 보고 뺀다.
+    desc(본문)를 주면: 단어가 제목에 없어도 본문에 있으면 인정한다. 단, 검색어 단어 중
+    하나 이상은 제목에 있어야 한다. 파생 모델명 검사는 제목으로만 한다."""
     ql = q.lower()
+    tl = title.lower()
     for v in VARIANTS:
-        if re.search(v, title.lower()) and not re.search(v, ql):
+        if re.search(v, tl) and not re.search(v, ql):
             return False
-    for tok in q.lower().split():
+    dl = (desc or "").lower()
+
+    def has(tok, text):
         if tok.isdigit():
             # '미니 6'이 '256GB'의 6에, '프로 2'가 'A2190'의 2에 걸리지 않도록 숫자 앞뒤를 확인
             # 날짜(21.1.15)·버전(15.2)의 숫자도 제외
-            if not re.search(r"(?<![\d.])" + re.escape(tok) + r"(?!\.?\d)", title.lower()):
-                return False
-        elif tok not in t:
+            return re.search(r"(?<![\d.])" + re.escape(tok) + r"(?!\.?\d)", text) is not None
+        return tok in re.sub(r"\s+", "", text)
+
+    toks = ql.split()
+    in_title = 0
+    for tok in toks:
+        if has(tok, tl):
+            in_title += 1
+            continue
+        if not dl or not has(tok, dl):
             return False
-    return True
+    return not toks or in_title > 0
+
+
+def matches_item(q, it):
+    """매물 하나가 검색어와 맞는지 (제목 + 본문이 있으면 본문까지)"""
+    return matches(q, it["title"], it.get("_desc") or "")
 
 
 def merge_crossposts(items):
@@ -322,12 +340,13 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
     # 0원부터 보면 앞 페이지가 케이스·필름으로 채워져 본품 최저가에 닿지 못한다 (아이폰은 5페이지 내내 케이스).
     words0 = [w for w in exclude if w]
     sp = sorted(i["price"] for i in results if i["price"] and i["price"] > FREE_MAX
-                and not any(w in i["title"] for w in words0) and (not strict or matches(q, i["title"])))
+                and not any(w in i["title"] for w in words0) and (not strict or matches_item(q, i)))
     floor = 0
     if sp:
         m0 = statistics.median(sp)
         core0 = [p for p in sp if p >= m0 * 0.35]
-        floor = int(statistics.median(core0) * 0.35) if core0 else 0
+        m1 = statistics.median(core0) if core0 else 0
+        floor = int(m1 * 0.35) if m1 >= SUSPECT_MIN_MEDIAN else 0
     floor = max(floor, min_price or 0)
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
         futs = {ex.submit(CHEAP[s], q, floor): s for s in sites if s in CHEAP and s not in errors}
@@ -356,7 +375,7 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
             continue
         if any(w in it["title"] for w in words):
             continue
-        if strict and not matches(q, it["title"]):
+        if strict and not matches_item(q, it):
             continue
         if not include_sold and it["status"] not in ("판매중", ""):
             continue
@@ -381,7 +400,7 @@ def analyze(q, sites, exclude, min_price, max_price, include_sold, strict=True, 
         it["ratio"] = round(ratio, 3)
         if it["price"] <= FREE_MAX:
             it["tag"] = "나눔"
-        elif ratio < 0.35:
+        elif ratio < 0.35 and median >= SUSPECT_MIN_MEDIAN:
             it["tag"] = "의심"      # 부품·액세서리·미끼 가격일 가능성
         elif ratio <= 0.8:
             it["tag"] = "저렴"
@@ -468,7 +487,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, (HERE / "manifest.webmanifest").read_bytes(),
                               "application/manifest+json")
         if u.path == "/api/search":
-            qs = urllib.parse.parse_qs(u.query)
+            qs = urllib.parse.parse_qs(u.query, keep_blank_values=True)   # 제외어를 비우면 정말 비운 것으로
             q = (qs.get("q", [""])[0]).strip()
             if not q:
                 return self._send(400, json.dumps({"error": "검색어를 입력하세요"}), "application/json")

@@ -44,11 +44,26 @@ test('검증: 매물 하나 상세 조회', async () => {
   await assert.rejects(globalThis.UsedDealsApp.check({ site: 'nope', key: '1' }), /site\/key/);
 });
 
+test('검색: 화면이 보낸 내 동네(regions)로 당근을 동네별로 찾는다', async () => {
+  calls.length = 0;
+  await globalThis.UsedDealsApp.search({ q: '논슬립 옷걸이', sites: 'daangn', exclude: '', regions: JSON.stringify([{ id: '231', name: '합정동' }]) });
+  assert.ok(calls.some((u) => decodeURIComponent(u).includes('in=합정동-231')));
+  calls.length = 0;
+  await globalThis.UsedDealsApp.search({ q: '논슬립 옷걸이', sites: 'daangn', exclude: '' });
+  assert.ok(calls.every((u) => !u.includes('in=')));
+});
+
+test('동네 찾기 실패는 알아보기 쉬운 말로', async () => {
+  await assert.rejects(globalThis.UsedDealsApp.findRegions('합정동'), /동네 찾기 실패/);
+});
+
 test('www/index.html: 앱 묶음을 화면 스크립트보다 먼저 읽고, 서버 대신 앱 처리로 간다', () => {
   const html = readFileSync(new URL('../www/index.html', import.meta.url), 'utf8');
   const a = html.indexOf('<script src="app.js"></script>');
-  const b = html.indexOf('const DEFAULT_EXCLUDE');
+  const b = html.indexOf('<script>');
   assert.ok(a > 0 && a < b);
   assert.ok(html.includes('window.UsedDealsApp.search('));
   assert.ok(!html.includes('rel="manifest"'));
+  assert.ok(html.includes('id="regionBox"'));
+  assert.ok(html.includes('const DEFAULT_EXCLUDE = "";'));
 });

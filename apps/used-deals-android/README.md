@@ -47,8 +47,8 @@ npm run apk        # = 화면 묶기 → cap sync → gradlew assembleDebug
 ### 테스트
 
 ```
-npm run build:web && npm test        # 앱 묶음 테스트 4개
-cd ../used-deals-js && npm test      # 계산 코드 테스트 44개
+npm run build:web && npm test        # 앱 묶음 테스트 6개
+cd ../used-deals-js && npm test      # 계산 코드 테스트 53개
 ```
 
 ## 아직 확인 못 한 것
