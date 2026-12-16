@@ -1,0 +1,13 @@
+{
+  "name": "used-deals-js",
+  "version": "0.1.0",
+  "private": true,
+  "description": "중고 최저가 찾기 — 사기 가능성 1차 검증과 검색 후처리 (파이썬 원본을 자바스크립트로 옮김)",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "compare": "python3 compare/compare.py"
+  },
+  "engines": { "node": ">=22" }
+}
