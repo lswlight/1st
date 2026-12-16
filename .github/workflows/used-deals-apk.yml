@@ -1,5 +1,7 @@
 # 중고 최저가 찾기 — 안드로이드 디버그 APK 를 GitHub 에서 빌드한다.
-# 결과 APK 는 실행 화면의 Artifacts 에서 받는다 (used-deals-debug-apk).
+# 결과 APK 는 실행 화면의 Artifacts(used-deals-debug-apk)와,
+# 같은 브랜치의 apps/used-deals-android/dist/used-deals-debug.apk 에 올라간다.
+# (이 작업이 올린 커밋은 GitHub 규칙상 빌드를 다시 일으키지 않는다)
 name: 중고 최저가 안드로이드 APK
 
 on:
@@ -12,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # 빌드한 APK 를 같은 브랜치 dist/ 에 올리기 위해
 
 jobs:
   apk:
@@ -60,3 +62,16 @@ jobs:
           path: apps/used-deals-android/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: APK 를 브랜치 dist/ 에 올리기
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        working-directory: .
+        run: |
+          mkdir -p apps/used-deals-android/dist
+          cp apps/used-deals-android/android/app/build/outputs/apk/debug/app-debug.apk apps/used-deals-android/dist/used-deals-debug.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f apps/used-deals-android/dist/used-deals-debug.apk
+          if git diff --cached --quiet; then echo "바뀐 APK 없음"; exit 0; fi
+          git commit -m "디버그 APK 자동 빌드 (${GITHUB_SHA::7})"
+          git push origin HEAD:${GITHUB_REF_NAME}

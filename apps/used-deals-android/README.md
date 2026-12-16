@@ -30,7 +30,7 @@
 
 1. 이 폴더나 `used-deals-js` 를 바꿔 push 하면 자동으로 빌드됩니다.
    직접 돌리려면 저장소 **Actions → 중고 최저가 안드로이드 APK → Run workflow**.
-2. 끝난 실행 화면 아래 **Artifacts → used-deals-debug-apk** 를 받아 압축을 풀면 `app-debug.apk` 가 있습니다.
+2. 빌드가 끝나면 같은 브랜치의 `dist/used-deals-debug.apk` 에 APK 가 올라갑니다 (실행 화면 아래 **Artifacts → used-deals-debug-apk** 에도 있음).
 3. 폰으로 옮겨 설치 (설정에서 "출처를 알 수 없는 앱 설치" 허용 필요).
 
 ### 방법 2. 내 PC 에서
