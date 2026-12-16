@@ -21,7 +21,7 @@
 ## 실행법 (Node 22 이상)
 
 ```
-npm test                                   # 테스트 37개
+npm test                                   # 테스트 44개 (원본 37 + 네이티브 접속 7)
 python3 compare/compare.py <원본 used-deals 폴더 경로>   # 파이썬과 대조
 ```
 
@@ -44,7 +44,7 @@ const result = await analyze('아이폰 15 프로', {}, sites);
 ## 확인 못 한 것
 
 - **실제 사이트 접속.** 작업한 곳에서 당근·번개장터·중고나라 접속이 막혀 있어서, 사이트 응답 읽기는 "파이썬과 같은 가짜 응답을 넣었을 때 같은 결과"까지만 확인했습니다. 사이트 구조가 바뀌었으면 파이썬판과 똑같이 고쳐야 합니다.
-- 기본 접속 함수(`defaultFetchText`)는 브라우저 안에서는 보안 정책(CORS) 때문에 막힙니다. 폰 앱에서는 이 자리에 Capacitor 네이티브 HTTP(`CapacitorHttp.get`)를 넣어야 합니다.
+- 브라우저 `fetch` 는 보안 정책(CORS) 때문에 막히므로, 폰 앱 안에서는 `createSites()` 가 자동으로 Capacitor 네이티브 HTTP(`capacitorFetchText`)를 씁니다. 동시 접속은 6개까지로 묶었습니다.
 
 ## 파이썬과 아주 조금 다른 점 (판정 점수에는 영향 없음)
 
@@ -54,6 +54,4 @@ const result = await analyze('아이폰 15 프로', {}, sites);
 
 ## 다음 단계
 
-1. Capacitor로 안드로이드 앱 틀을 만들고, 지금 `index.html` 화면을 옮겨 붙이기.
-2. `createSites()` 에 Capacitor 네이티브 HTTP 접속 함수를 넣고, 폰에서 세 사이트 실제 검색 확인.
-3. 확인이 끝나면 APK로 묶어서 설치.
+안드로이드 앱 틀은 `apps/used-deals-android` 에 있습니다 (APK 빌드 방법도 그곳 README).

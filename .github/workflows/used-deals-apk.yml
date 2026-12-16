@@ -1,0 +1,62 @@
+# 중고 최저가 찾기 — 안드로이드 디버그 APK 를 GitHub 에서 빌드한다.
+# 결과 APK 는 실행 화면의 Artifacts 에서 받는다 (used-deals-debug-apk).
+name: 중고 최저가 안드로이드 APK
+
+on:
+  push:
+    paths:
+      - 'apps/used-deals-android/**'
+      - 'apps/used-deals-js/**'
+      - 'apps/used-deals/index.html'
+      - '.github/workflows/used-deals-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/used-deals-android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/used-deals-android/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: 계산 코드 테스트 (used-deals-js)
+        working-directory: apps/used-deals-js
+        run: npm test
+
+      - name: 의존성 설치
+        run: npm ci
+
+      - name: 화면 묶기와 앱 테스트
+        run: |
+          npm run build:web
+          npm test
+
+      - name: 안드로이드 프로젝트에 화면 복사
+        run: npx cap sync android
+
+      - name: 디버그 APK 빌드
+        working-directory: apps/used-deals-android/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: used-deals-debug-apk
+          path: apps/used-deals-android/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30

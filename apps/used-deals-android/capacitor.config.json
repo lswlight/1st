@@ -1,0 +1,8 @@
+{
+  "appId": "com.useddeals.app",
+  "appName": "중고 최저가",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

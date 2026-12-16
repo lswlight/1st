@@ -4,9 +4,8 @@
 //    파이썬 원본과 같은 가짜 응답을 넣었을 때 같은 결과가 나오는지만 대조했다 (compare/ 참고).
 //
 // 접속은 fetchText(url, headers) 함수를 바깥에서 넣어 준다.
-//  - 지금 기본값은 브라우저/Node 의 fetch 를 쓴다.
-//  - 폰 앱(Capacitor)에서는 CORS 때문에 브라우저 fetch 로는 막히므로,
-//    이 자리에 Capacitor 네이티브 HTTP(CapacitorHttp.get) 를 쓰는 함수를 넣으면 된다.
+//  - 넣지 않으면 pickFetchText(): 폰 앱(Capacitor) 안이면 네이티브 HTTP, 그 밖에서는 fetch.
+//  - 직접 넣으려면 createSites(capacitorFetchText(CapacitorHttp)) 처럼 쓴다.
 import { pyRe, rawDecode, pyUrlencode, pyQuote } from './pyre.js';
 import { toInt } from './core.js';
 
@@ -30,6 +29,54 @@ export async function defaultFetchText(url, headers = {}) {
   return new TextDecoder('utf-8', { fatal: false }).decode(await res.arrayBuffer());
 }
 
+/**
+ * Capacitor 네이티브 HTTP 로 접속하는 함수를 만든다.
+ * 폰 앱 안에서는 브라우저 fetch 가 CORS(다른 사이트 접속 제한)에 막히므로
+ * 안드로이드 쪽 HTTP(CapacitorHttp)로 대신 접속한다. CORS 제한을 받지 않는다.
+ *
+ * @param http CapacitorHttp 플러그인 (import { CapacitorHttp } from '@capacitor/core')
+ *             이 파일이 @capacitor/core 에 묶이지 않도록 바깥에서 넣어 준다.
+ */
+export function capacitorFetchText(http) {
+  if (!http || typeof http.get !== 'function') throw new Error('CapacitorHttp 플러그인이 필요합니다');
+  return async function fetchText(url, headers = {}) {
+    const res = await http.get({
+      url,
+      headers: { 'User-Agent': UA, ...headers },
+      responseType: 'text',
+      connectTimeout: TIMEOUT_MS,
+      readTimeout: TIMEOUT_MS,
+    });
+    if (!res || res.status < 200 || res.status >= 300) throw new HTTPError(res ? res.status : 0, 'native');
+    const d = res.data;
+    // 응답이 JSON 이면 플러그인이 미리 객체로 바꿔 줄 때가 있어 글자로 되돌린다
+    if (typeof d === 'string') return d;
+    if (d == null) return '';
+    return JSON.stringify(d);
+  };
+}
+
+/** 앱 안(Capacitor 네이티브)이면 네이티브 HTTP, 아니면 fetch 를 쓴다. */
+export function pickFetchText() {
+  const cap = globalThis.Capacitor;
+  const http = cap?.Plugins?.CapacitorHttp;
+  if (cap?.isNativePlatform?.() && http) return capacitorFetchText(http);
+  return defaultFetchText;
+}
+
+/** 동시에 n 개까지만 접속하게 묶는다 (파이썬판 상세 조회 동시 6개와 맞춤, 사이트 차단 예방). */
+export function limitConcurrency(fn, n = 6) {
+  let active = 0;
+  const queue = [];
+  const next = () => {
+    if (active >= n || !queue.length) return;
+    active += 1;
+    const [args, resolve, reject] = queue.shift();
+    Promise.resolve().then(() => fn(...args)).then(resolve, reject).finally(() => { active -= 1; next(); });
+  };
+  return (...args) => new Promise((resolve, reject) => { queue.push([args, resolve, reject]); next(); });
+}
+
 /** 파이썬 dict.get(k, default) 흉내: 키가 있으면 값이 null 이어도 그 값을 돌려준다 */
 const g = (o, k, d = null) => (o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : d);
 
@@ -46,7 +93,8 @@ function pyFloat(x) {
   return v;
 }
 
-export function createSites(fetchText = defaultFetchText) {
+export function createSites(fetchText = pickFetchText(), { maxConcurrent = 6 } = {}) {
+  if (maxConcurrent) fetchText = limitConcurrency(fetchText, maxConcurrent);
   // ───────────── 번개장터 ─────────────
   async function bunjangPage(q, sort, cursor = null, minPrice = null) {
     const params = { policyKey: 'pw.product.keyword', q, sort, size: 60 };

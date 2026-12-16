@@ -193,6 +193,22 @@ const priceText = i => i.tag === "나눔" ? (i.price ? `${won(i.price)} · 나�
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let last = null;
 
+// 검색·검증 요청. 폰 앱(Capacitor)에서는 window.UsedDealsApp 이 기기 안에서 직접 처리하고,
+// 그 밖(파이썬 서버로 띄운 화면)에서는 서버의 /api 를 부른다.
+async function apiSearch(p) {
+  if (window.UsedDealsApp) return window.UsedDealsApp.search(Object.fromEntries(p));
+  const res = await fetch("/api/search?" + p);
+  if (!res.ok) throw new Error((await res.json()).error || res.status);
+  return res.json();
+}
+async function apiCheck(p) {
+  if (window.UsedDealsApp) return window.UsedDealsApp.check(Object.fromEntries(p));
+  const res = await fetch("/api/check?" + p);
+  const j = await res.json();
+  if (!res.ok) throw new Error(j.error);
+  return j;
+}
+
 const saved = JSON.parse(localStorage.getItem("ud-settings") || "{}");
 const OLD_DEFAULTS = ["구합니다,구해요,구매합니다,삽니다,매입,구함,사요", "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구", "구합니다,구해요,구매합니다,삽니다,매입,구함,사요,교환 원,교환원,[교환],교환만,교환 구,교환구,구매),[구매],(구매)"];
 $("#exclude").value = (!saved.exclude || OLD_DEFAULTS.includes(saved.exclude)) ? DEFAULT_EXCLUDE : saved.exclude;
@@ -335,10 +351,7 @@ $("#out").addEventListener("click", async e => {
   e.target.disabled = true; e.target.textContent = "검증 중…";
   try {
     const p = new URLSearchParams({ site: i.site, key: i.key, title: i.title, ratio: i.ratio, tag: i.tag, price: i.price, reliable: last.stats.reliable ? 1 : 0 });
-    const res = await fetch("/api/check?" + p);
-    const j = await res.json();
-    if (!res.ok) throw new Error(j.error);
-    i.risk = j; render();
+    i.risk = await apiCheck(p); render();
   } catch (err) { e.target.textContent = "실패: " + err.message; }
 });
 
@@ -353,9 +366,7 @@ async function search() {
   $("#go").disabled = true;
   $("#out").innerHTML = '<div class="msg"><div class="spinner"></div>세 곳에서 검색하는 중…</div>';
   try {
-    const res = await fetch("/api/search?" + p);
-    if (!res.ok) throw new Error((await res.json()).error || res.status);
-    last = await res.json();
+    last = await apiSearch(p);
     render();
   } catch (e) {
     $("#out").innerHTML = `<p class="msg">검색 실패: ${esc(e.message)}</p>`;
