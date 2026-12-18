@@ -86,4 +86,92 @@ const rpc = (id, method, params) => ({ jsonrpc: "2.0", id, method, params });
   assert.match(t, /### Gemini \(gemini-flash-latest\)\nok/);
 }
 
+
+// 6) 협의방: KV 저장, 3라운드 + 정리, 기록 전달, 잠금
+{
+  const store = new Map();
+  const kv = {
+    async get(k, type) { const v = store.get(k); return v ? (type === "json" ? JSON.parse(v.value) : v.value) : null; },
+    async put(k, value, opt = {}) { store.set(k, { value, metadata: opt.metadata }); },
+    async delete(k) { store.delete(k); },
+    async list({ prefix }) { return { keys: [...store].filter(([k]) => k.startsWith(prefix)).map(([name, v]) => ({ name, metadata: v.metadata })), list_complete: true }; },
+  };
+  const api = async (env, method, path, body) => {
+    const res = await worker.fetch(new Request(`https://x.workers.dev/api/${TOKEN}${path}`, { method, body: body ? JSON.stringify(body) : undefined }), env);
+    return { status: res.status, body: await res.json() };
+  };
+  // 저장소 없으면 안내
+  const noKv = await api({ ACCESS_TOKEN: TOKEN }, "GET", "/discussions");
+  assert.equal(noKv.status, 503);
+
+  // 연습 모드로 끝까지
+  const env = { ACCESS_TOKEN: TOKEN, COUNCIL: kv };
+  const st = await api(env, "GET", "/status");
+  assert.deepEqual(st.body.members.map((m) => [m.label, m.live]), [["Claude", false], ["ChatGPT", false], ["Gemini", false], ["뮤즈", false]]);
+  const created = await api(env, "POST", "/discussions", { topic: "가계부 앱 이름" });
+  assert.equal(created.status, 201);
+  const id = created.body.id;
+  await api(env, "POST", `/discussions/${id}/next`);
+  await api(env, "POST", `/discussions/${id}/note`, { text: "짧은 이름이 좋아요" });
+  await api(env, "POST", `/discussions/${id}/next`);
+  await api(env, "POST", `/discussions/${id}/next`);
+  const done = await api(env, "POST", `/discussions/${id}/next`);
+  assert.equal(done.body.step, 4);
+  assert.equal(done.body.entries.filter((e) => e.round === 1 && !e.note).length, 4);
+  assert.ok(done.body.entries.some((e) => e.summary && e.practice));
+  assert.equal(done.body.lockedAt, undefined);
+  const again = await api(env, "POST", `/discussions/${id}/next`);
+  assert.equal(again.status, 409);
+  const list = await api(env, "GET", "/discussions");
+  assert.equal(list.body[0].topic, "가계부 앱 이름");
+  assert.equal(list.body[0].step, 4);
+
+  // 실제 키가 있을 때: Claude 요청 모양, 2라운드에 사용자 의견 전달
+  const seen = [];
+  globalThis.fetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    seen.push({ url: String(url), headers: init.headers, body });
+    if (String(url).includes("anthropic")) return new Response(JSON.stringify({ content: [{ type: "thinking", thinking: "" }, { type: "text", text: "Claude 의견" }], stop_reason: "end_turn", usage: { input_tokens: 2000, output_tokens: 300 } }));
+    if (String(url).includes("generativelanguage")) return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "Gemini 의견" }] } }] }));
+    return new Response(JSON.stringify({ choices: [{ message: { content: "GPT/뮤즈 의견" } }], usage: { prompt_tokens: 100, completion_tokens: 50 } }));
+  };
+  const live = { ACCESS_TOKEN: TOKEN, COUNCIL: kv, ANTHROPIC_API_KEY: "a", OPENAI_API_KEY: "o", GEMINI_API_KEY: "g", MUSE_API_KEY: "m", MUSE_API_URL: "https://muse.example/v1/chat/completions", MUSE_MODEL: "meta/muse-spark-open" };
+  const d2 = (await api(live, "POST", "/discussions", { topic: "제목 고르기" })).body;
+  const r1 = await api(live, "POST", `/discussions/${d2.id}/next`);
+  assert.equal(r1.body.entries.filter((e) => !e.practice && !e.error).length, 4);
+  const cl = seen.find((s) => s.url.includes("anthropic"));
+  assert.equal(cl.headers["x-api-key"], "a");
+  assert.equal(cl.headers["anthropic-version"], "2026-10-21");
+  assert.equal(cl.body.model, "claude-opus-5-5");
+  assert.equal(cl.body.fallbacks, "default");
+  assert.equal(cl.body.output_config.effort, "low");
+  assert.ok(!("thinking" in cl.body));
+  assert.equal(r1.body.entries.find((e) => e.who === "claude").text, "Claude 의견");
+  await api(live, "POST", `/discussions/${d2.id}/note`, { text: "두 번째 제목이 끌려요" });
+  seen.length = 0;
+  await api(live, "POST", `/discussions/${d2.id}/next`);
+  assert.ok(seen.every((s) => JSON.stringify(s.body).includes("[사용자 의견] 두 번째 제목이 끌려요")));
+  assert.ok(seen.every((s) => JSON.stringify(s.body).includes("[1라운드] Claude: Claude 의견")));
+
+  // 거절(refusal)은 그 AI 오류로만 남는다
+  globalThis.fetch = async (url) => String(url).includes("anthropic")
+    ? new Response(JSON.stringify({ content: [], stop_reason: "refusal", usage: {} }))
+    : new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }], candidates: [{ content: { parts: [{ text: "ok" }] } }] }));
+  const d3 = (await api(live, "POST", "/discussions", { topic: "t" })).body;
+  const r3 = await api(live, "POST", `/discussions/${d3.id}/next`);
+  assert.match(r3.body.entries.find((e) => e.who === "claude").error, /답하지 않았습니다/);
+
+  // 화면·앱 파일
+  const page = await worker.fetch(new Request(`https://x.workers.dev/app/${TOKEN}/`), env);
+  const htmlText = await page.text();
+  assert.match(htmlText, new RegExp(`/app/${TOKEN}/manifest.webmanifest`));
+  assert.ok(!htmlText.includes("__BASE__"));
+  const redirect = await worker.fetch(new Request(`https://x.workers.dev/app/${TOKEN}`), env);
+  assert.equal(redirect.status, 301);
+  const man = await (await worker.fetch(new Request(`https://x.workers.dev/app/${TOKEN}/manifest.webmanifest`), env)).json();
+  assert.equal(man.display, "standalone");
+  assert.equal((await worker.fetch(new Request(`https://x.workers.dev/app/wrong/`), env)).status, 404);
+  assert.equal((await worker.fetch(new Request(`https://x.workers.dev/api/wrong/status`), env)).status, 404);
+}
+
 console.log("모든 시험 통과");

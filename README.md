@@ -64,4 +64,4 @@ Higgsfield 이미지·영상 생성과 `virality_predictor`도 요청할 때만 
 
 ## 다른 프로젝트
 
-- [`ai-council/`](ai-council/README.md): Claude·ChatGPT·Gemini·피클·몽실이가 한 주제를 함께 협의하는 커넥터와 스킬
+- [`ai-council/`](ai-council/README.md): Claude·ChatGPT·Gemini·뮤즈가 한 주제를 함께 협의하는 앱·웹(AI 협의방)과 채팅 커넥터
