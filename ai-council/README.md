@@ -5,6 +5,13 @@
 
 열쇠(API 키)가 없는 AI는 **연습 모드**로 "[연습 모드]" 가짜 답을 냅니다. 열쇠 없이도 화면과 흐름을 먼저 시험할 수 있습니다.
 
+> **추천 사용법 (무료): Claude·Gemini 토론 → 몽실이 메일 검토**
+> claude.ai(또는 Claude 듀엣) 채팅에서 "협의해줘: (주제)"라고 하면, 채팅의 Claude와 Gemini가 3라운드를 실시간으로 토론하고,
+> Claude가 정리해 몽실이에게 `[Claude→몽실이][AI협의]` 메일로 검토를 요청한 뒤, 몽실이 답을 반영해 최종안을 냅니다.
+> 필요한 것: 아래 설치 1~3단계(Cloudflare, 무료) + `GEMINI_API_KEY`(무료) + 커넥터 등록 + 스킬(`dist/ai-council.zip`) 올리기. 비용 0원.
+> 휴대폰만 있으면 Cloudflare 설치 버튼으로 올릴 수 있습니다:
+> https://deploy.workers.cloudflare.com/?url=https://github.com/lswlight/1st/tree/ai-council/ai-council
+
 ## 진행 순서
 
 1. **1라운드:** 넷이 서로의 답을 보지 않고 각자 의견을 냅니다.
