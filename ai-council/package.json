@@ -1,0 +1,21 @@
+{
+  "name": "ai-council",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "test": "node test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  },
+  "cloudflare": {
+    "bindings": {
+      "ACCESS_TOKEN": {
+        "description": "협의방 주소에 들어가는 비밀번호. 남이 못 맞힐 영문+숫자 32자 정도로 직접 정해서 적어 두세요."
+      },
+      "COUNCIL": {
+        "description": "협의 기록 저장소(폰·PC 동기화). 그대로 두면 자동으로 만들어집니다."
+      }
+    }
+  }
+}
