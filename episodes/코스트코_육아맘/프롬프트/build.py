@@ -1,10 +1,10 @@
 import re,json,subprocess,os,sys
-STYLE="Korean webtoon-style digital illustration, clean confident line art, soft cel shading, warm natural colors, 16:9 landscape frame, present-day South Korea (2026), modern and tidy, nothing old or shabby. No readable text anywhere, no letters, no numbers, no logos, no brand marks, no watermarks."
+STYLE="Korean webtoon-style digital illustration, clean confident line art, soft cel shading, warm natural colors, 16:9 landscape frame, present-day South Korea, modern and tidy, nothing old or shabby. No readable text anywhere, no letters, no numbers, no logos, no brand marks, no watermarks."
 HANDS="Every person has exactly two arms and two hands with five fingers each. NO beauty mark or mole anywhere on any face."
 PLAIN="Plain undecorated fabrics (no jewelry, no sequins, no embroidery, no gold trim). All boxes, bags, products, price cards and clothes are plain, with no store name, no logo and no store or delivery-company colors. No ribbons and no gift wrapping. No objects, patterns or props that are not described here."
 NAME={'S':'C1','B':'C2','J':'C3','G':'C4','K':'C9','Y':'C10'}
 LOOK={'S':'SEO-YEON: exactly the woman in reference sheet C1 — a 36-year-old Korean woman, dark brown chin-length bob hair tucked behind both ears, no bangs, no glasses, a soft oval face with gentle eyes, slim build.',
-'B':'HA-YUL: exactly the toddler boy in reference sheet C2 — a Korean toddler boy about two years old, very short soft black hair, round cheeks, small chubby build, about as tall as an adult\'s thigh.',
+'B':'HA-YUL: exactly the toddler boy in reference sheet C2 — a Korean toddler boy about two years old, very short soft black hair, round cheeks, small chubby toddler body with short legs; standing, the top of his head reaches only the middle of an adult\'s thigh.',
 'J':'JUN-HO: exactly the man in reference sheet C3 — a 38-year-old Korean man, short neat black hair parted at the side, black rectangular thin-framed glasses, clean-shaven, a long gentle face, average build.',
 'G':'MOTHER: exactly the woman in reference sheet C4 — Seo-yeon\'s mother, a 64-year-old Korean woman, short softly permed gray hair, no glasses, a round warm face, small sturdy build.',
 'K':'COURIER: exactly the man in reference sheet C9 — a Korean parcel courier in his 40s, short black hair under a plain dark gray cap, no glasses, a square cheerful face, strong build.',
@@ -13,7 +13,7 @@ BACKL={'S':'SEO-YEON is seen from behind or over the shoulder: a slim Korean wom
 WEAR={'S':{'h':'Seo-yeon wears a plain sage-green knit cardigan over a white T-shirt and long gray lounge pants.','hs':'Seo-yeon wears a plain sage-green short-sleeved T-shirt and long loose gray cotton pants.',
 'wc':'Seo-yeon wears a plain cream short padded jacket over a sage-green sweater, dark blue jeans and white sneakers.','sp':'Seo-yeon wears a plain light-khaki spring jacket over a white T-shirt, dark blue jeans and white sneakers.',
 'so':'Seo-yeon wears a plain white short-sleeved cotton shirt, dark blue jeans and white sneakers.','au':'Seo-yeon wears a plain sage-green long-sleeved cotton shirt with the sleeves rolled to the elbows, and dark blue jeans.',
-'be':'Seo-yeon wears a plain white short-sleeved cotton shirt and long loose sage-green cotton pants.','of':'Seo-yeon wears a plain gray wool coat over a white blouse and black trousers.','of2':'Seo-yeon wears a plain dark gray wool coat over a white blouse, black trousers and black low shoes.'},
+'be':'Seo-yeon wears a plain white short-sleeved cotton shirt and long loose sage-green cotton pants.','of':'Seo-yeon wears a plain gray wool coat over a white blouse and black trousers.','of3':'Seo-yeon wears a plain white blouse and black trousers.','of2':'Seo-yeon wears a plain dark gray wool coat over a white blouse, black trousers and black low shoes.'},
 'B':{'w':'Ha-yul wears a plain soft-orange long-sleeved sweatshirt and gray leggings.','o':'Ha-yul wears a plain soft-orange zip-up jacket, gray leggings and tiny white sneakers.','k':'Ha-yul wears a plain soft-orange zip-up jacket, gray leggings, tiny white sneakers and a tiny plain orange backpack on both shoulders.','p':'Ha-yul wears plain pale-orange pajamas.','s':'Ha-yul wears a plain soft-orange short-sleeved T-shirt and gray shorts.','be':'Ha-yul wears a plain soft-orange short-sleeved T-shirt, gray shorts and a plain white sun hat.'},
 'J':{'h':'Jun-ho wears a plain navy sweatshirt and gray lounge pants.','h2':'Jun-ho wears a plain navy short-sleeved T-shirt and gray lounge pants.','w':'Jun-ho wears a plain light-blue button shirt and charcoal trousers.','o':'Jun-ho wears a plain navy padded jacket, beige trousers and white sneakers.','be':'Jun-ho wears a plain navy short-sleeved T-shirt and beige shorts.'},
 'G':{'s':'The mother wears a plain lavender short-sleeved blouse and gray trousers.','a':'The mother wears a plain lavender knit cardigan over a white blouse and gray trousers.'},
@@ -34,14 +34,15 @@ LAY="ROOM LAYOUT (always the same, never mirror): one living-dining room of a mo
 HP="HOME PROPS: no picture frames, no plants, no clocks, no television and no decorations."
 HIN="Place: Camera is INSIDE Seo-yeon's apartment home, "
 TB="The light-wood rectangular dining table in reference sheet C5 is the only table in the home."
-STORE="STORE LAYOUT (always the same, never mirror): the inside of a large clean warehouse-style membership store: a high white ceiling with plain steel beams and bright white lights, a smooth gray concrete floor, one very wide aisle running away from the camera, tall plain steel racks on BOTH sides with goods on wooden pallets, small blank yellow price cards on metal stands; no signs, no banners, no company colors. Shoppers use large plain metal carts."
+STORE="STORE LAYOUT (always the same, never mirror): the inside of a large clean warehouse-style membership store: a high white ceiling with plain steel beams and bright white lights, a smooth gray concrete floor, one very wide aisle running away from the camera, tall plain steel racks on BOTH sides with goods on wooden pallets, small blank yellow price cards on metal stands; no signs, no banners, no company colors."
 SOUT="STORE LAYOUT, outside (always the same): a wide open flat parking lot in front of a large plain light-gray warehouse-style store building with one wide entrance and a blank wall above it; no sign, no company colors."
 CAR="CAR (always the same): Seo-yeon's car is a plain light-gray Korean compact SUV with five doors and a blank license plate; left-hand drive; one plain dark gray child seat is fixed in the back seat."
 CITY='The city is an ordinary mid-size city near Seoul with apartment blocks; no famous landmark is visible, no N Seoul Tower.'
-FR="YEAR PLANNER (always the same): one landscape white sheet with an empty flat grid of exactly 3 rows x 4 columns, held by two plain round gray magnets on the LEFT fridge door. MONTH CALENDAR (always the same): one white sheet with an empty flat grid, held by two plain round gray magnets on the RIGHT fridge door."
+FR="YEAR CALENDAR (always the same): one landscape white sheet with an empty flat grid of exactly 3 rows x 4 columns, one box for each month, held by two plain round gray magnets on the LEFT fridge door. MONTH CALENDAR (always the same): one white sheet with an empty flat grid of exactly 5 rows x 7 columns, held by two plain round gray magnets on the RIGHT fridge door."
 CORR="a clean modern Korean apartment corridor with pale gray walls and a light stone-tile floor"
 P={'home':('C5',HIN+'the living-dining room. '+LAY+' '+HP),'homedark':('C5',HIN+'the living-dining room with the main lights off. '+LAY+' '+HP),
-'homefloor':('C5',HIN+'close to the light wood floor of the living room; only a small part of the floor and one plain white wall is visible. The play mat, the window and the furniture are outside the frame. '+HP),
+'homefloor':(0,HIN+'close to the light wood floor of the living room; only a small part of the floor and one plain white wall is visible. The play mat, the window and the furniture are outside the frame. '+HP),
+'homenear':('C5',HIN+'close to her in the living room; only a plain white wall and one corner of the plain beige sofa are visible, softly out of focus. The window, the table and the fridge are outside the frame. '+HP),
 'hometable':('C5',HIN+'close to the dining table. '+TB+' The kitchen side or a plain white wall is softly out of focus behind it; the balcony window is outside the frame. '+HP),
 'kitfloor':('C5',HIN+'on the light wood floor of the kitchen, in front of a row of plain white lower cabinets. '+HP),'kitchen':('C5',HIN+'at the plain white kitchen counter. '+HP),
 'fridge':('C5',HIN+'in front of the plain white two-door fridge in the kitchen; nothing else is on the fridge. '+FR+' '+HP),
@@ -70,7 +71,7 @@ P={'home':('C5',HIN+'the living-dining room. '+LAY+' '+HP),'homedark':('C5',HIN+
 'otherdoor':(0,"Place: set in front of a customer's closed dark gray steel front door in "+CORR+'; blank door plate.'),
 'beach':(0,'Place: set on a wide clean sandy beach on the east coast of Korea with calm blue sea; no signs, no buildings close by.')}
 INDOOR=set(P)-{'storelot','street','alley','path','busstop','daycare','beach'}
-PROP={'SHIPPING BOX':'SHIPPING BOX: a plain brown corrugated cardboard box sealed only with clear tape when it is closed, blank on every side.','SNACK BOX':'SNACK BOX (always the same as in reference sheet C8): one plain pale-yellow carton about the size of a shoebox standing upright, with a blank front.',
+PROP={'SHIPPING BOX':'SHIPPING BOX: a plain brown corrugated cardboard box, sealed only with clear tape when it is ready to ship, plain and blank on every side; a shipping label, only when one is described, is one small completely blank white sticker.','SNACK BOX':'SNACK BOX (always the same as in reference sheet C8): one plain pale-yellow carton about the size of a shoebox standing upright, with a blank front.',
 'GIFT SET':'GIFT SET (always the same as in reference sheet C8): one flat wide plain burgundy box about the size of a briefcase with a plain burgundy handle on top and a blank lid.','SAUCE BOTTLE':'SAUCE BOTTLE (always the same as in reference sheet C8): one clear glass bottle of red sauce with a plain white lid and no label.',
 'NOTEBOOK':'NOTEBOOK (always the same as in reference sheet C8): one thick notebook with a plain dark green cover.','VIDEO PRESENTER':'VIDEO PRESENTER: exactly the man in reference sheet C11 — a Korean man in his mid 30s with wavy black hair combed back, no glasses, a tanned slim face with a wide smile, a plain bright-white shirt; he is an invented person and does not resemble any real person.'}
 BANK='Korean banknotes are plain yellow 50,000-won notes stacked together, seen from a little distance, never one single note filling the frame.'
@@ -78,10 +79,15 @@ END1='Never hold the phone by fingertips at its bottom edge; the phone never flo
 BACK='PHONE SHOT: front view of HIS/HER face; the phone is held upright in ONE hand at chest height, the screen faces the person looking at it, the viewer sees only the plain dark back of the phone, four fingers wrapped around the back and the thumb on the side edge. '+END1
 OVER='PHONE SHOT: over-the-shoulder view from behind and slightly above her; the phone is held upright in ONE hand at chest height about 30 cm from her face, the screen facing HER eyes and tilted toward her, four fingers wrapped around the back and the thumb on the side edge, so the viewer sees the screen over her shoulder. '+END1
 FP='PHONE SHOT: first-person top-down view; her hands hold the phone naturally from the sides, the screen faces the viewer, and no finger covers the center of the screen. '+END1
+TAP='PHONE SHOT: first-person top-down view; her LEFT hand holds the phone from its left side with the thumb resting on the side edge, her right index finger is the only finger near the screen, and the screen faces the viewer. '+END1
+TWO='PHONE SHOT: first-person top-down view; both hands hold the phone from its two sides, only the two thumbs are above the glass, and the screen faces the viewer. '+END1
+STATE={'001':'The LEFT wall and everything along it are outside the frame; there is no slide in the room.','075':'There is no slide inside the living room; the one small plain white-and-gray indoor slide stands outside on the balcony, seen through the window glass.',
+'115':'Plain cartons are piled high along the LEFT wall. There is no slide in the room.','176':'The LEFT wall and everything along it are outside the frame; there is no slide in the room.','210':'There are no cartons in the room. The slide is the one small plain white-and-gray indoor slide.','222':'There are no cartons in the room. A small plain white-and-gray indoor slide stands on the play mat next to the LEFT wall.',
+'234':'The one small plain white-and-gray indoor slide stands in its usual place on the play mat, in front of the imagined wall of boxes.'}
 def head(c):return LOOK[c].split(' — ')[0].split(':')[0]+': '+LOOK[c].split(' — ')[1]
 CS='Character sheet on a plain white background: ONE Korean {} shown full body from the front, from the side, and one large face close-up. '
-sheets=[('C1','서연 시트',CS.format('woman')+head('S')+' '+WEAR['S']['h']+' In the side view she wears the plain cream short padded jacket, dark blue jeans and white sneakers she wears outside. Kind, slightly tired but bright expression.'),
-('C2','하율 시트',CS.format('toddler boy')+head('B')+' '+WEAR['B']['w']+' Curious, happy expression.'),('C3','준호 시트',CS.format('man')+head('J')+' '+WEAR['J']['h']+' In the side view he wears the plain light-blue button shirt and charcoal trousers he wears to work. Calm, thoughtful expression.'),
+sheets=[('C1','서연 시트',CS.format('woman')+head('S')+' '+WEAR['S']['h']+' She wears exactly the same clothes in every view. Kind, slightly tired but bright expression.'),
+('C2','하율 시트',CS.format('toddler boy')+head('B')+' '+WEAR['B']['w']+' Curious, happy expression.'),('C3','준호 시트',CS.format('man')+head('J')+' '+WEAR['J']['h']+' He wears exactly the same clothes in every view. Calm, thoughtful expression.'),
 ('C4','친정어머니 시트',CS.format('woman')+head('G')+' '+WEAR['G']['a']+' Warm, proud expression.'),
 ('C5','집 시트','Place sheet, two views side by side with clear space between them, in daylight: a wide view of the whole living-dining room, and the front of the fridge seen straight on. '+LAY+' A small plain white-and-gray indoor slide stands on the play mat next to the LEFT wall. '+FR+' '+HP+' No people.'),
 ('C6','매장 시트','Place sheet, two wide views side by side with clear space between them: the inside of the store and the parking lot outside. '+STORE+' '+SOUT+' No people.'),
@@ -108,38 +114,38 @@ for l in L:
     cast=[] if cast=='-' else [x.split(':') for x in cast.split(',')];raw=act;V='V' in fl;H='H' in fl;NP='No people' in act;crowd='crowd is the subject' in act
     pb=[]
     if '[PH:back]' in act:act=act.replace('[PH:back]','').strip();pb.append(BACK.replace('HIS/HER','his' if cast[0][0]=='J' else 'her'))
-    act=act.replace('[PH:over]',OVER).replace('[PH:fp]',FP)
+    act=act.replace('[PH:over]',OVER).replace('[PH:fp]',FP).replace('[PH:tap]',TAP).replace('[PH:two]',TWO)
     refs=[] if H else [NAME[c] for c,_ in cast]
     if 'VIDEO PRESENTER' in act:refs.append('C11')
     if P[pl][0]:refs.append(P[pl][0])
     if ' car' in act and pl=='storelot':refs.append('C7')
     tk=[k for k in PROP if re.search(k+('(S|ES)?')+r'\b',act)]
     if any(k in tk for k in('SNACK BOX','GIFT SET','SAUCE BOTTLE','NOTEBOOK')):refs.append('C8')
-    t=[STYLE,f'Camera: {shot}.',act]+pb+[PROP[k] for k in tk]
+    t=[STYLE.replace('present-day South Korea',f'South Korea in the year 20{sea[3:]}'),f'Camera: {shot}.',act]+pb+[PROP[k] for k in tk]
     if 'banknote' in act:t.append(BANK)
     for c,w in cast:
         if H:t.append(f"Only Seo-yeon's hands and {SLV[w]} are visible; her face is outside the frame.");continue
-        t+=[(BACKL if V else LOOK)[c],WEAR[c][w]]
+        t+=[(BACKL if V else LOOK)[c].replace('36-year-old','34-year-old' if sea=='jan24' else '36-year-old').replace('about two years old','about eighteen months old' if sea in('jan26','feb26','mar26','apr26') else 'about two years old'),WEAR[c][w]]
+    if pl in('hometable','home') and [c for c,_ in cast][:2] in(['S','J'],['J','S']) and int(cid[:3])>=153 and n not in(162,199):t.append('Seo-yeon is on the LEFT side of the frame and Jun-ho is on the RIGHT side.')
     if not NP and not crowd and 'B' not in fl:t.append('Only the people or hands described here appear; nobody else.')
     pt=P[pl][1]
     if pl in('home','homedark'):
         d=TIME[tm][0] in('night','evening')
-        pt=pt.replace('one living-dining room of','one living-dining room, '+('almost dark, ' if pl=='homedark' else 'softly lit by one warm lamp, ' if d else 'bright with daylight, ')+'of')
+        pt=pt.replace('one living-dining room of','one living-dining room, '+('almost dark, ' if pl=='homedark' else 'softly lit by one warm lamp, ' if d else 'lit by soft gray rainy daylight, ' if tm=='rainday' else 'bright with daylight, ')+'of')
         full='LEFT wall' in raw
         lw={'jan26':0,'feb26':0,'mar26':0,'apr26':0,'may26':2,'jun26':1,'jul26':1,'aug26':1,'sep26':3,'oct26':1,'nov26':0,'dec26':0,'jan27':0}[sea]
         if n in(208,209):lw=1
         slide='A small plain white-and-gray indoor slide stands on the play mat next to the LEFT wall.' if lw==0 else 'There is no slide in the room.'
         st={0:'The LEFT wall is bare and white.',1:'A low pile of plain cartons stands along the LEFT wall.',2:'Plain cartons are piled high along the LEFT wall.',3:'GIFT SETS and plain cartons are piled along the LEFT wall.'}[lw]
-        if n==234:slide='There is no slide in the room.'
-        if raw.count('slide'):slide='The slide is a small plain white-and-gray indoor slide.' if n==75 or n==210 else slide
-        pt+=' ROOM STATE: '+('' if full else st+' ')+slide
-        if lw==3 and not full:
+        if raw.count('slide'):slide=slide
+        pt+=' ROOM STATE: '+(STATE.get(cid) or ('' if full else st+' ')+slide)
+        if lw==3 and not full and cid not in STATE:
             if 'C8' not in refs:refs.append('C8')
             if 'GIFT SET' not in tk:pt+=' '+PROP['GIFT SET']
     if pl=='fridge' :
-        pt=pt.replace('with an empty flat grid, held','with an empty flat grid of exactly 5 rows x 7 columns, held')
-        if 'YEAR PLANNER filling' in shot:pt+=' Only the LEFT fridge door is in the frame.'
-        if 'MONTH CALENDAR filling' in shot:pt+=' Only the RIGHT fridge door is in the frame.'
+        yr,mo=FR.split(' MONTH CALENDAR');mo='MONTH CALENDAR'+mo
+        yes='YEAR CALENDAR' in shot+act;assert yes!=('MONTH CALENDAR' in shot+act),cid
+        pt=pt.replace(FR,(yr if yes else mo)+f" Only the {'LEFT' if yes else 'RIGHT'} fridge door is in the frame.")
     if pl=='carin':pt+=' The car is parked with the engine off.' if 'P' in fl else ' The car is moving, Seo-yeon wears her seatbelt and no phone is visible.'
     if pl=='storelot' and 'C7' in refs:pt+=' '+CAR
     if NP or not cast:pt=pt.replace(' Shoppers use large plain metal carts.','')
@@ -147,7 +153,7 @@ for l in L:
     if P[pl][0]=='C5' and TIME[tm][0] in('night','evening'):t.append('Do not copy the daylight of the reference sheet; this scene is after dark.')
     if pl not in INDOOR and pl!='beach':t.append(CITY)
     st=SEA[sea][1]
-    if pl in INDOOR:st=st.replace('Outside:','Outside, not visible in this indoor shot:' if pl not in('home','homedark') else 'Outside the window:')
+    if pl in INDOOR:st=st.replace('Outside:','Outside the car windows:' if pl=='carin' else 'Outside, not visible in this indoor shot:' if pl not in('home','homedark') else 'Outside the window:')
     t.append(f'SEASON: {st}; {TIME[tm][1]}.')
     if 'T' in fl:t.append('Keep the top 15% of the frame calm and simple (plain sky) for small graphics added later; no head, face or main object enters the top 15%.')
     t.append('Keep the bottom 15% of the frame plain for subtitles.')
@@ -155,6 +161,7 @@ for l in L:
     ob=[r for r in refs if r in('C5','C6','C7')];cr=[r for r in refs if r in('C1','C2','C3','C4','C9','C10','C11')]
     if ob:t.append(f"Use reference sheet {' and '.join(ob)} only for the look and layout of the place or car; this is a new composition with its own camera angle and framing as described above; do not copy the reference composition.")
     if 'C8' in refs:t.append('Use reference sheet C8 only for the look of the products named here; do not copy its row of objects.')
+    if V and 'C11' in cr:t.append('Use reference sheet C11 only for the face and hair of the man on the phone screen; his face looks straight ahead.');cr.remove('C11')
     if cr:t.append(f"Use reference sheet {', '.join(cr)} only for "+('hair and body shape in this back or over-the-shoulder view; do not turn the face toward the camera; ' if V else 'faces, hair and body shape; ')+'the pose, clothes and framing are new as described here.')
     if not any(c=='S' for c,_ in cast) and not NP and 'Seo-yeon is not' not in raw and 'not Seo-yeon' not in raw and 'is Seo-yeon' not in raw:t.append('Seo-yeon is not in this image.')
     t.append(PLAIN+('' if NP else ' '+HANDS))
@@ -170,6 +177,7 @@ print('\n'.join(x for x in r.stdout.splitlines() if '×' in x or '→' in x or r
 bad=[]
 for x,c in zip(J[len(sheets):],cards):
     p=x['prompt']
+    b_=None
     def b(q,m):
         if q:bad.append(x['id']+' '+m)
     b('No people' in p and 'exactly two arms' in p,'사람 없는데 팔');b('H' in c[5] and 'soft oval face' in p,'손만인데 얼굴');b('V' in c[5] and 'gentle eyes' in p,'뒷모습인데 얼굴')
