@@ -64,6 +64,7 @@ P={'home':('C5',HIN+'the living-dining room. '+LAY+' '+HP),'homedark':('C5',HIN+
 'carin':('C7',"Place: Camera is INSIDE Seo-yeon's car. "+CAR+' Plain dark gray dashboard and seats; the steering wheel is on the LEFT side of the car.'),
 'courier':(0,'Place: Camera is INSIDE a small tidy local parcel agency: one plain gray counter, white walls, plain metal shelves. AGENCY CHIEF: a Korean man in his late 50s with thin short gray hair, no glasses, a round tanned face, a plain dark green work jacket.'),
 'bigware':(0,'Place: Camera is INSIDE a very large bright modern warehouse with a smooth gray concrete floor and a high white ceiling; blank signs.'),
+'darktable':(0,'Place: set on one wide plain dark gray tabletop in a dim studio space; nothing else.'),
 'plainshelf':(0,'Place: set in a plain light-gray studio space with one long white counter; nothing else.'),
 'sellers':(0,'Place: set in three separate small modern rooms shown side by side, divided by plain white walls, each with one small desk and one lamp.'),
 'crowdphones':(0,'Place: set in a wide modern Korean subway station concourse with blank signs and a light stone floor.'),
@@ -126,7 +127,7 @@ for l in L:
     for c,w in cast:
         if H:t.append(f"Only Seo-yeon's hands and {SLV[w]} are visible; her face is outside the frame.");continue
         t+=[(BACKL if V else LOOK)[c].replace('36-year-old','34-year-old' if sea=='jan24' else '36-year-old').replace('about two years old','about eighteen months old' if sea in('jan26','feb26','mar26','apr26') else 'about two years old'),WEAR[c][w]]
-    if pl in('hometable','home') and [c for c,_ in cast][:2] in(['S','J'],['J','S']) and int(cid[:3])>=153 and n not in(162,199):t.append('Seo-yeon is on the LEFT side of the frame and Jun-ho is on the RIGHT side.')
+    if pl in('hometable','home') and [c for c,_ in cast][:2] in(['S','J'],['J','S']) and (int(cid[:3])>=153 or n==12) and n not in(162,199):t.append('Seo-yeon is on the LEFT side of the frame and Jun-ho is on the RIGHT side.')
     if not NP and not crowd and 'B' not in fl:t.append('Only the people or hands described here appear; nobody else.')
     pt=P[pl][1]
     if pl in('home','homedark'):
