@@ -154,7 +154,7 @@ for l in L:
     if P[pl][0]=='C5' and TIME[tm][0] in('night','evening'):t.append('Do not copy the daylight of the reference sheet; this scene is after dark.')
     if pl not in INDOOR and pl!='beach':t.append(CITY)
     st=SEA[sea][1]
-    if pl in INDOOR:st=st.replace('Outside:','Outside the car windows:' if pl=='carin' else 'Outside, not visible in this indoor shot:' if pl not in('home','homedark') else 'Outside the window:')
+    if pl in INDOOR:st=st.replace('Outside:','Outside the car windows:' if pl=='carin' else 'Outside, visible only through the open dock doors:' if n==184 else 'Outside, not visible in this indoor shot:' if pl not in('home','homedark') else 'Outside the window:')
     t.append(f'SEASON: {st}; {TIME[tm][1]}.')
     if 'T' in fl:t.append('Keep the top 15% of the frame calm and simple (plain sky) for small graphics added later; no head, face or main object enters the top 15%.')
     t.append('Keep the bottom 15% of the frame plain for subtitles.')

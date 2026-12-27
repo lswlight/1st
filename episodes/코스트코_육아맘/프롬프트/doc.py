@@ -37,7 +37,7 @@ TK=dict(night='밤',eve='저녁(어두움)',dawn='새벽(어두움)',am='아침'
 by=collections.defaultdict(list)
 for c in cards:by[int(c[0][:3])].append(c[0])
 tot=sum(D.values());lab=lambda n:g.get(n) or ' + '.join(by[n])
-o=[f'''# 코스트코 육아맘 — 장면 프롬프트 3판 (2026-12-27 KST)
+o=[f'''# 코스트코 육아맘 — 장면 프롬프트 확정본 (2026-12-27 KST)
 
 대본 확정본(290문장)과 실제 녹음(66번 다시 녹음한 것 포함, 24분 14초) 기준. 파일 이름은 컷 번호(예: C1.png, 001.png, 002b.png). 이 문서를 쓰는 데 크레딧 0.
 
