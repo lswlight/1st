@@ -95,6 +95,13 @@ o=[f'''# 에어비앤비 육아맘 — 장면 프롬프트 3판 (2026-12-28 KST)
 | 줄 | 장 | 나레이션 | 그림 | 종류 | 초(어림) |
 |:-:|:-:|---|:-:|:-:|:-:|''']
 for n,c,k,t,p in src:o.append(f"| {sh(n)} | {c.split()[0]} | {t.strip()} | {lab(n)} | {'그래픽' if k=='G' else '그림'} | {D[n]:.1f} |")
+o+=['','## 타임라인 (유튜브 챕터용, 어림)','','쉬는 틈을 뺀 글자 수 어림이다. 업로드 설명에는 조립본에서 잰 실제 시각으로 바꿔 쓴다.','','| 챕터 | 시작 줄 | 시작 | 길이 |','|---|:-:|:-:|:-:|']
+seen=[];acc=0
+for s in src:
+    if s[1] not in [q[0] for q in seen]:seen.append([s[1],s[0],acc,0])
+    seen[-1][3]+=D[s[0]];acc+=D[s[0]]
+mm=lambda v:f'{int(v)//60}:{int(v)%60:02d}'
+o+=[f'| {a} | {sh(n0)} | {mm(t0)} | {mm(d)} |' for a,n0,t0,d in seen]
 o+=['','## 화면 길이 (어림)','',f'- 전체 {tot/60:.1f}분(쉬는 틈 빼고), 한 문장 평균 {tot/len(src):.1f}초. 녹음 뒤 실제 초로 다시 잰다','- 이어지는 그래픽은 문장마다 크게 바뀌고, 한 문장 안에서도 약 4초마다 항목이 하나씩 바뀐다: '+', '.join(f"G{i+1:02d}({'·'.join(map(str,ns))}번, {sum(D[n] for n in ns):.1f}초)" for i,(ns,_) in enumerate(Gs) if len(ns)>1)]
 o+=['','## 장면 카드','','| 컷 | 때 | 시간 | 장소 | 나오는 인물·옷 | 참고 |','|:-:|---|---|---|---|---|']
 for cid,m,t,pl,cast,fl,shot,refs,raw in cards:
