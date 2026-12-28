@@ -22,11 +22,12 @@ Q={'006':((1003,229),(2388,0),(1431,522),(2413,448),1640,2340,.27,.75),
 def y(a,b,x):return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])
 for k in sys.argv[1:] or Q:
     a,b,c,d,x0,x1,t0,t1=Q[k];im=cv2.imread(best(k)).astype(np.float32)
+    h=[y(c,d,x)-y(a,b,x) for x in(x0,x1)];tm=(t0+t1)/2;q=(x1-x0)/(W/H)/(sum(h)/2)/2;t0,t1=tm-q,tm+q   # 로고 비율 그대로
     p=[(x,y(a,b,x)+(y(c,d,x)-y(a,b,x))*t) for x,t in((x0,t0),(x1,t0),(x1,t1),(x0,t1))]
     P=np.float32(p);X0,Y0=np.floor(P.min(0)).astype(int)-4;X1,Y1=np.ceil(P.max(0)).astype(int)+4;s=3
     M=cv2.getPerspectiveTransform(np.float32([(0,0),(W,0),(W,H),(0,H)]),(P-[X0,Y0]).astype(np.float32)*s)
     sz=((X1-X0)*s,(Y1-Y0)*s);f=lambda v:cv2.resize(cv2.warpPerspective(v,M,sz),(X1-X0,Y1-Y0),interpolation=cv2.INTER_AREA)
     al=f(A)[...,None];co=f(C*A[...,None])[...,::-1]          # 알파를 곱한 색
-    r=im[Y0:Y1,X0:X1];sh=cv2.GaussianBlur(r,(0,0),20)/250       # 벽 밝기를 로고에도 입힘
-    im[Y0:Y1,X0:X1]=r*(1-al)+co*sh
+    r=im[Y0:Y1,X0:X1]       # 로고 색은 원본 그대로
+    im[Y0:Y1,X0:X1]=r*(1-al)+co
     cv2.imwrite(f'logo/{k}.png',im.round().clip(0,255).astype(np.uint8));print(k,[tuple(map(round,q)) for q in p])
