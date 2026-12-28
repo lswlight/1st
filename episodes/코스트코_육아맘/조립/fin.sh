@@ -1,6 +1,6 @@
 set -e
 F=out/12탄_코스트코육아맘_본편_최종.mp4
-V="-c:v libx264 -preset medium -b:v 2700k -maxrate 6000k -bufsize 12000k -g 60 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -passlogfile tmp/fin"
+V="-c:v libx264 -preset medium -b:v 2050k -maxrate 6000k -bufsize 12000k -g 60 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -passlogfile tmp/fin"
 ffmpeg -y -v error -i out/mid.mp4 $V -pass 1 -an -f null /dev/null
 ffmpeg -y -v error -i out/mid.mp4 -i out/narr.wav -map 0:v -map 1:a $V -pass 2 -c:a aac -b:a 192k -movflags +faststart $F
 ls -l $F; ffprobe -v error -count_packets -show_entries stream=codec_name,width,height,nb_read_packets,duration -of csv $F
