@@ -4,10 +4,11 @@ CHK='/home/user/lswlight/4th/skills/youtube-studio/scripts/promptcheck.py'
 STYLE='Photorealistic live-action film still, natural skin texture, realistic Korean TV documentary look, 35mm lens, 16:9.'
 TAIL='No readable text, no subtitles, no watermark. The Hyundai emblem on the car is allowed; no other logos. No objects beyond those described. Every person has two arms, two hands and five fingers on each hand.'
 SEO='Seo-jin is exactly the woman in reference sheet C1: an ordinary 34-year-old Korean woman, long straight reddish-brown hair, light everyday makeup, no moles or marks on her face'
-W={'w':'a plain loose-fitting gray crew-neck knit sweater under an open dark navy padded coat, dark trousers',
-   'm':'a plain loose-fitting gray crew-neck knit sweater, dark trousers',
-   's':'a plain loose-fitting light gray short-sleeve cotton T-shirt, dark trousers'}
-WM=dict(January='w',February='w',December='w',March='m',April='m',May='m',September='m',October='m',July='s',August='s')
+rd=lambda f:[l.rstrip('\n').split('|') for l in open(f,encoding='utf-8') if l.strip() and l[0]!='#']
+CK={a:(k,e) for a,k,e in rd('clothes.txt')}
+DAY={};DL=rd('days.txt')
+for nm,cs,o,p in DL:
+    for c in cs.split(): assert c not in DAY,c; DAY[c]=(nm,o,p)
 PARK='Mr. Park is exactly the man in reference sheet C2: a Korean man in his 60s, thinning white hair, no glasses, '
 SEA=dict(January='bare leafless trees, cold midwinter air, people wear thick padded coats',February='bare leafless trees, small patches of old snow, people wear thick padded coats',
  March='yellow forsythia in bloom, trees with the first small buds, cool early-spring air, people wear light jackets',April='cherry trees in bloom, mild spring air, people wear light clothes',
@@ -35,9 +36,13 @@ INC={'PASS','SIDE','WIND','BACK','REAR','FRONT','OUTB'};EXC={'SIDE','WIND','OUTB
 ROOM=dict(C5='OFFICE LAYOUT (reference C5): a small plain taxi company office, one service counter on the left, one table with two chairs on the right, one window at the back.',
  C6='The student is exactly the boy in reference sheet C6: a Korean high school boy, short black hair, plain navy school uniform, no badge.',
  C7='ROOM LAYOUT (reference C7): a small modern Korean studio apartment, one table by the window on the left, a single bed at the back right.')
-def wear(m): return W[WM[m]]
-SHEETS=[('C1','윤서진',f'Character sheet on a plain light gray background: front, three-quarter, side and back views plus one face close-up of the same woman, an ordinary 34-year-old Korean woman, long straight reddish-brown hair, light everyday makeup, natural friendly face, average build, no moles or marks on her face. Bottom row, the same woman in three outfits: (1) {W["m"]}; (2) {W["w"]}; (3) {W["s"]}.'),
-('C2','맞교대 기사(박 기사님)','Character sheet on a plain light gray background: front, three-quarter and side views plus one face close-up of the same Korean man in his 60s, thinning white hair, no glasses, kind wrinkled face, average build. Outfits: (1) plain beige work jacket over a dark shirt; (2) plain short-sleeve light blue shirt; (3) dark brown padded coat.'),
+LOOK='an ordinary 34-year-old Korean woman, long straight reddish-brown hair parted in the middle and worn down, light everyday makeup, natural friendly face, average build, no jewelry, no glasses, no moles or marks on her face'
+OLD='a Korean man in his 60s, thinning white hair, no glasses, kind wrinkled face, average build'
+FIRST={'C1':'C1a','C2':'C2a'}
+def csheet(i):
+    who=LOOK if i[:2]=='C1' else OLD;b=FIRST[i[:2]]
+    return ('' if i==b else 'Exactly the same person, face and hairstyle as in the attached character sheet; only the clothes change. ')+f'Character sheet on a plain light gray background: front, three-quarter, side and back full-body views plus one face close-up of the same person, {who}. The person wears exactly the same single outfit in every view: {CK[i][1]}.'
+SHEETS=[(i,('서진' if i[:2]=='C1' else '맞교대 기사')+' — '+CK[i][0]+(' (이 사람 그림 중 가장 먼저 만든다)' if i==FIRST[i[:2]] else f' ({FIRST[i[:2]]}.png을 붙여서 만든다)'),csheet(i)) for i in CK]+[
 ('C3','쏘나타 택시 실내(고정)',IN+' Sheet with three clean views of exactly the same interior, nobody inside: from the front passenger seat looking left at the driver\'s seat, from the middle of the rear seat looking forward, and from between the front seats looking at the rear seat. Clear daylight, no sunset.'),
 ('C8','쏘나타 택시 외부(고정)',EX+' Sheet with four clean views of exactly the same car, nobody inside: front left three-quarter, rear right three-quarter, driver\'s left side, straight front. Clear daylight, no sunset.'),
 ('C4','차고지',LOT+' Two clean views, nobody there: one in clear daylight, one in the evening with floodlights on.'),
@@ -50,7 +55,7 @@ for l in open('../대본/src.txt',encoding='utf-8'):
 rows=[l.rstrip('\n').split('|') for l in open('cuts.txt',encoding='utf-8') if l.strip() and l[0]!='#']
 assert [int(r[0]) for r in rows]==[k for k,v in S.items() if v[0]!='패널'],'컷 번호와 대본이 안 맞음'
 chars=lambda d:len(re.sub(r'[\s,.!?"\'「」]','',d))
-NAME=dict(C1='서진',C2='맞교대 기사',C3='쏘나타 실내',C4='차고지',C5='사무실',C6='학생',C7='원룸',C8='쏘나타 외부')
+NAME={i:('서진 ' if i[:2]=='C1' else '맞교대 기사 ')+CK[i][0] for i in CK}|dict(C3='쏘나타 실내',C4='차고지',C5='사무실',C6='학생',C7='원룸',C8='쏘나타 외부')
 def flow(t,sheet=False):  # Flow는 C1 같은 번호를 모르므로 붙인 그림을 내용으로 부른다
     t=t.replace('Camera: Camera','Camera:')
     if sheet: t=re.sub(r' \(reference C\d, identical in every shot, never change it\)| \(reference C\d\)','',t)
@@ -77,37 +82,48 @@ for no,mon,tm,refs,cam,scene,mot in rows:
     k,d=S[int(no)][0],S[int(no)][2];refs=refs.split();who=[]
     if 'Seo-jin' in scene: 
         assert 'C1' in refs,no
-        who.append(SEO+f', wearing {wear(mon)}'+'.')
+        who.append(SEO+f', wearing exactly {CK[DAY[no][1]][1]}'+'.')
     if 'Mr. Park' in scene:
         assert 'C2' in refs,no
-        who.append(PARK+('a plain short-sleeve light blue shirt.' if mon in('July','August') else 'a dark brown padded coat.'))
+        who.append(PARK+'wearing exactly '+CK[DAY[no][2]][1]+'.')
     if 'Seo-jin' not in scene: refs=[r for r in refs if r!='C1']
     refs=[r for r in refs if r!='C3'];place=[]
     if cam in INC: refs.append('C3');place.append(IN)
     if cam in EXC or (cam not in INC and re.search('taxi',scene)) or 'C4' in refs: refs.append('C8');place.append(EX)
     if 'C4' in refs: place.append(LOT)
     place+=[ROOM[r] for r in refs if r in ROOM]
+    refs=[DAY[no][1] if r=='C1' else DAY[no][2] if r=='C2' else r for r in refs]
     link='';prev=''
     if no in GR:
         nm,a,txt=GR[no];place.append(f'CONTINUITY: {txt}.')
         if a!=no:
-            refs.append(f'S{a}');prev=f' The attached previous shot shows only the look of this place and its light; take the people, clothes, season and framing from this text.'
+            refs.append(f'S{a}');prev=f' The attached previous shot shows only the look of this place and its light; take the framing from this text.'+(' Take the people, clothes and season only from this text.' if nm=='한강 길가' else ' Anyone who also appears in it wears exactly the same clothes, shoes and hairstyle as in it.')
         link=f'\n- 이어지는 묶음: {nm}'+(' (이 묶음의 기준 컷, 먼저 만든다)' if a==no else f' ({a.zfill(2)}.png을 함께 붙인다)')
     if 'Seo-jin' in scene and cam in('PASS','SIDE','WIND','BACK'): place.append('Her seatbelt is fastened.')
     if refs: who.append('Use the attached images only for the people, the car and the place; a completely new camera angle and framing; do not copy the reference composition.'+prev)
     img=' '.join([STYLE,f'Camera: {CAM[cam]}',f'Scene: {scene}',*who,'Place: Seoul, South Korea, 2026.',*place,f'SEASON: {mon} 2026, {SEA[mon]}. Time: {LIGHT[tm]}.',TAIL]);img=flow(img)
     dur=chars(d)/4.94+.5;D=4 if dur<=4 else 6 if dur<=6 else 8
-    if k=='말': vid=f'The start image comes to life. {mot} The car stays exactly as in the start image. She speaks Korean in a calm, natural voice of a woman in her 30s, lips matching the words: "{d}" The camera stays still. Quiet ambient sound, no music. No subtitles or on-screen text.'
-    else: vid=f'The start image comes to life. {mot} Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. Ambient sound only, no speech, no music. No subtitles or on-screen text.'
+    if k=='말': vid=f'The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. {mot} The car stays exactly as in the start image. She speaks Korean in a calm, natural voice of a woman in her 30s, lips matching the words: "{d}" The camera stays still. Quiet ambient sound, no music. No subtitles or on-screen text.'
+    else: vid=f'The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. {mot} Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. Ambient sound only, no speech, no music. No subtitles or on-screen text.'
     e=END[no][1] if no in END else 'the movement settles into a calm, steady moment'
     a='Ambient sound only' if k!='말' else 'Quiet ambient sound'
     assert vid.count(a)==1; vid=vid.replace(a,f'In the last second, {e}. '+a)
     nx=ids[ids.index(no)+1] if no!=ids[-1] else None
     nxt=f'{nx}번으로 이어짐: {END[no][2]}' if no in END else (f'{nx}번으로 장면이 바뀜' if nx else '영상 끝')
     js.append(dict(id=no,refs=refs,prompt=img,month=mon,time='night' if tm in('night','evening') else tm));sec.append((no,k,D))
-    doc.append(f'### {no}번 · {k} · {D}초 · {mon} {tm}\n\n- 대사: {d}\n- 화면: {S[int(no)][1]}\n- 끝: {nxt}\n- 붙일 그림: {", ".join(r+" "+NAME[r] if r in NAME else f"앞 컷 {r[1:].zfill(2)}.png" for r in refs) or "없음"}{link}\n\n시작 그림 ({no.zfill(2)}.png)\n```\n{img}\n```\n영상 ({no.zfill(2)}.mp4)\n```\n{vid}\n```\n')
+    doc.append(f'### {no}번 · {k} · {D}초 · {mon} {tm}\n\n- 대사: {d}\n- 화면: {S[int(no)][1]}\n{'- 날: '+DAY[no][0]+chr(10) if no in DAY else ''}- 끝: {nxt}\n- 붙일 그림: {", ".join(r+" "+NAME[r] if r in NAME else f"앞 컷 {r[1:].zfill(2)}.png" for r in refs) or "없음"}{link}\n\n시작 그림 ({no.zfill(2)}.png)\n```\n{img}\n```\n영상 ({no.zfill(2)}.mp4)\n```\n{vid}\n```\n')
+# 옷 점검: 같은 날=같은 옷, 이어지는 컷=같은 날, 날이 바뀌면 바로 앞에 보인 옷과 달라야 함
+see=[r[0] for r in rows if 'Seo-jin' in r[5] or 'Mr. Park' in r[5]]
+assert set(see)==set(DAY),('날이 빠지거나 남음',set(see)^set(DAY))
+pairs=[(a,b) for a,b,_,_ in LK]+[(a,x) for nm,a,r in GT if nm!='한강 길가' for x in r.split()]
+bad=[(a,b) for a,b in pairs if a in DAY and b in DAY and DAY[a][0]!=DAY[b][0]]
+bad+=[(a,b,'날이 바뀌었는데 같은 옷') for a,b in zip(see,see[1:]) if DAY[a][0]!=DAY[b][0] and (DAY[a][1]==DAY[b][1] or DAY[a][2] and DAY[a][2]==DAY[b][2])]
+bad+=[(nm,'한 날에 달이 둘') for nm,cs,_,_ in DL if len({M[c][0] for c in cs.split()})>1]
+assert not bad,('옷 오류',bad)
+print('날',len(DL),'이어지는 쌍',len(pairs),'옷 오류',len(bad))
+wt='\n'.join(f'| {nm} | {", ".join(cs.split())} | {o} {CK[o][0]} | '+(f'{p} {CK[p][0]}' if p else '')+' |' for nm,cs,o,p in DL)
 json.dump(js,open('cuts.json','w'),ensure_ascii=False,indent=1)
-r=subprocess.run([sys.executable,CHK,'cuts.json','--need','C1=reddish-brown','--need','C2=white hair','--need','C3=Korean LEFT-HAND DRIVE','--need','C8=full-width horizontal LED light bar','--need','C4=LOT LAYOUT','--report','점검표.md'],capture_output=True,text=True)
+r=subprocess.run([sys.executable,CHK,'cuts.json',*[x for i in CK for x in('--need',f'{i}={CK[i][1]}')],'--need','C3=Korean LEFT-HAND DRIVE','--need','C8=full-width horizontal LED light bar','--need','C4=LOT LAYOUT','--report','점검표.md'],capture_output=True,text=True)
 print('\n'.join(x for x in r.stdout.splitlines() if '×' in x or '컷 ' in x or '주의' in x))
 if r.returncode: os.remove('cuts.json');sys.exit('오류: 문서를 만들지 않음')
 c=[sum(x[2]==q for x in sec) for q in(4,6,8)]
@@ -127,4 +143,4 @@ gt='\n'.join(f'| {n} | {a} | {r} |' for n,a,r in GT)
 pan='\n'.join(f'| {k} | {v[2]} | {v[1]} |' for k,v in S.items() if v[0]=='패널')
 sh='\n'.join(f'### {i} {nm}\n```\n{flow(f"{STYLE} {p} {TAIL}",True)}\n```\n' for i,nm,p in SHEETS)
 head=open('머리.md',encoding='utf-8').read() if os.path.exists('머리.md') else ''
-open('법인택시_장면프롬프트_3판_Flow.md','w',encoding='utf-8').write(f'{head}\n## 이어지는 컷 묶음 {len(GT)}개\n\n| 장소·때 | 기준 컷 | 이어지는 컷 |\n|---|---|---|\n{gt}\n\n## 앞 컷 끝 → 다음 컷 시작 {len(ids)-1}곳\n\n| 컷 | 구분 | 어떻게 |\n|---|---|---|\n{tr}\n\n## 기준 그림 {len(SHEETS)}장\n\n{sh}\n## 장면 {len(sec)}컷 (시험할 4번·28번과 그 기준 컷 1번·26번이 맨 앞)\n\n'+'\n'.join(sorted(doc,key=lambda x:not re.match('### (1|4|26|28)번',x)))+f'\n## 직접 만드는 패널 {len(S)-len(sec)}개 (크레딧 0)\n\n| 번호 | 대사 | 화면 |\n|---|---|---|\n{pan}\n')
+open('법인택시_장면프롬프트_4판_Flow.md','w',encoding='utf-8').write(f'{head}\n## 이어지는 컷 묶음 {len(GT)}개\n\n| 장소·때 | 기준 컷 | 이어지는 컷 |\n|---|---|---|\n{gt}\n\n## 날마다 입는 옷\n\n| 이야기 속 날 | 컷 | 서진 | 맞교대 기사 |\n|---|---|---|---|\n{wt}\n\n## 앞 컷 끝 → 다음 컷 시작 {len(ids)-1}곳\n\n| 컷 | 구분 | 어떻게 |\n|---|---|---|\n{tr}\n\n## 기준 그림 {len(SHEETS)}장\n\n{sh}\n## 장면 {len(sec)}컷 (시험할 4번·28번과 그 기준 컷 1번·26번이 맨 앞)\n\n'+'\n'.join(sorted(doc,key=lambda x:not re.match('### (1|4|26|28)번',x)))+f'\n## 직접 만드는 패널 {len(S)-len(sec)}개 (크레딧 0)\n\n| 번호 | 대사 | 화면 |\n|---|---|---|\n{pan}\n')

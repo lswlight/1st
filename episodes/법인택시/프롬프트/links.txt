@@ -4,7 +4,7 @@
 14|15|she turns toward the office building|사무실 쪽으로 돌아섬 → 사무실 안
 19|21|she stays seated and turns her face toward her open window|열린 창 쪽을 봄 → 창 밖에서 본 얼굴
 25|26|she faces forward and puts both hands on the wheel|출발 자세 → 밤거리로 나감
-26|27|the man in the dark suit raises his hand and the taxi stops beside him|양복 손님 앞에 섬 → 그 손님이 뒷자리에 있음
+26|27|the man in the black overcoat raises his hand and the taxi stops beside him|양복 손님 앞에 섬 → 그 손님이 뒷자리에 있음
 27|28|the man falls silent and looks out of the window while she keeps driving|손님이 조용해짐 → 내린 뒤 빈 뒷자리
 33|34|the phone keeps glowing on the empty seat|주인 없는 휴대폰 → 되돌아가는 택시
 34|35|the taxi stops in front of the green school gate|교문 앞에 섬 → 교문 앞에서 돌려줌
