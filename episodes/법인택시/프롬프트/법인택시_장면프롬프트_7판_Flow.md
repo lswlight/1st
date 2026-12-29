@@ -341,7 +341,7 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (02.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. Her eyes move slowly down the page and stop; she lets out a small breath. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, she folds the contract and puts it back behind the sun visor. Ambient sound only, no speech, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She reads for about four seconds and lets out a small breath, then folds the paper once and slides it behind the sun visor above her. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the paper is out of sight and she lowers both hands to the steering wheel. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
 ### 5번 · 영상 · 6초(말 5.1초) · August night
