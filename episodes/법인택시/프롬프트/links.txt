@@ -1,4 +1,6 @@
 # 앞 컷|뒤 컷|앞 컷의 끝 동작|설명
+1|2|she looks away from the camera and reaches up to the sun visor for a folded paper|햇빛가리개의 종이에 손을 뻗음 → 계약서를 펴 봄
+2|3|she folds the contract and puts it back behind the sun visor|계약서를 접어 넣음 → 카메라를 보고 설명
 3|5|she turns her face back to the road and puts both hands on the wheel|다시 앞을 봄 → 빈 차로 달림
 5|6|the taxi slows down toward a red light|속도를 줄임 → 신호 대기
 20|22|the line of taxis still does not move|줄이 그대로 → 줄에 선 택시 안
