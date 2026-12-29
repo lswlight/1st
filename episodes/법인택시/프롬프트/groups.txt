@@ -1,8 +1,7 @@
 # 이름|기준 컷|이어지는 컷|모든 컷에 똑같이 넣는 장소 문장
 8월 밤 도심(오프닝)|1|2 3 5 6 42|the same wide downtown Seoul avenue on the same August night: pink and blue neon shop signs with blurred unreadable letters on tall buildings, dry road, light traffic
 한강 길가|7|60|the same riverside curb: a low gray metal railing, the wide Han River behind it, one long concrete bridge with a row of lights on the far left
-1월 낮 차고지|8|10|the same January day in the lot, pale winter daylight, the taxi in the same parking space in the front row
-1월 저녁 교대|12|17|the same January evening in the lot, white floodlights on, the taxi in the same parking space in the front row
+1월 낮 차고지|8|9 10 12|the same January day in the lot, pale winter daylight, the taxi in the same parking space in the front row
 2월 밤 번화가|20|22|the same February night downtown: white and red neon shop signs with blurred unreadable letters, a long line of waiting taxis at the curb
 6월 학교 앞|31|32 33|the same school front: a low red-brick wall, a green iron gate and a row of leafy trees
 8월 새벽 인천 손님|38|39|the same August dawn, clear sky getting lighter, dry road

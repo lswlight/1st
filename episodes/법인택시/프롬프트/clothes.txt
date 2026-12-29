@@ -1,7 +1,6 @@
 # 번호|한국어|영어(프롬프트에 그대로)
 C1a|남색 패딩 + 크림색 목폴라|a hip-length dark navy padded coat with a plain collar worn open over a cream fine-ribbed turtleneck knit in a neat regular fit, straight black trousers, white sneakers
 C1b|남색 패딩 + 회색 니트|a hip-length dark navy padded coat with a plain collar worn open over a medium-gray fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, white sneakers
-C1c|남색 패딩 + 진녹색 니트|a hip-length dark navy padded coat with a plain collar worn open over a dark green fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, white sneakers
 C1d|연베이지 가디건 + 흰 티|a light beige button-up cardigan worn open over a plain white T-shirt, straight blue jeans, white sneakers
 C1e|하늘색 긴팔 셔츠|a neat well-fitted light-blue cotton long-sleeve shirt with the sleeves neatly rolled up to the elbows, straight blue jeans, white sneakers
 C1f|남색 반팔 티|a neat well-fitted plain navy short-sleeve cotton T-shirt, straight black trousers, white sneakers

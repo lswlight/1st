@@ -1,9 +1,9 @@
 # 법인택시 편 장면 프롬프트 7판 — Google Flow용 (2026-12-29)
 
-대본 3판 66문장에 맞췄다. 번호는 대본 문장 번호다. 기준 그림 24장, 장면 49컷, 직접 만드는 숫자 화면 17개. **Lee가 "진행"이라고 하기 전에는 만들지 않는다.**
+대본 3판 66문장에 맞췄다. 번호는 대본 문장 번호다. 기준 그림 23장, 장면 49컷, 직접 만드는 숫자 화면 17개. **Lee가 "진행"이라고 하기 전에는 만들지 않는다.**
 
 ## Flow에서 만드는 순서
-1. **기준 그림 24장**: 새 프로젝트 하나를 만들고 끝까지 그 안에서만 작업한다. 그림 모델은 Nano Banana, 가로 16:9. 쏘나타 실내(C3)와 외부(C8)는 실제 차와 비교해 Lee가 확정한 뒤 다음으로 간다.
+1. **기준 그림 23장**: 새 프로젝트 하나를 만들고 끝까지 그 안에서만 작업한다. 그림 모델은 Nano Banana, 가로 16:9. 쏘나타 실내(C3)와 외부(C8)는 실제 차와 비교해 Lee가 확정한 뒤 다음으로 간다.
 2. **시험 2컷(3번, 22번)**: 기준 컷 1번과 20번의 시작 그림을 먼저 그리고, 3번과 22번을 아래 3·4 방법으로 만들어 얼굴, 목소리, 쏘나타 실내, 왼쪽 핸들이 두 컷에서 같은지 본다.
 3. **시작 그림**: 컷마다 "붙일 그림"에 적힌 기준 그림을 모두 붙이고 「시작 그림」 프롬프트를 넣는다. "앞 컷 01.png"이 적혀 있으면 그 그림을 먼저 만들어 확정한 뒤 함께 붙인다.
 4. **영상**: Frames(첫 화면) 방식으로 3번 그림을 첫 화면에 넣고 「영상」 프롬프트를 넣는다. 마지막 화면은 비운다. 모델은 Veo 3.1 Lite, 길이는 컷마다 적힌 초(최대 8초). 나레이션을 컷 길이에 맞춰 써서 말이 끝나면 0.5~1.3초만 남는다. 실제 녹음이 더 짧아 빈 시간이 생기면 편집에서 잘라 내되, 다음 컷과 이어지는 끝 동작은 남긴다.
@@ -24,6 +24,7 @@
 
 ## 7판에서 바뀐 것
 - 2번을 1월 아침 차고지에서 8월 밤 택시 안으로 바꿨다(Lee 2026-12-29). 오프닝 1·2·3번이 같은 밤, 같은 옷, 같은 차에서 이어진다.
+- 1장의 8·9·10·12·14·17번을 모두 첫 출근날 하루로 맞췄다. 옷이 컷마다 바뀌던 것을 남색 패딩+회색 니트 한 벌로 통일했다.
 
 ## 6판에서 바뀐 것
 - 대본 3판(다섯 번 실패하면 재계약이 없는 1년)에 맞춰 컷 번호와 장면을 새로 짰다. 새 장면: 20·22·23·24·33·51·59번.
@@ -32,14 +33,13 @@
 - 쏘나타 실내·외부 문장은 줄이거나 빼지 않는다. 빼면 컷마다 차가 달라진다.
 - 말하는 컷은 자연스러운 상반신 구도, 안전띠는 바르게 맨 모습. 특정 신체 부위를 강조하는 문구는 넣지 않는다.
 
-## 이어지는 컷 묶음 12개
+## 이어지는 컷 묶음 11개
 
 | 장소·때 | 기준 컷 | 이어지는 컷 |
 |---|---|---|
 | 8월 밤 도심(오프닝) | 1 | 2 3 5 6 42 |
 | 한강 길가 | 7 | 60 |
-| 1월 낮 차고지 | 8 | 10 |
-| 1월 저녁 교대 | 12 | 17 |
+| 1월 낮 차고지 | 8 | 9 10 12 |
 | 2월 밤 번화가 | 20 | 22 |
 | 6월 학교 앞 | 31 | 32 33 |
 | 8월 새벽 인천 손님 | 38 | 39 |
@@ -54,9 +54,7 @@
 | 이야기 속 날 | 컷 | 서진 | 맞교대 기사 |
 |---|---|---|---|
 | 8월 사흘 남은 밤(오프닝) | 1, 2, 3, 5, 6, 7, 42 | C1h 연회색 반팔 티 |  |
-| 1월 첫 출근날 | 8, 10, 14 | C1b 남색 패딩 + 회색 니트 |  |
-| 1월 자격증 받은 날 | 9 | C1a 남색 패딩 + 크림색 목폴라 |  |
-| 1월 저녁 교대날 | 12, 17 | C1c 남색 패딩 + 진녹색 니트 | C2a 갈색 패딩 |
+| 1월 첫 출근날 | 8, 9, 10, 12, 14, 17 | C1b 남색 패딩 + 회색 니트 | C2a 갈색 패딩 |
 | 1월 길을 헤맨 날 | 18 | 인물 안 보임 |  |
 | 2월 밤 번화가 | 20, 22 | C1a 남색 패딩 + 크림색 목폴라 |  |
 | 3월 조언 들은 날 | 23 | C1j 베이지 점퍼 + 갈색 니트 | C2e 남색 얇은 점퍼 |
@@ -87,10 +85,10 @@
 | 5→6 | 이어짐 | 속도를 줄임 → 신호 대기 |
 | 6→7 | 바뀜 | 시간대가 바뀜 |
 | 7→8 | 바뀜 | 달이 바뀜 · 장 카드 |
-| 8→9 | 바뀜 | 시간대가 바뀜 |
-| 9→10 | 바뀜 | 시간대가 바뀜 |
-| 10→12 | 바뀜 | 시간대가 바뀜 · 사이에 숫자 화면 11 |
-| 12→14 | 바뀜 | 시간대가 바뀜 · 사이에 숫자 화면 13 |
+| 8→9 | 바뀜 | 장소가 바뀜 |
+| 9→10 | 이어짐 | 택시 쪽으로 걸어감 → 택시 옆에서 말함 |
+| 10→12 | 바뀜 | 장소가 바뀜 · 사이에 숫자 화면 11 |
+| 12→14 | 바뀜 | 장소가 바뀜 · 사이에 숫자 화면 13 |
 | 14→17 | 바뀜 | 시간대가 바뀜 · 사이에 숫자 화면 15, 16 |
 | 17→18 | 바뀜 | 시간대가 바뀜 |
 | 18→20 | 바뀜 | 달이 바뀜 · 사이에 숫자 화면 19 |
@@ -130,7 +128,7 @@
 | 64→65 | 이어짐 | 운전석에 앉음 → 운전석에서 말함 |
 | 65→66 | 이어짐 | 미소 → 같은 표정으로 마지막 인사 |
 
-## 기준 그림 24장
+## 기준 그림 23장
 
 ### C1a 서진 — 남색 패딩 + 크림색 목폴라 (이 사람 그림 중 가장 먼저 만든다)
 ```
@@ -140,11 +138,6 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ### C1b 서진 — 남색 패딩 + 회색 니트 (C1a.png을 붙여서 만든다)
 ```
 Photorealistic live-action film still, natural skin texture, realistic Korean TV documentary look, 35mm lens, 16:9. Exactly the same person, face and hairstyle as in the attached character sheet; only the clothes change. Character sheet on a plain light gray background: front, three-quarter, side and back full-body views plus one face close-up of the same person, an ordinary 34-year-old Korean woman, long softly wavy glossy reddish-brown hair worn down, clear bright eyes, fresh natural makeup with a healthy glow, warm friendly smile, healthy balanced build, upright relaxed posture, no jewelry, no glasses, no moles or marks on her face. The person wears exactly the same single outfit in every view: a hip-length dark navy padded coat with a plain collar worn open over a medium-gray fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, white sneakers. No readable text, no subtitles, no watermark. The Hyundai emblem on the car is allowed; no other logos. No objects beyond those described. Every person has two arms, two hands and five fingers on each hand.
-```
-
-### C1c 서진 — 남색 패딩 + 진녹색 니트 (C1a.png을 붙여서 만든다)
-```
-Photorealistic live-action film still, natural skin texture, realistic Korean TV documentary look, 35mm lens, 16:9. Exactly the same person, face and hairstyle as in the attached character sheet; only the clothes change. Character sheet on a plain light gray background: front, three-quarter, side and back full-body views plus one face close-up of the same person, an ordinary 34-year-old Korean woman, long softly wavy glossy reddish-brown hair worn down, clear bright eyes, fresh natural makeup with a healthy glow, warm friendly smile, healthy balanced build, upright relaxed posture, no jewelry, no glasses, no moles or marks on her face. The person wears exactly the same single outfit in every view: a hip-length dark navy padded coat with a plain collar worn open over a dark green fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, white sneakers. No readable text, no subtitles, no watermark. The Hyundai emblem on the car is allowed; no other logos. No objects beyond those described. Every person has two arms, two hands and five fingers on each hand.
 ```
 
 ### C1d 서진 — 연베이지 가디건 + 흰 티 (C1a.png을 붙여서 만든다)
@@ -416,21 +409,22 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera with a small friendly smile. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "저는 서른네 살 윤서진, 회사 택시를 모는 1년 계약직이에요." She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 9번 · 영상 · 6초(말 5.3초) · January morning
+### 9번 · 영상 · 6초(말 5.3초) · January daytime
 
 - 대사: 택시운전 자격증을 따고, 1월 첫 주에 차고지로 첫 출근을 했어요.
-- 화면: 1월 아침, 시험장을 나와 자격증을 확인하는 모습
-- 날: 1월 자격증 받은 날
-- 끝: 10번으로 장면이 바뀜
-- 붙일 그림: C1a 서진 남색 패딩 + 크림색 목폴라
+- 화면: 1월 낮, 자격증을 손에 들고 차고지로 처음 들어서는 모습
+- 날: 1월 첫 출근날
+- 끝: 10번으로 이어짐: 택시 쪽으로 걸어감 → 택시 옆에서 말함
+- 붙일 그림: C1b 서진 남색 패딩 + 회색 니트, C4 차고지, C8 쏘나타 외부, 앞 컷 08.png
+- 이어지는 묶음: 1월 낮 차고지 (08.png을 함께 붙인다)
 
 시작 그림 (09.png)
 ```
-Photorealistic live-action film still, natural skin texture, realistic Korean TV documentary look, 35mm lens, 16:9. Camera: Medium shot at eye level, slightly from the side. Scene: Seo-jin stands outside a plain public building, looking down at a small plastic card in her hand with quiet relief; the card's text is too small and blurred to read. Seo-jin is exactly the woman in the attached woman character sheet: an ordinary 34-year-old Korean woman, long softly wavy glossy reddish-brown hair worn down, clear bright eyes, fresh natural makeup with a healthy glow, no moles or marks on her face, wearing exactly a hip-length dark navy padded coat with a plain collar worn open over a cream fine-ribbed turtleneck knit in a neat regular fit, straight black trousers, white sneakers. Use the attached images only for the people, the car and the place; a completely new camera angle and framing; do not copy the reference composition. Place: Seoul, South Korea, 2026. SEASON: January 2026, bare leafless trees, cold midwinter air, people wear thick padded coats. Time: early morning, soft low light. No readable text, no subtitles, no watermark. The Hyundai emblem on the car is allowed; no other logos. No objects beyond those described. Every person has two arms, two hands and five fingers on each hand.
+Photorealistic live-action film still, natural skin texture, realistic Korean TV documentary look, 35mm lens, 16:9. Camera: Medium shot at eye level, slightly from the side. Scene: Seo-jin walks into the company lot for the first time, holding a small plastic license card in one hand and looking at the rows of parked taxis with a hopeful smile; the card's text is too small and blurred to read. Seo-jin is exactly the woman in the attached woman character sheet: an ordinary 34-year-old Korean woman, long softly wavy glossy reddish-brown hair worn down, clear bright eyes, fresh natural makeup with a healthy glow, no moles or marks on her face, wearing exactly a hip-length dark navy padded coat with a plain collar worn open over a medium-gray fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, white sneakers. Use the attached images only for the people, the car and the place; a completely new camera angle and framing; do not copy the reference composition. The attached previous shot shows only the look of this place and its light; take the framing from this text. Anyone who also appears in it wears exactly the same clothes, shoes and hairstyle as in it. Place: Seoul, South Korea, 2026. CAR EXTERIOR (match the attached car exterior image, identical in every shot, never change it): the same current-model Hyundai Sonata sedan taxi, plain silver body, one thin full-width horizontal LED light bar across the front, wide dark lower grille, H-shaped full-width LED rear lights, silver alloy wheels, Hyundai emblem on the front and rear, small plain white taxi roof light, blank yellow license plate, no stripes and no lettering on the body. LOT LAYOUT (match the attached taxi lot image): an open-air taxi company lot, a low plain office building at the back, parked identical silver Hyundai Sonata taxis in rows on both sides, plain concrete ground. CONTINUITY: the same January day in the lot, pale winter daylight, the taxi in the same parking space in the front row. SEASON: January 2026, bare leafless trees, cold midwinter air, people wear thick padded coats. Time: clear daylight, no sunset. No readable text, no subtitles, no watermark. The Hyundai emblem on the car is allowed; no other logos. No objects beyond those described. Every person has two arms, two hands and five fingers on each hand.
 ```
 영상 (09.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She turns the card once, smiles a little and puts it in her coat pocket. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She takes a few steps into the lot, glances at the card and puts it in her coat pocket. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, she walks up to her parked taxi. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
 ### 10번 · 말 · 8초(말 7.1초) · January daytime
@@ -451,18 +445,18 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera and pats the roof lightly. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "개인택시처럼 큰돈을 들여 면허를 사지 않아도, 회사에 들어가면 바로 운전대를 잡아요." She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 12번 · 영상 · 6초(말 5.5초) · January evening
+### 12번 · 영상 · 6초(말 5.5초) · January daytime
 
 - 대사: 대신 손님에게 받은 돈은 전부 회사에 들어가고, 저는 월급을 받아요.
-- 화면: 교대 시간, 미터기 마감 버튼을 누르는 손(운전석에 앉은 채)
-- 날: 1월 저녁 교대날
+- 화면: 1월 낮 차고지, 미터기 버튼을 누르는 손(운전석에 앉은 채)
+- 날: 1월 첫 출근날
 - 끝: 14번으로 장면이 바뀜
-- 붙일 그림: C1c 서진 남색 패딩 + 진녹색 니트, C3 쏘나타 실내
-- 이어지는 묶음: 1월 저녁 교대 (이 묶음의 기준 컷, 먼저 만든다)
+- 붙일 그림: C1b 서진 남색 패딩 + 회색 니트, C3 쏘나타 실내, 앞 컷 08.png
+- 이어지는 묶음: 1월 낮 차고지 (08.png을 함께 붙인다)
 
 시작 그림 (12.png)
 ```
-Photorealistic live-action film still, natural skin texture, realistic Korean TV documentary look, 35mm lens, 16:9. Camera: in the middle of the rear seat looking forward; the driver is on the LEFT side of the picture, seen from behind and slightly from the right; the empty front passenger seat is on the RIGHT. Scene: The taxi is parked in the lot. Seo-jin sits in the driver's seat and presses a button on the digital meter mounted at the center of the dashboard; the meter digits are blurred. Seo-jin is exactly the woman in the attached woman character sheet: an ordinary 34-year-old Korean woman, long softly wavy glossy reddish-brown hair worn down, clear bright eyes, fresh natural makeup with a healthy glow, no moles or marks on her face, wearing exactly a hip-length dark navy padded coat with a plain collar worn open over a dark green fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, white sneakers. Use the attached images only for the people, the car and the place; a completely new camera angle and framing; do not copy the reference composition. Place: Seoul, South Korea, 2026. CAR INTERIOR (match the attached car interior image, identical in every shot, never change it): the interior of a current-model Hyundai Sonata sedan, Korean LEFT-HAND DRIVE; the steering wheel and the driver are always on the car's LEFT side and the front passenger seat is on the RIGHT; one wide curved panoramic display runs from behind the steering wheel to the center of the dashboard; four-spoke steering wheel; column-type shift lever on the right side of the steering column; slim horizontal air vents; black dashboard, black leather-look seats, light gray ceiling. Taxi equipment in fixed places: slim digital taxi meter on the center of the dashboard just below the display, one tablet in a black holder just right of the steering wheel, small card reader on the center console. CONTINUITY: the same January evening in the lot, white floodlights on, the taxi in the same parking space in the front row. Her seatbelt is fastened. SEASON: January 2026, bare leafless trees, cold midwinter air, people wear thick padded coats. Time: early evening after sunset, dark blue sky, lights on. No readable text, no subtitles, no watermark. The Hyundai emblem on the car is allowed; no other logos. No objects beyond those described. Every person has two arms, two hands and five fingers on each hand.
+Photorealistic live-action film still, natural skin texture, realistic Korean TV documentary look, 35mm lens, 16:9. Camera: in the middle of the rear seat looking forward; the driver is on the LEFT side of the picture, seen from behind and slightly from the right; the empty front passenger seat is on the RIGHT. Scene: The taxi is parked in the lot. Seo-jin sits in the driver's seat and presses a button on the digital meter mounted at the center of the dashboard; the meter digits are blurred. Seo-jin is exactly the woman in the attached woman character sheet: an ordinary 34-year-old Korean woman, long softly wavy glossy reddish-brown hair worn down, clear bright eyes, fresh natural makeup with a healthy glow, no moles or marks on her face, wearing exactly a hip-length dark navy padded coat with a plain collar worn open over a medium-gray fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, white sneakers. Use the attached images only for the people, the car and the place; a completely new camera angle and framing; do not copy the reference composition. The attached previous shot shows only the look of this place and its light; take the framing from this text. Anyone who also appears in it wears exactly the same clothes, shoes and hairstyle as in it. Place: Seoul, South Korea, 2026. CAR INTERIOR (match the attached car interior image, identical in every shot, never change it): the interior of a current-model Hyundai Sonata sedan, Korean LEFT-HAND DRIVE; the steering wheel and the driver are always on the car's LEFT side and the front passenger seat is on the RIGHT; one wide curved panoramic display runs from behind the steering wheel to the center of the dashboard; four-spoke steering wheel; column-type shift lever on the right side of the steering column; slim horizontal air vents; black dashboard, black leather-look seats, light gray ceiling. Taxi equipment in fixed places: slim digital taxi meter on the center of the dashboard just below the display, one tablet in a black holder just right of the steering wheel, small card reader on the center console. CONTINUITY: the same January day in the lot, pale winter daylight, the taxi in the same parking space in the front row. Her seatbelt is fastened. SEASON: January 2026, bare leafless trees, cold midwinter air, people wear thick padded coats. Time: clear daylight, no sunset. No readable text, no subtitles, no watermark. The Hyundai emblem on the car is allowed; no other logos. No objects beyond those described. Every person has two arms, two hands and five fingers on each hand.
 ```
 영상 (12.mp4)
 ```
@@ -490,14 +484,13 @@ The start image comes to life. Everyone keeps exactly the same clothes, hair and
 
 - 대사: 택시 한 대를 둘이 나눠 몰아서, 한 주는 낮에, 한 주는 밤에 나가요.
 - 화면: 1월 저녁 차고지, 앞 기사(60대 남성)가 차 열쇠를 건넴
-- 날: 1월 저녁 교대날
+- 날: 1월 첫 출근날
 - 끝: 18번으로 장면이 바뀜
-- 붙일 그림: C1c 서진 남색 패딩 + 진녹색 니트, C2a 맞교대 기사 갈색 패딩, C4 차고지, C8 쏘나타 외부, 앞 컷 12.png
-- 이어지는 묶음: 1월 저녁 교대 (12.png을 함께 붙인다)
+- 붙일 그림: C1b 서진 남색 패딩 + 회색 니트, C2a 맞교대 기사 갈색 패딩, C4 차고지, C8 쏘나타 외부
 
 시작 그림 (17.png)
 ```
-Photorealistic live-action film still, natural skin texture, realistic Korean TV documentary look, 35mm lens, 16:9. Camera: Medium shot at eye level, slightly from the side. Scene: In the lit company lot, Mr. Park stands beside the open driver's door of the taxi and hands one car key to Seo-jin. Seo-jin is exactly the woman in the attached woman character sheet: an ordinary 34-year-old Korean woman, long softly wavy glossy reddish-brown hair worn down, clear bright eyes, fresh natural makeup with a healthy glow, no moles or marks on her face, wearing exactly a hip-length dark navy padded coat with a plain collar worn open over a dark green fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, white sneakers. Mr. Park is exactly the man in the attached older man character sheet: a Korean man in his 60s, thinning white hair, no glasses, wearing exactly a hip-length dark brown padded coat zipped up, dark gray trousers, black shoes. Use the attached images only for the people, the car and the place; a completely new camera angle and framing; do not copy the reference composition. The attached previous shot shows only the look of this place and its light; take the framing from this text. Anyone who also appears in it wears exactly the same clothes, shoes and hairstyle as in it. Place: Seoul, South Korea, 2026. CAR EXTERIOR (match the attached car exterior image, identical in every shot, never change it): the same current-model Hyundai Sonata sedan taxi, plain silver body, one thin full-width horizontal LED light bar across the front, wide dark lower grille, H-shaped full-width LED rear lights, silver alloy wheels, Hyundai emblem on the front and rear, small plain white taxi roof light, blank yellow license plate, no stripes and no lettering on the body. LOT LAYOUT (match the attached taxi lot image): an open-air taxi company lot, a low plain office building at the back, parked identical silver Hyundai Sonata taxis in rows on both sides, plain concrete ground. CONTINUITY: the same January evening in the lot, white floodlights on, the taxi in the same parking space in the front row. SEASON: January 2026, bare leafless trees, cold midwinter air, people wear thick padded coats. Time: early evening after sunset, dark blue sky, lights on. No readable text, no subtitles, no watermark. The Hyundai emblem on the car is allowed; no other logos. No objects beyond those described. Every person has two arms, two hands and five fingers on each hand.
+Photorealistic live-action film still, natural skin texture, realistic Korean TV documentary look, 35mm lens, 16:9. Camera: Medium shot at eye level, slightly from the side. Scene: In the lit company lot, Mr. Park stands beside the open driver's door of the taxi and hands one car key to Seo-jin. Seo-jin is exactly the woman in the attached woman character sheet: an ordinary 34-year-old Korean woman, long softly wavy glossy reddish-brown hair worn down, clear bright eyes, fresh natural makeup with a healthy glow, no moles or marks on her face, wearing exactly a hip-length dark navy padded coat with a plain collar worn open over a medium-gray fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, white sneakers. Mr. Park is exactly the man in the attached older man character sheet: a Korean man in his 60s, thinning white hair, no glasses, wearing exactly a hip-length dark brown padded coat zipped up, dark gray trousers, black shoes. Use the attached images only for the people, the car and the place; a completely new camera angle and framing; do not copy the reference composition. Place: Seoul, South Korea, 2026. CAR EXTERIOR (match the attached car exterior image, identical in every shot, never change it): the same current-model Hyundai Sonata sedan taxi, plain silver body, one thin full-width horizontal LED light bar across the front, wide dark lower grille, H-shaped full-width LED rear lights, silver alloy wheels, Hyundai emblem on the front and rear, small plain white taxi roof light, blank yellow license plate, no stripes and no lettering on the body. LOT LAYOUT (match the attached taxi lot image): an open-air taxi company lot, a low plain office building at the back, parked identical silver Hyundai Sonata taxis in rows on both sides, plain concrete ground. SEASON: January 2026, bare leafless trees, cold midwinter air, people wear thick padded coats. Time: early evening after sunset, dark blue sky, lights on. No readable text, no subtitles, no watermark. The Hyundai emblem on the car is allowed; no other logos. No objects beyond those described. Every person has two arms, two hands and five fingers on each hand.
 ```
 영상 (17.mp4)
 ```
