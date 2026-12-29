@@ -23,6 +23,7 @@
   - 조수석에서 운전자를 볼 때: `camera at the front passenger seat looking left at the driver; the front of the car and the windshield are on the RIGHT side of the picture; the driver's own window is behind the driver`
   - 운전석 창 밖에서 볼 때: `camera outside the driver's left window; the front of the car is on the LEFT side of the picture; the empty passenger seat is behind the driver`
   - 앞 유리 밖에서 볼 때: `the driver is on the RIGHT side of the picture, the passenger on the LEFT`
+- **자동차 실내는 현대 쏘나타 기준으로 하고, 실내와 외부 디자인을 한 편 내내 똑같이 고정한다. 핸들은 왼쪽 고정. 자동차 로고는 써도 된다**(Lee 2026-12-29, 확인함). 예: `episodes/법인택시/프롬프트/build.py` 의 CAR INTERIOR·CAR EXTERIOR 문장을 모든 차 컷에 그대로 넣는다.
 - 손만 나오는 컷도 그 사람이 운전석에 앉아 있어야 한다. 운전석이 비어 보이면 다시 그린다.
 - 검수 방법: 그림에서 차 앞쪽이 어느 쪽인지 먼저 정하고, 운전자가 차의 왼쪽에 있는지 한 장씩 확인한다.
 
