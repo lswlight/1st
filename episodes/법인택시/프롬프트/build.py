@@ -14,7 +14,7 @@ for nm,cs,o,p in DL:
 PARK='Mr. Park is exactly the man in reference sheet C2: a Korean man in his 60s, thinning white hair, no glasses, '
 SEA=dict(January='bare leafless trees, cold midwinter air, people wear thick padded coats',February='bare leafless trees, small patches of old snow, people wear thick padded coats',
  March='yellow forsythia in bloom, trees with the first small buds, cool early-spring air, people wear light jackets',April='cherry trees in bloom, mild spring air, people wear light clothes',
- May='fresh green leaves, warm spring air, people wear light clothes',June='full green leaves, warm early-summer air, people wear short sleeves',July='dense green trees, hot midsummer air, people wear short sleeves',August='dense green trees, hot humid summer air, people wear short sleeves',
+ May='fresh green leaves, warm spring air, people wear light clothes',June='full green leaves, warm early-summer air, people wear short sleeves',July='dense green trees, hot midsummer air, people wear short sleeves',**{'early September':'trees still full and green, late-summer heat, people still wear short sleeves'},August='dense green trees, hot humid summer air, people wear short sleeves',
  September='green trees just starting to turn, mild air, people wear long-sleeve shirts',October='yellow ginkgo leaves, cool autumn air, people wear light coats',December='bare leafless trees, cold winter air, people wear thick padded coats, no snow on the ground')
 LIGHT=dict(night='night, dark sky, streetlights on',dawn='dawn before sunrise, pale blue sky',morning='early morning, soft low light',daytime='clear daylight, no sunset',evening='early evening after sunset, dark blue sky, lights on')
 IN=('CAR INTERIOR (reference C3, identical in every shot, never change it): the interior of a current-model Hyundai Sonata sedan, Korean LEFT-HAND DRIVE; the steering wheel and the driver are always on the car\'s LEFT side and the front passenger seat is on the RIGHT; '
@@ -96,7 +96,7 @@ for no,mon,tm,refs,cam,scene,mot in rows:
     if 'C4' in refs: place.append(LOT)
     place+=[ROOM[r] for r in refs if r in ROOM]
     refs=[DAY[no][1] if r=='C1' else DAY[no][2] if r=='C2' else r for r in refs]
-    link='';prev=''
+    refs=list(dict.fromkeys(refs));link='';prev=''
     if no in GR:
         nm,a,txt=GR[no];place.append(f'CONTINUITY: {txt}.')
         if a!=no:
@@ -108,13 +108,13 @@ for no,mon,tm,refs,cam,scene,mot in rows:
     img=' '.join([STYLE,f'Camera: {CAM[cam]}',f'Scene: {scene}',*who,'Place: Seoul, South Korea, 2026.',*place,f'SEASON: {mon} 2026, {SEA[mon]}. Time: {LIGHT[tm]}.',TAIL]);img=flow(img)
     D=clip(d);assert D and D-talk(d)<=1.3,('말이 컷 길이와 안 맞음(넘치거나 빈 시간이 김)',no,D,round(talk(d),1),d)
     if k=='말': vid=f'The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. {mot} The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, {TONE[no]}, lips matching the words: "{d}" She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. Quiet ambient sound, no music. No subtitles or on-screen text.'
-    else: vid=f'The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. {mot} Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. Ambient sound only, no speech, no music. No subtitles or on-screen text.'
+    else: vid=f'The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. {mot} Any car stays exactly as in the start image. Natural real-time motion; nobody speaks and no one moves their lips as if talking. Slight handheld movement. Ambient sound only, no speech, no music. No subtitles or on-screen text.'
     e=END[no][1] if no in END else 'the movement settles into a calm, steady moment'
     a='Ambient sound only' if k!='말' else 'Quiet ambient sound'
     assert vid.count(a)==1; vid=vid.replace(a,f'In the last second, {e}. '+a)
     nx=ids[ids.index(no)+1] if no!=ids[-1] else None
     nxt=f'{nx}번으로 이어짐: {END[no][2]}' if no in END else (f'{nx}번으로 장면이 바뀜' if nx else '영상 끝')
-    js.append(dict(id=no,refs=refs,prompt=img,month=mon,time='night' if tm in('night','evening') else tm));sec.append((no,k,D))
+    js.append(dict(id=no,refs=refs,prompt=img,month=mon.split()[-1],time='night' if tm in('night','evening') else tm));sec.append((no,k,D))
     doc.append(f'### {no}번 · {k} · {D}초(말 {talk(d):.1f}초) · {mon} {tm}\n\n- 대사: {d}\n- 화면: {S[int(no)][1]}\n{'- 날: '+DAY[no][0]+chr(10) if no in DAY else ''}- 끝: {nxt}\n- 붙일 그림: {", ".join(r+" "+NAME[r] if r in NAME else f"앞 컷 {r[1:].zfill(2)}.png" for r in refs) or "없음"}{link}\n\n시작 그림 ({no.zfill(2)}.png)\n```\n{img}\n```\n영상 ({no.zfill(2)}.mp4)\n```\n{vid}\n```\n')
 # 옷 점검: 같은 날=같은 옷, 이어지는 컷=같은 날, 날이 바뀌면 바로 앞에 보인 옷과 달라야 함
 see=[r[0] for r in rows if 'Seo-jin' in r[5] or 'Mr. Park' in r[5]]
@@ -135,7 +135,7 @@ c=[sum(x[2]==q for x in sec) for q in(4,6,8)]
 print('컷',len(sec),'4/6/8초',c,'그림',len(js),'Veo 3.1 Lite 10크레딧 기준',len(sec)*10)
 def why(a,b):
     A,B=int(a),int(b);w=[]
-    if (M[a][0]!=M[b][0]): w.append('달이 바뀜')
+    if (M[a][0]!=M[b][0]): w.append('날이 바뀜' if M[a][0].split()[-1]==M[b][0].split()[-1] else '달이 바뀜')
     elif M[a][1]!=M[b][1]: w.append('시간대가 바뀜')
     else: w.append('장소가 바뀜')
     mid=[k for k in range(A+1,B) if S[k][0]=='패널']
@@ -148,4 +148,4 @@ gt='\n'.join(f'| {n} | {a} | {r} |' for n,a,r in GT)
 pan='\n'.join(f'| {k} | {v[2]} | {v[1]} |' for k,v in S.items() if v[0]=='패널')
 sh='\n'.join(f'### {i} {nm}\n```\n{flow(f"{STYLE} {p} {TAIL}",True)}\n```\n' for i,nm,p in SHEETS)
 head=open('머리.md',encoding='utf-8').read() if os.path.exists('머리.md') else ''
-open('법인택시_장면프롬프트_7판_Flow.md','w',encoding='utf-8').write(f'{head}\n## 이어지는 컷 묶음 {len(GT)}개\n\n| 장소·때 | 기준 컷 | 이어지는 컷 |\n|---|---|---|\n{gt}\n\n## 날마다 입는 옷\n\n| 이야기 속 날 | 컷 | 서진 | 맞교대 기사 |\n|---|---|---|---|\n{wt}\n\n## 앞 컷 끝 → 다음 컷 시작 {len(ids)-1}곳\n\n| 컷 | 구분 | 어떻게 |\n|---|---|---|\n{tr}\n\n## 기준 그림 {len(SHEETS)}장\n\n{sh}\n## 장면 {len(sec)}컷 (시험할 3번·22번과 그 기준 컷 1번·20번이 맨 앞)\n\n'+'\n'.join(sorted(doc,key=lambda x:not re.match('### (1|3|20|22)번',x)))+f'\n## 직접 만드는 패널 {len(S)-len(sec)}개 (크레딧 0)\n\n| 번호 | 대사 | 화면 |\n|---|---|---|\n{pan}\n')
+open('법인택시_장면프롬프트_8판_Flow.md','w',encoding='utf-8').write(f'{head}\n## 이어지는 컷 묶음 {len(GT)}개\n\n| 장소·때 | 기준 컷 | 이어지는 컷 |\n|---|---|---|\n{gt}\n\n## 날마다 입는 옷\n\n| 이야기 속 날 | 컷 | 서진 | 맞교대 기사 |\n|---|---|---|---|\n{wt}\n\n## 앞 컷 끝 → 다음 컷 시작 {len(ids)-1}곳\n\n| 컷 | 구분 | 어떻게 |\n|---|---|---|\n{tr}\n\n## 기준 그림 {len(SHEETS)}장\n\n{sh}\n## 장면 {len(sec)}컷 (시험할 3번·22번과 그 기준 컷 1번·20번이 맨 앞)\n\n'+'\n'.join(sorted(doc,key=lambda x:not re.match('### (1|3|20|22)번',x)))+f'\n## 직접 만드는 패널 {len(S)-len(sec)}개 (크레딧 0)\n\n| 번호 | 대사 | 화면 |\n|---|---|---|\n{pan}\n')
