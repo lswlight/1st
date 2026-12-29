@@ -1,18 +1,18 @@
 # 앞 컷|뒤 컷|앞 컷의 끝 동작|설명
 1|2|she looks away from the camera and reaches up to the sun visor for a folded paper|햇빛가리개의 종이에 손을 뻗음 → 계약서를 펴 봄
 2|3|the paper is out of sight and she lowers both hands to the steering wheel|계약서를 접어 넣음 → 카메라를 보고 설명
-9|10|she walks up to her parked taxi|택시 쪽으로 걸어감 → 택시 옆에서 말함
+9|10|she walks up to her parked taxi|택시 앞까지 걸어감 → 운전석에 앉아 미터기를 눌러 봄
 3|5|she turns her face back to the road and puts both hands on the wheel|다시 앞을 봄 → 빈 차로 달림
 5|6|the taxi slows down toward a red light|속도를 줄임 → 신호 대기
-20|22|the line of taxis still does not move|줄이 그대로 → 줄에 선 택시 안
-29|31|the phone keeps glowing on the empty seat|주인 없는 휴대폰 → 되돌아가는 택시
-31|32|the taxi stops in front of the green school gate|교문 앞에 섬 → 교문 앞에서 돌려줌
-32|33|the student bows and runs back toward the gate|학생이 들어감 → 같은 자리에서 선생님이 탐
-39|40|the taxi drives away toward the city|서울로 들어감 → 차고지 도착
-40|41|she still holds the key out in her open hands|열쇠를 내민 채 끝 → 기사가 그 열쇠를 받음
-43|44|the man falls silent and looks out of the window while she keeps driving|손님이 조용해짐 → 내린 뒤 빈 뒷자리
-48|49|headlights sweep across her and she turns her head toward an arriving car|불빛에 고개를 돌림 → 기사가 차를 대고 내려 있음
-54|55|the woman walks away toward her house|손님이 떠남 → 빈 뒷자리, 서진 혼자
-62|63|the washed taxi rolls to a stop in the front row|차가 자리에 섬 → 세운 차 안
-64|65|she sits down in the driver's seat and closes the door|운전석에 앉음 → 운전석에서 말함
-65|66|she keeps looking at the camera with a small smile|미소 → 같은 표정으로 마지막 인사
+18|20|the line of taxis still does not move|줄이 그대로 → 줄에 선 택시 안
+27|29|the phone keeps glowing on the empty seat|주인 없는 휴대폰 → 되돌아가는 택시
+29|30|the taxi stops in front of the green school gate|교문 앞에 섬 → 교문 앞에서 돌려줌
+30|31|the student bows and runs back toward the gate|학생이 들어감 → 같은 자리에서 선생님이 탐
+37|38|the taxi drives away toward the city|서울로 들어감 → 차고지 도착
+38|39|she still holds the key out in her open hands|열쇠를 내민 채 끝 → 기사가 그 열쇠를 받음
+41|42|the man falls silent and looks out of the window while she keeps driving|손님이 조용해짐 → 내린 뒤 빈 뒷자리
+46|47|headlights sweep across her and she turns her head toward an arriving car|불빛에 고개를 돌림 → 기사가 차를 대고 내려 있음
+52|53|the woman walks away toward her house|손님이 떠남 → 빈 뒷자리, 서진 혼자
+60|61|the washed taxi rolls to a stop in the front row|차가 자리에 섬 → 세운 차 안
+62|63|she sits down in the driver's seat and closes the door|운전석에 앉음 → 운전석에서 말함
+63|64|she keeps looking at the camera with a small smile|미소 → 같은 표정으로 마지막 인사

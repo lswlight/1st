@@ -57,7 +57,7 @@ for l in open('../대본/src2.txt',encoding='utf-8'):
 rows=[l.rstrip('\n').split('|') for l in open('cuts.txt',encoding='utf-8') if l.strip() and l[0]!='#']
 assert [int(r[0]) for r in rows]==[k for k,v in S.items() if v[0]!='패널'],'컷 번호와 대본이 안 맞음'
 chars=lambda d:len(re.sub(r'[\s,.!?"\'「」]','',d))
-TONE={**dict.fromkeys(['1','8','10','55','65','66'],'cheerful and lively'),**dict.fromkeys(['3','7','60','63'],'steady and honest'),**dict.fromkeys(['22','44','46','48'],'a little tired and quiet')}
+TONE={**dict.fromkeys(['1','8','53','63','64'],'cheerful and lively'),**dict.fromkeys(['3','7','58','61'],'steady and honest'),**dict.fromkeys(['20','42','44','46'],'a little tired and quiet')}
 NAME={i:('서진 ' if i[:2]=='C1' else '맞교대 기사 ')+CK[i][0] for i in CK}|dict(C3='쏘나타 실내',C4='차고지',C5='사무실',C6='학생',C7='원룸',C8='쏘나타 외부')
 def flow(t,sheet=False):  # Flow는 C1 같은 번호를 모르므로 붙인 그림을 내용으로 부른다
     t=t.replace('Camera: Camera','Camera:')
@@ -140,7 +140,7 @@ def why(a,b):
     else: w.append('장소가 바뀜')
     mid=[k for k in range(A+1,B) if S[k][0]=='패널']
     if mid: w.append('사이에 숫자 화면 '+', '.join(map(str,mid)))
-    if (A,B) in((7,8),(22,23),(33,35),(48,49),(59,60)): w.append('장 카드')
+    if (A,B) in((7,8),(20,21),(31,33),(46,47),(57,58)): w.append('장 카드')
     return ' · '.join(w)
 tr='\n'.join(f'| {a}→{b} | '+(f'이어짐 | {END[a][2]}' if a in END else f'바뀜 | {why(a,b)}')+' |' for a,b in zip(ids,ids[1:]))
 print('전환',len(ids)-1,'이어짐',len(END))
@@ -148,4 +148,4 @@ gt='\n'.join(f'| {n} | {a} | {r} |' for n,a,r in GT)
 pan='\n'.join(f'| {k} | {v[2]} | {v[1]} |' for k,v in S.items() if v[0]=='패널')
 sh='\n'.join(f'### {i} {nm}\n```\n{flow(f"{STYLE} {p} {TAIL}",True)}\n```\n' for i,nm,p in SHEETS)
 head=open('머리.md',encoding='utf-8').read() if os.path.exists('머리.md') else ''
-open('법인택시_장면프롬프트_8판_Flow.md','w',encoding='utf-8').write(f'{head}\n## 이어지는 컷 묶음 {len(GT)}개\n\n| 장소·때 | 기준 컷 | 이어지는 컷 |\n|---|---|---|\n{gt}\n\n## 날마다 입는 옷\n\n| 이야기 속 날 | 컷 | 서진 | 맞교대 기사 |\n|---|---|---|---|\n{wt}\n\n## 앞 컷 끝 → 다음 컷 시작 {len(ids)-1}곳\n\n| 컷 | 구분 | 어떻게 |\n|---|---|---|\n{tr}\n\n## 기준 그림 {len(SHEETS)}장\n\n{sh}\n## 장면 {len(sec)}컷 (시험할 3번·22번과 그 기준 컷 1번·20번이 맨 앞)\n\n'+'\n'.join(sorted(doc,key=lambda x:not re.match('### (1|3|20|22)번',x)))+f'\n## 직접 만드는 패널 {len(S)-len(sec)}개 (크레딧 0)\n\n| 번호 | 대사 | 화면 |\n|---|---|---|\n{pan}\n')
+open('법인택시_장면프롬프트_9판_Flow.md','w',encoding='utf-8').write(f'{head}\n## 이어지는 컷 묶음 {len(GT)}개\n\n| 장소·때 | 기준 컷 | 이어지는 컷 |\n|---|---|---|\n{gt}\n\n## 날마다 입는 옷\n\n| 이야기 속 날 | 컷 | 서진 | 맞교대 기사 |\n|---|---|---|---|\n{wt}\n\n## 앞 컷 끝 → 다음 컷 시작 {len(ids)-1}곳\n\n| 컷 | 구분 | 어떻게 |\n|---|---|---|\n{tr}\n\n## 기준 그림 {len(SHEETS)}장\n\n{sh}\n## 장면 {len(sec)}컷 (시험할 3번·20번과 그 기준 컷 1번·18번이 맨 앞)\n\n'+'\n'.join(sorted(doc,key=lambda x:not re.match('### (1|3|18|20)번',x)))+f'\n## 직접 만드는 패널 {len(S)-len(sec)}개 (크레딧 0)\n\n| 번호 | 대사 | 화면 |\n|---|---|---|\n{pan}\n')
