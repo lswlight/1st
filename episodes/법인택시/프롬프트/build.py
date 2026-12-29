@@ -1,5 +1,7 @@
 """cuts.txt + 대본/src.txt -> 장면 프롬프트 문서. promptcheck 오류가 있으면 결과를 지우고 멈춘다."""
 import re,json,subprocess,sys,os
+sys.path.insert(0,'../대본')
+from spoken import clip,talk
 CHK='/home/user/lswlight/4th/skills/youtube-studio/scripts/promptcheck.py'
 STYLE='Photorealistic live-action film still, natural skin texture, realistic Korean TV documentary look, 35mm lens, 16:9.'
 TAIL='No readable text, no subtitles, no watermark. The Hyundai emblem on the car is allowed; no other logos. No objects beyond those described. Every person has two arms, two hands and five fingers on each hand.'
@@ -104,8 +106,8 @@ for no,mon,tm,refs,cam,scene,mot in rows:
     if refs: who.append('Use the attached images only for the people, the car and the place; a completely new camera angle and framing; do not copy the reference composition.'+prev)
     if k=='말': place.append('LOOK: soft flattering key light on her face, shallow depth of field, the background softly blurred'+(' with glowing city lights.' if tm in('night','evening') else '.')+' Natural upper-body framing with her face as the focus.')
     img=' '.join([STYLE,f'Camera: {CAM[cam]}',f'Scene: {scene}',*who,'Place: Seoul, South Korea, 2026.',*place,f'SEASON: {mon} 2026, {SEA[mon]}. Time: {LIGHT[tm]}.',TAIL]);img=flow(img)
-    dur=chars(d)/4.94+.5;D=4 if dur<=4 else 6 if dur<=6 else 8
-    if k=='말': vid=f'The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. {mot} The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, {TONE[no]}, lips matching the words: "{d}" The camera stays still. Quiet ambient sound, no music. No subtitles or on-screen text.'
+    D=clip(d);assert D and D-talk(d)<=1.3,('말이 컷 길이와 안 맞음(넘치거나 빈 시간이 김)',no,D,round(talk(d),1),d)
+    if k=='말': vid=f'The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. {mot} The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, {TONE[no]}, lips matching the words: "{d}" She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. Quiet ambient sound, no music. No subtitles or on-screen text.'
     else: vid=f'The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. {mot} Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. Ambient sound only, no speech, no music. No subtitles or on-screen text.'
     e=END[no][1] if no in END else 'the movement settles into a calm, steady moment'
     a='Ambient sound only' if k!='말' else 'Quiet ambient sound'
@@ -113,7 +115,7 @@ for no,mon,tm,refs,cam,scene,mot in rows:
     nx=ids[ids.index(no)+1] if no!=ids[-1] else None
     nxt=f'{nx}번으로 이어짐: {END[no][2]}' if no in END else (f'{nx}번으로 장면이 바뀜' if nx else '영상 끝')
     js.append(dict(id=no,refs=refs,prompt=img,month=mon,time='night' if tm in('night','evening') else tm));sec.append((no,k,D))
-    doc.append(f'### {no}번 · {k} · {D}초 · {mon} {tm}\n\n- 대사: {d}\n- 화면: {S[int(no)][1]}\n{'- 날: '+DAY[no][0]+chr(10) if no in DAY else ''}- 끝: {nxt}\n- 붙일 그림: {", ".join(r+" "+NAME[r] if r in NAME else f"앞 컷 {r[1:].zfill(2)}.png" for r in refs) or "없음"}{link}\n\n시작 그림 ({no.zfill(2)}.png)\n```\n{img}\n```\n영상 ({no.zfill(2)}.mp4)\n```\n{vid}\n```\n')
+    doc.append(f'### {no}번 · {k} · {D}초(말 {talk(d):.1f}초) · {mon} {tm}\n\n- 대사: {d}\n- 화면: {S[int(no)][1]}\n{'- 날: '+DAY[no][0]+chr(10) if no in DAY else ''}- 끝: {nxt}\n- 붙일 그림: {", ".join(r+" "+NAME[r] if r in NAME else f"앞 컷 {r[1:].zfill(2)}.png" for r in refs) or "없음"}{link}\n\n시작 그림 ({no.zfill(2)}.png)\n```\n{img}\n```\n영상 ({no.zfill(2)}.mp4)\n```\n{vid}\n```\n')
 # 옷 점검: 같은 날=같은 옷, 이어지는 컷=같은 날, 날이 바뀌면 바로 앞에 보인 옷과 달라야 함
 see=[r[0] for r in rows if 'Seo-jin' in r[5] or 'Mr. Park' in r[5]]
 assert set(ids)==set(DAY),('날이 빠지거나 남음',set(ids)^set(DAY))

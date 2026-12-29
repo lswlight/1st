@@ -6,7 +6,7 @@
 1. **기준 그림 24장**: 새 프로젝트 하나를 만들고 끝까지 그 안에서만 작업한다. 그림 모델은 Nano Banana, 가로 16:9. 쏘나타 실내(C3)와 외부(C8)는 실제 차와 비교해 Lee가 확정한 뒤 다음으로 간다.
 2. **시험 2컷(3번, 22번)**: 기준 컷 1번과 20번의 시작 그림을 먼저 그리고, 3번과 22번을 아래 3·4 방법으로 만들어 얼굴, 목소리, 쏘나타 실내, 왼쪽 핸들이 두 컷에서 같은지 본다.
 3. **시작 그림**: 컷마다 "붙일 그림"에 적힌 기준 그림을 모두 붙이고 「시작 그림」 프롬프트를 넣는다. "앞 컷 01.png"이 적혀 있으면 그 그림을 먼저 만들어 확정한 뒤 함께 붙인다.
-4. **영상**: Frames(첫 화면) 방식으로 3번 그림을 첫 화면에 넣고 「영상」 프롬프트를 넣는다. 마지막 화면은 비운다. 모델은 Veo 3.1 Lite, 길이는 컷마다 적힌 초.
+4. **영상**: Frames(첫 화면) 방식으로 3번 그림을 첫 화면에 넣고 「영상」 프롬프트를 넣는다. 마지막 화면은 비운다. 모델은 Veo 3.1 Lite, 길이는 컷마다 적힌 초(최대 8초). 나레이션을 컷 길이에 맞춰 써서 말이 끝나면 0.5~1.3초만 남는다. 실제 녹음이 더 짧아 빈 시간이 생기면 편집에서 잘라 내되, 다음 컷과 이어지는 끝 동작은 남긴다.
 5. 말하는 컷의 목소리가 2번 시험에서 서로 다르면, Ingredients 방식으로 바꿔 서진 캐릭터에 목소리 하나를 지정하고 3번 그림을 함께 붙인다. 이 방식은 고를 수 있는 길이가 다를 수 있다. 요금제에 목소리 지정이 없으면 멈추고 Lee에게 알린다.
 6. 파일 이름은 기준 그림 `C1a.png`, 시작 그림 `01.png`, 영상 `01.mp4`처럼 컷 번호로 적어 드라이브에 올린다.
 
@@ -251,9 +251,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 
 ## 장면 49컷 (시험할 3번·22번과 그 기준 컷 1번·20번이 맨 앞)
 
-### 1번 · 말 · 6초 · August night
+### 1번 · 말 · 6초(말 4.9초) · August night
 
-- 대사: 법인택시 1년 매출 6,000만 원, 그럼 사납금은 얼마일까요?
+- 대사: 법인택시 1년 매출 6,000만 원, 그러면 사납금은 얼마일까요?
 - 화면: 8월 밤, 길가에 세운 택시 운전석. 화면 큰 글자 「매출 6,000만 원 : 사납금은?」
 - 날: 8월 사흘 남은 밤(오프닝)
 - 끝: 2번으로 장면이 바뀜
@@ -266,10 +266,10 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (01.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She looks into the camera and speaks; neon lights slowly shift on the glass. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "법인택시 1년 매출 6,000만 원, 그럼 사납금은 얼마일까요?" The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She looks into the camera and speaks; neon lights slowly shift on the glass. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "법인택시 1년 매출 6,000만 원, 그러면 사납금은 얼마일까요?" She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 3번 · 말 · 6초 · August night
+### 3번 · 말 · 6초(말 5.1초) · August night
 
 - 대사: 대신 달마다 정해진 매출을 다섯 번 못 채우면, 재계약은 없어요.
 - 화면: 8월 밤, 길가에 세운 택시 운전석
@@ -284,10 +284,10 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (03.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera with small natural nods. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, steady and honest, lips matching the words: "대신 달마다 정해진 매출을 다섯 번 못 채우면, 재계약은 없어요." The camera stays still. In the last second, she turns her face back to the road and puts both hands on the wheel. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera with small natural nods. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, steady and honest, lips matching the words: "대신 달마다 정해진 매출을 다섯 번 못 채우면, 재계약은 없어요." She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, she turns her face back to the road and puts both hands on the wheel. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 20번 · 영상 · 6초 · February night
+### 20번 · 영상 · 6초(말 5.5초) · February night
 
 - 대사: 2월에는 번화가에서 기다렸는데, 빈 택시만 길게 줄을 서 있었어요.
 - 화면: 2월 밤 번화가, 빈 택시들이 길게 줄지어 선 모습
@@ -305,9 +305,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. The line of taxis does not move; people keep walking past. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the line of taxis still does not move. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 22번 · 말 · 6초 · February night
+### 22번 · 말 · 6초(말 4.9초) · February night
 
-- 대사: 두 달 만에, 다섯 번 가운데 두 번을 써 버렸어요.
+- 대사: 그렇게 두 달 만에, 다섯 번의 기회 가운데 두 번을 써 버렸어요.
 - 화면: 2월 밤, 길가에 세운 택시 운전석
 - 날: 2월 밤 번화가
 - 끝: 23번으로 장면이 바뀜
@@ -320,12 +320,12 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (22.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks quietly to the camera and lowers her eyes at the end. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, a little tired and quiet, lips matching the words: "두 달 만에, 다섯 번 가운데 두 번을 써 버렸어요." The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks quietly to the camera and lowers her eyes at the end. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, a little tired and quiet, lips matching the words: "그렇게 두 달 만에, 다섯 번의 기회 가운데 두 번을 써 버렸어요." She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 2번 · 영상 · 8초 · January morning
+### 2번 · 영상 · 8초(말 7.1초) · January morning
 
-- 대사: 기사가 회사에 내던 사납금이 없어졌다는 말에, 저는 1년 계약을 했어요.
+- 대사: 기사가 날마다 회사에 내던 사납금이 없어졌다는 말에, 택시 회사와 1년 계약을 했어요.
 - 화면: 1월 아침 차고지, 배정받은 택시에 처음 오르는 뒷모습
 - 날: 1월 첫 출근날
 - 끝: 3번으로 장면이 바뀜
@@ -340,9 +340,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She opens the door and lowers herself into the driver's seat, then touches the wheel. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 5번 · 영상 · 8초 · August night
+### 5번 · 영상 · 6초(말 5.1초) · August night
 
-- 대사: 그리고 8월이 사흘 남은 밤, 80만 원이 모자란 채로 달리고 있었어요.
+- 대사: 8월이 사흘 남은 밤, 80만 원이 모자란 채로 달리고 있었어요.
 - 화면: 8월 밤, 빈차 등을 켜고 달리는 택시
 - 날: 8월 사흘 남은 밤(오프닝)
 - 끝: 6번으로 이어짐: 속도를 줄임 → 신호 대기
@@ -358,9 +358,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. The taxi passes slowly from left to right; streetlights slide over its roof. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the taxi slows down toward a red light. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 6번 · 영상 · 6초 · August night
+### 6번 · 영상 · 6초(말 4.9초) · August night
 
-- 대사: 이번 달마저 놓치면, 남은 넉 달은 한 번도 실패하면 안 돼요.
+- 대사: 이번 달마저 놓치면, 남은 넉 달은 단 한 번도 실패하면 안 돼요.
 - 화면: 8월 밤, 신호 대기 중 조용한 호출 화면을 보는 옆모습(글자 흐리게)
 - 날: 8월 사흘 남은 밤(오프닝)
 - 끝: 7번으로 장면이 바뀜
@@ -376,9 +376,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She glances at the tablet, breathes out, and looks back at the road; red light glows on her face. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 7번 · 말 · 6초 · August dawn
+### 7번 · 말 · 6초(말 5.1초) · August dawn
 
-- 대사: 저는 재계약을 했을까요, 그리고 제 연봉은 얼마였을까요?
+- 대사: 저는 과연 재계약을 했을까요, 그리고 제 연봉은 얼마였을까요?
 - 화면: 8월 새벽, 한강이 보이는 길가에 세운 택시 옆
 - 날: 8월 사흘 남은 밤(오프닝)
 - 끝: 8번으로 장면이 바뀜
@@ -391,10 +391,10 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (07.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She looks at the camera and speaks; her hair moves lightly in the wind. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, steady and honest, lips matching the words: "저는 재계약을 했을까요, 그리고 제 연봉은 얼마였을까요?" The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She looks at the camera and speaks; her hair moves lightly in the wind. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, steady and honest, lips matching the words: "저는 과연 재계약을 했을까요, 그리고 제 연봉은 얼마였을까요?" She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 8번 · 말 · 6초 · January daytime
+### 8번 · 말 · 6초(말 4.9초) · January daytime
 
 - 대사: 저는 서른네 살 윤서진, 회사 택시를 모는 1년 계약직이에요.
 - 화면: 1월 낮, 차고지에 세운 택시 운전석
@@ -409,12 +409,12 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (08.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera with a small friendly smile. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "저는 서른네 살 윤서진, 회사 택시를 모는 1년 계약직이에요." The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera with a small friendly smile. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "저는 서른네 살 윤서진, 회사 택시를 모는 1년 계약직이에요." She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 9번 · 영상 · 6초 · January morning
+### 9번 · 영상 · 6초(말 5.3초) · January morning
 
-- 대사: 택시운전 자격을 따고, 1월에 첫 출근을 했어요.
+- 대사: 택시운전 자격증을 따고, 1월 첫 주에 차고지로 첫 출근을 했어요.
 - 화면: 1월 아침, 시험장을 나와 자격증을 확인하는 모습
 - 날: 1월 자격증 받은 날
 - 끝: 10번으로 장면이 바뀜
@@ -429,9 +429,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She turns the card once, smiles a little and puts it in her coat pocket. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 10번 · 말 · 8초 · January daytime
+### 10번 · 말 · 8초(말 7.1초) · January daytime
 
-- 대사: 개인택시처럼 큰돈을 들여 면허를 사지 않아도, 바로 운전대를 잡을 수 있어요.
+- 대사: 개인택시처럼 큰돈을 들여 면허를 사지 않아도, 회사에 들어가면 바로 운전대를 잡아요.
 - 화면: 1월 낮, 차고지에 세운 택시 옆
 - 날: 1월 첫 출근날
 - 끝: 12번으로 장면이 바뀜
@@ -444,10 +444,10 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (10.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera and pats the roof lightly. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "개인택시처럼 큰돈을 들여 면허를 사지 않아도, 바로 운전대를 잡을 수 있어요." The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera and pats the roof lightly. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "개인택시처럼 큰돈을 들여 면허를 사지 않아도, 회사에 들어가면 바로 운전대를 잡아요." She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 12번 · 영상 · 6초 · January evening
+### 12번 · 영상 · 6초(말 5.5초) · January evening
 
 - 대사: 대신 손님에게 받은 돈은 전부 회사에 들어가고, 저는 월급을 받아요.
 - 화면: 교대 시간, 미터기 마감 버튼을 누르는 손(운전석에 앉은 채)
@@ -465,9 +465,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. Her right hand presses the button; the meter light goes dim. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 14번 · 영상 · 8초 · January daytime
+### 14번 · 영상 · 8초(말 6.9초) · January daytime
 
-- 대사: 그런데 계약서에는 달마다 채워야 할 매출, 기준금 480만 원이 있었어요.
+- 대사: 그런데 계약서에는 달마다 채워야 할 매출, 월 기준금 480만 원이 적혀 있었어요.
 - 화면: 1월 낮 사무실, 계약서를 손가락으로 짚어 읽음(글자 흐리게)
 - 날: 1월 첫 출근날
 - 끝: 17번으로 장면이 바뀜
@@ -482,7 +482,7 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. Her finger moves slowly along the line, stops, and she nods. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 17번 · 영상 · 6초 · January evening
+### 17번 · 영상 · 6초(말 5.1초) · January evening
 
 - 대사: 택시 한 대를 둘이 나눠 몰아서, 한 주는 낮에, 한 주는 밤에 나가요.
 - 화면: 1월 저녁 차고지, 앞 기사(60대 남성)가 차 열쇠를 건넴
@@ -500,9 +500,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. He places the key in her palm; both give a short polite nod. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 18번 · 영상 · 6초 · January daytime
+### 18번 · 영상 · 6초(말 5.1초) · January daytime
 
-- 대사: 첫 달에는 골목을 몰라서, 같은 길을 몇 번이나 돌았어요.
+- 대사: 첫 달에는 골목을 잘 몰라서, 같은 길을 몇 번이나 돌고 돌았어요.
 - 화면: 1월 낮, 눈 녹은 좁은 골목에서 천천히 돌아 나오는 택시
 - 날: 1월 길을 헤맨 날
 - 끝: 20번으로 장면이 바뀜
@@ -517,9 +517,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. The taxi creeps forward, stops at the corner, and turns right. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 23번 · 영상 · 8초 · March evening
+### 23번 · 영상 · 8초(말 7.1초) · March evening
 
-- 대사: 앞 기사님이 제 운행 기록을 보더니, 기다리지 말고 움직이라고 했어요.
+- 대사: 맞교대 기사님이 제 운행 기록을 보더니, 기다리지 말고 시간에 맞춰 움직이라고 했어요.
 - 화면: 3월 저녁 차고지, 앞 기사가 태블릿의 운행 기록을 함께 봐 줌(글자 흐리게)
 - 날: 3월 조언 들은 날
 - 끝: 24번으로 장면이 바뀜
@@ -534,7 +534,7 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. He points at the tablet and gestures toward the road; she nods. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 24번 · 영상 · 6초 · March morning
+### 24번 · 영상 · 6초(말 4.9초) · March morning
 
 - 대사: 아침에는 병원 앞으로, 저녁에는 회사 거리로 가라는 거예요.
 - 화면: 3월 아침, 큰 병원 앞에서 손님을 내려 주는 택시
@@ -551,9 +551,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. The woman walks to the entrance; the rear door closes and the taxi is ready to leave. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 25번 · 영상 · 6초 · March daytime
+### 25번 · 영상 · 6초(말 4.9초) · March daytime
 
-- 대사: 그 말대로 시간마다 동네를 바꿔 가며 달렸어요.
+- 대사: 그 말대로 시간마다 동네를 바꿔 가며, 손님을 찾아다녔어요.
 - 화면: 3월 낮, 개나리 핀 길을 달리는 택시
 - 날: 3월 달린 날
 - 끝: 28번으로 장면이 바뀜
@@ -568,7 +568,7 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. The taxi passes; the yellow branches sway lightly. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 28번 · 영상 · 6초 · April daytime
+### 28번 · 영상 · 6초(말 4.9초) · April daytime
 
 - 대사: 도시락 뚜껑만 열면 호출이 울렸지만, 그 소리가 반가웠어요.
 - 화면: 4월 낮, 세운 차 안. 도시락 뚜껑에 손을 얹었다가 호출 소리에 내려놓음(먹는 장면 없음)
@@ -585,9 +585,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She starts to lift the lid, the tablet glows, she smiles, closes the lid and sets the box on the passenger seat. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 29번 · 영상 · 8초 · June daytime
+### 29번 · 영상 · 8초(말 6.9초) · June daytime
 
-- 대사: 그러다 6월 마지막 날, 빈 뒷자리에서 휴대폰이 울렸어요. 방금 내린 학생 거였어요.
+- 대사: 6월 마지막 날, 빈 뒷자리에서 휴대폰이 울렸는데, 방금 내린 학생이 두고 간 거였어요.
 - 화면: 6월 낮, 빈 뒷자리에 놓인 휴대폰 화면이 빛남
 - 날: 6월 마지막 날
 - 끝: 31번으로 이어짐: 주인 없는 휴대폰 → 되돌아가는 택시
@@ -602,9 +602,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. The phone vibrates and its screen pulses softly. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the phone keeps glowing on the empty seat. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 31번 · 영상 · 6초 · June daytime
+### 31번 · 영상 · 6초(말 5.5초) · June daytime
 
-- 대사: 그래도 미터기를 끄고, 왔던 길을 되돌아갔어요.
+- 대사: 그래도 미터기를 끄고, 휴대폰을 돌려주러 왔던 길을 되돌아갔어요.
 - 화면: 6월 낮, 학교 앞 길가로 되돌아가는 택시
 - 날: 6월 마지막 날
 - 끝: 32번으로 이어짐: 교문 앞에 섬 → 교문 앞에서 돌려줌
@@ -620,7 +620,7 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. The taxi drives past from left to right and slows down. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the taxi stops in front of the green school gate. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 32번 · 영상 · 4초 · June daytime
+### 32번 · 영상 · 4초(말 3.4초) · June daytime
 
 - 대사: 학생은 캔 음료 하나를 들고 뛰어나왔어요.
 - 화면: 6월 낮 학교 앞, 학생이 캔 음료를 내밀며 휴대폰을 받음
@@ -638,7 +638,7 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. They exchange the phone and the can; the student bows, Seo-jin laughs softly. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the student bows and runs back toward the gate. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 33번 · 영상 · 6초 · June daytime
+### 33번 · 영상 · 6초(말 5.3초) · June daytime
 
 - 대사: 그런데 바로 그 학교 앞에서, 공항에 가는 선생님이 제 차에 탔어요.
 - 화면: 6월 낮 학교 앞, 여행 가방을 든 선생님이 뒷자리에 탐
@@ -656,9 +656,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. The teacher gets in and closes the door; Seo-jin turns forward, ready to drive. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 35번 · 영상 · 8초 · July daytime
+### 35번 · 영상 · 6초(말 4.9초) · July daytime
 
-- 대사: 7월이 되자 거리가 비었어요. 더위와 휴가로 사람들이 나오지 않았기 때문이에요.
+- 대사: 7월이 되자 더위와 휴가 때문에, 거리가 눈에 띄게 비었어요.
 - 화면: 7월 한낮, 햇볕 강한 빈 도로
 - 날: 7월 빈 거리
 - 끝: 37번으로 장면이 바뀜
@@ -673,9 +673,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. Heat shimmer moves above the asphalt; nobody comes. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 37번 · 영상 · 6초 · July evening
+### 37번 · 영상 · 6초(말 5.1초) · July evening
 
-- 대사: 회사에서는 "재계약은 연말에 봅시다" 한마디뿐이었어요.
+- 대사: 회사에서는 "재계약은 연말에 봅시다"라는 한마디뿐이었어요.
 - 화면: 7월 말, 차고지 사무실에서 직원이 서류를 건네며 어깨를 으쓱함
 - 날: 7월 말 사무실
 - 끝: 38번으로 장면이 바뀜
@@ -690,9 +690,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. He shrugs and says something briefly; she nods and her shoulders drop. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 38번 · 영상 · 8초 · August dawn
+### 38번 · 영상 · 6초(말 5.1초) · August dawn
 
-- 대사: 마음이 급해져서, 교대를 한 시간 앞두고 인천까지 가는 손님을 태웠어요.
+- 대사: 마음이 급해져서, 교대 한 시간 전에 인천 가는 손님을 태웠어요.
 - 화면: 8월 새벽, 교대 한 시간 전. 큰 여행 가방을 든 손님이 뒷자리에 탐
 - 날: 8월 인천 손님 태운 날
 - 끝: 39번으로 장면이 바뀜
@@ -708,9 +708,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. He slides in and closes the door; the taxi's vacant light goes off. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 39번 · 영상 · 8초 · August morning
+### 39번 · 영상 · 6초(말 5.1초) · August morning
 
-- 대사: 요금은 컸지만, 돌아오는 길은 빈 차였고 교대에 40분이나 늦었어요.
+- 대사: 요금은 컸지만, 돌아올 때는 빈 차였고 교대에 40분 늦었어요.
 - 화면: 8월 동틀 무렵, 서울로 돌아오는 빈 택시
 - 날: 8월 인천 손님 태운 날
 - 끝: 40번으로 이어짐: 서울로 들어감 → 차고지 도착
@@ -726,9 +726,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. The taxi drives on alone; warm low light spreads over the road. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the taxi drives away toward the city. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 40번 · 영상 · 6초 · August morning
+### 40번 · 영상 · 6초(말 5.3초) · August morning
 
-- 대사: 제가 늦은 만큼, 기다리던 기사님의 하루가 줄어든 거예요.
+- 대사: 제가 늦은 만큼, 기다리던 기사님의 하루가 그대로 줄어든 거예요.
 - 화면: 8월 아침 차고지, 기다리던 앞 기사에게 열쇠를 건네며 고개 숙임
 - 날: 8월 인천 손님 태운 날
 - 끝: 41번으로 이어짐: 열쇠를 내민 채 끝 → 기사가 그 열쇠를 받음
@@ -744,9 +744,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She bows and holds out the key; he looks at her kindly and has not taken it yet. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, she still holds the key out in her open hands. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 41번 · 영상 · 6초 · August morning
+### 41번 · 영상 · 6초(말 5.1초) · August morning
 
-- 대사: "길 막혔지?" 기사님은 그 말만 하고 열쇠를 받아 가셨어요.
+- 대사: "길 막혔지?" 기사님은 그 말만 하고 웃으며 열쇠를 받아 가셨어요.
 - 화면: 앞 기사가 웃으며 열쇠를 받음
 - 날: 8월 인천 손님 태운 날
 - 끝: 42번으로 장면이 바뀜
@@ -762,7 +762,7 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. He takes the key, waves one hand as if to say it is fine, and turns to the car. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 42번 · 영상 · 6초 · August night
+### 42번 · 영상 · 6초(말 5.3초) · August night
 
 - 대사: 그리고 다시 8월의 마지막 사흘, 교대 시간까지 꽉 채워 달렸어요.
 - 화면: 8월 밤, 네온이 흐르는 도심을 달리는 택시
@@ -780,9 +780,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. City lights stream past; she keeps her eyes on the road. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 43번 · 영상 · 6초 · August night
+### 43번 · 영상 · 6초(말 5.3초) · August night
 
-- 대사: 마지막 밤에는 뒷자리에서 욕까지 날아왔어요.
+- 대사: 그 마지막 밤, 뒷자리에서는 길을 돌아간다며 욕까지 날아왔어요.
 - 화면: 8월 밤, 뒷자리 남자 손님이 창 쪽으로 손을 휘두르며 투덜거림, 기사는 앞만 봄
 - 날: 8월 마지막 밤
 - 끝: 44번으로 이어짐: 손님이 조용해짐 → 내린 뒤 빈 뒷자리
@@ -798,9 +798,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. He mutters and waves his hand; she keeps looking ahead and drives on steadily. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the man falls silent and looks out of the window while she keeps driving. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 44번 · 말 · 6초 · August night
+### 44번 · 말 · 6초(말 5.5초) · August night
 
-- 대사: 대꾸하지 않고, 목적지까지만 조용히 갔어요.
+- 대사: 저는 한마디도 대꾸하지 않고, 목적지까지 조용히 모셔다드렸어요.
 - 화면: 8월 밤, 길가에 세운 택시 운전석
 - 날: 8월 마지막 밤
 - 끝: 46번으로 장면이 바뀜
@@ -813,12 +813,12 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (44.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks quietly to the camera. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, a little tired and quiet, lips matching the words: "대꾸하지 않고, 목적지까지만 조용히 갔어요." The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks quietly to the camera. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, a little tired and quiet, lips matching the words: "저는 한마디도 대꾸하지 않고, 목적지까지 조용히 모셔다드렸어요." She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 46번 · 말 · 6초 · August morning
+### 46번 · 말 · 6초(말 4.9초) · August morning
 
-- 대사: 그달 월급은 성과급 없이 고정급만이었어요.
+- 대사: 그달에 받은 월급은 성과급 한 푼 없이, 고정급이 전부였어요.
 - 화면: 8월분 월급날(9월 초, 아직 더움) 아침, 차고지에 세운 택시 운전석
 - 날: 8월분 월급날(9월 초, 아직 더움)
 - 끝: 47번으로 장면이 바뀜
@@ -830,12 +830,12 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (46.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera, then looks down. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, a little tired and quiet, lips matching the words: "그달 월급은 성과급 없이 고정급만이었어요." The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera, then looks down. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, a little tired and quiet, lips matching the words: "그달에 받은 월급은 성과급 한 푼 없이, 고정급이 전부였어요." She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 47번 · 영상 · 6초 · August evening
+### 47번 · 영상 · 6초(말 5.3초) · August evening
 
-- 대사: 월세와 생활비를 내고 나니, 통장 잔액이 거의 없었어요.
+- 대사: 월세와 생활비를 내고 나니, 통장에는 잔액이 거의 남지 않았어요.
 - 화면: 저녁, 작은 원룸 식탁에서 노트에 적어 보는 모습(숫자 흐리게)
 - 날: 8월분 월급날(9월 초, 아직 더움)
 - 끝: 48번으로 장면이 바뀜
@@ -850,7 +850,7 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She writes, stops, and rubs her forehead. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 48번 · 말 · 6초 · August evening
+### 48번 · 말 · 6초(말 4.9초) · August evening
 
 - 대사: 한 번만 더 놓치면 끝이라, 차라리 먼저 그만둘까 생각했어요.
 - 화면: 저녁 차고지, 빈 주차 자리에서 교대할 차를 기다리며
@@ -865,12 +865,12 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (48.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She raises her eyes to the camera and speaks quietly. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, a little tired and quiet, lips matching the words: "한 번만 더 놓치면 끝이라, 차라리 먼저 그만둘까 생각했어요." The camera stays still. In the last second, headlights sweep across her and she turns her head toward an arriving car. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She raises her eyes to the camera and speaks quietly. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, a little tired and quiet, lips matching the words: "한 번만 더 놓치면 끝이라, 차라리 먼저 그만둘까 생각했어요." She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, headlights sweep across her and she turns her head toward an arriving car. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 49번 · 영상 · 6초 · August evening
+### 49번 · 영상 · 6초(말 5.1초) · August evening
 
-- 대사: 그때 앞 기사님이 말했어요. "금요일은 내가 한 시간 일찍 들어올게."
+- 대사: 그때 기사님이 말했어요. "금요일은 내가 한 시간 일찍 들어올게."
 - 화면: 저녁 차고지, 앞 기사가 차를 대고 내려 말을 건넴
 - 날: 월급날 며칠 뒤
 - 끝: 50번으로 장면이 바뀜
@@ -886,9 +886,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. He speaks and raises one finger; she smiles in surprise. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 50번 · 영상 · 6초 · September evening
+### 50번 · 영상 · 6초(말 4.9초) · September evening
 
-- 대사: 덕분에 금요일 퇴근 손님을 처음부터 태울 수 있었어요.
+- 대사: 덕분에 금요일 퇴근 시간 손님을 처음부터 태울 수 있었어요.
 - 화면: 9월 금요일 저녁, 퇴근 인파 앞에서 손님을 태우는 택시
 - 날: 9월 금요일
 - 끝: 51번으로 장면이 바뀜
@@ -903,9 +903,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. The office worker gets in and closes the door; the crowd keeps walking. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 51번 · 영상 · 6초 · September morning
+### 51번 · 영상 · 6초(말 5.1초) · September morning
 
-- 대사: 저도 교대 시간만큼은 한 번도 늦지 않았어요.
+- 대사: 저도 그날 이후로는, 교대 시간만큼은 단 한 번도 늦지 않았어요.
 - 화면: 9월 아침 차고지, 먼저 도착해 기다리다가 웃으며 열쇠를 건네는 서진
 - 날: 9월 아침 교대날
 - 끝: 53번으로 장면이 바뀜
@@ -920,9 +920,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She hands over the key; he laughs and takes it. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 53번 · 영상 · 8초 · October daytime
+### 53번 · 영상 · 6초(말 5.5초) · October daytime
 
-- 대사: 10월에는 단풍을 보러 나온 손님을 따라, 아침부터 공원 길을 돌았어요.
+- 대사: 10월에는 단풍 보러 나온 손님을 따라, 아침부터 공원 길을 돌았어요.
 - 화면: 10월 낮, 은행잎 길을 달리는 택시
 - 날: 10월 단풍 길
 - 끝: 54번으로 장면이 바뀜
@@ -937,9 +937,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. Leaves drift down as the taxi passes. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 54번 · 영상 · 8초 · October night
+### 54번 · 영상 · 8초(말 6.9초) · October night
 
-- 대사: 밤늦게 혼자 탄 손님은 내리면서, "기사님이라 마음 놓고 왔어요"라고 했어요.
+- 대사: 밤늦게 혼자 탄 여자 손님은 내리면서, "기사님이라 마음 놓고 왔어요"라고 인사했어요.
 - 화면: 10월 밤, 혼자 탄 여성 손님이 집 앞에서 내리며 인사
 - 날: 10월 밤 근무날
 - 끝: 55번으로 이어짐: 손님이 떠남 → 빈 뒷자리, 서진 혼자
@@ -955,9 +955,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. The woman smiles and bows; Seo-jin nods back warmly. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the woman walks away toward her house. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 55번 · 말 · 6초 · October night
+### 55번 · 말 · 6초(말 5.5초) · October night
 
-- 대사: 욕을 듣던 밤도 있었는데, 그 한마디로 며칠을 달렸어요.
+- 대사: 욕을 듣던 밤도 있었는데, 그 한마디 덕분에 며칠을 힘내서 달렸어요.
 - 화면: 10월 밤, 길가에 세운 택시 운전석
 - 날: 10월 밤 근무날
 - 끝: 56번으로 장면이 바뀜
@@ -970,10 +970,10 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (55.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera warmly. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "욕을 듣던 밤도 있었는데, 그 한마디로 며칠을 달렸어요." The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera warmly. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "욕을 듣던 밤도 있었는데, 그 한마디 덕분에 며칠을 힘내서 달렸어요." She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 56번 · 영상 · 6초 · December night
+### 56번 · 영상 · 6초(말 5.5초) · December night
 
 - 대사: 11월도 넘기고, 12월에는 송년회 손님이 새벽까지 이어졌어요.
 - 화면: 12월 비 오는 밤, 와이퍼 너머로 손 드는 사람들
@@ -990,9 +990,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. Wipers sweep; people under umbrellas raise their hands. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 59번 · 영상 · 6초 · December daytime
+### 59번 · 영상 · 6초(말 4.9초) · December daytime
 
-- 대사: 그리고 12월 마지막 주, 새 계약서에 이름을 적었어요.
+- 대사: 그리고 12월 마지막 주, 저는 새 계약서에 이름을 적었어요.
 - 화면: 12월 마지막 주 낮 사무실, 새 계약서에 이름을 적는 손과 얼굴(글자 흐리게)
 - 날: 재계약한 날(12월 마지막 주)
 - 끝: 60번으로 장면이 바뀜
@@ -1007,7 +1007,7 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She signs, puts the pen down and lets out a long breath with a relieved smile. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the movement settles into a calm, steady moment. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 60번 · 말 · 6초 · December dawn
+### 60번 · 말 · 6초(말 5.1초) · December dawn
 
 - 대사: 1년 매출 6,000만 원에서, 제 연봉은 2,800만 원쯤이었어요.
 - 화면: 12월 새벽, 한강이 보이는 길가에 세운 택시 옆
@@ -1022,10 +1022,10 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (60.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She looks at the camera, speaks, and gives a small nod. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, steady and honest, lips matching the words: "1년 매출 6,000만 원에서, 제 연봉은 2,800만 원쯤이었어요." The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She looks at the camera, speaks, and gives a small nod. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, steady and honest, lips matching the words: "1년 매출 6,000만 원에서, 제 연봉은 2,800만 원쯤이었어요." She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 62번 · 영상 · 6초 · December daytime
+### 62번 · 영상 · 6초(말 5.5초) · December daytime
 
 - 대사: 나머지는 회사가 차를 사고, 보험을 들고, 가스를 채우는 데 들어가요.
 - 화면: 12월 낮 차고지, 세차기를 지나는 택시와 가스를 채우는 택시
@@ -1042,9 +1042,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. Water drips from the washed taxi as it rolls forward. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, the washed taxi rolls to a stop in the front row. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 63번 · 말 · 8초 · December daytime
+### 63번 · 말 · 6초(말 5.5초) · December daytime
 
-- 대사: 사납금은 0원이었지만, 기준금은 열두 달 내내 옆자리에 타고 있었어요.
+- 대사: 사납금은 0원이어도, 기준금은 1년 내내 옆자리에 타고 있었어요.
 - 화면: 12월 낮, 차고지에 세운 택시 운전석
 - 날: 12월 마지막 날
 - 끝: 64번으로 장면이 바뀜
@@ -1056,10 +1056,10 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (63.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera, glances at the empty passenger seat, and smiles wryly. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, steady and honest, lips matching the words: "사납금은 0원이었지만, 기준금은 열두 달 내내 옆자리에 타고 있었어요." The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera, glances at the empty passenger seat, and smiles wryly. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, steady and honest, lips matching the words: "사납금은 0원이어도, 기준금은 1년 내내 옆자리에 타고 있었어요." She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 64번 · 영상 · 4초 · December evening
+### 64번 · 영상 · 4초(말 3.0초) · December evening
 
 - 대사: 내년에도 저는 이 열쇠를 이어받아요.
 - 화면: 12월 저녁 차고지, 앞 기사에게 열쇠를 받아 운전석에 오름
@@ -1077,9 +1077,9 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She takes the key, bows, and turns toward the open driver's door. Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. In the last second, she sits down in the driver's seat and closes the door. Ambient sound only, no speech, no music. No subtitles or on-screen text.
 ```
 
-### 65번 · 말 · 8초 · December evening
+### 65번 · 말 · 8초(말 6.9초) · December evening
 
-- 대사: 차 걱정은 없고 기준금 걱정은 있는 연봉 2,800만 원, 여러분이라면 하시겠어요?
+- 대사: 차 걱정은 없지만 기준금 걱정은 있는 연봉 2,800만 원, 여러분이라면 하시겠어요?
 - 화면: 12월 저녁, 차고지에 세운 택시 운전석
 - 날: 12월 마지막 날
 - 끝: 66번으로 이어짐: 미소 → 같은 표정으로 마지막 인사
@@ -1092,10 +1092,10 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (65.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera and tilts her head slightly at the end. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "차 걱정은 없고 기준금 걱정은 있는 연봉 2,800만 원, 여러분이라면 하시겠어요?" The camera stays still. In the last second, she keeps looking at the camera with a small smile. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera and tilts her head slightly at the end. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "차 걱정은 없지만 기준금 걱정은 있는 연봉 2,800만 원, 여러분이라면 하시겠어요?" She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, she keeps looking at the camera with a small smile. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
-### 66번 · 말 · 6초 · December evening
+### 66번 · 말 · 6초(말 4.9초) · December evening
 
 - 대사: 다음 편에서도 우리 곁에 있는 직업의 1년을 정산해 볼게요.
 - 화면: 12월 저녁, 차고지에 세운 택시 운전석
@@ -1110,7 +1110,7 @@ Photorealistic live-action film still, natural skin texture, realistic Korean TV
 ```
 영상 (66.mp4)
 ```
-The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera and gives a small goodbye nod. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "다음 편에서도 우리 곁에 있는 직업의 1년을 정산해 볼게요." The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
+The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. She speaks to the camera and gives a small goodbye nod. The car stays exactly as in the start image. She speaks Korean in the same clear, bright voice of a woman in her 30s in every shot, cheerful and lively, lips matching the words: "다음 편에서도 우리 곁에 있는 직업의 1년을 정산해 볼게요." She starts speaking right away, says only these words once, and finishes just before the clip ends. The camera stays still. In the last second, the movement settles into a calm, steady moment. Quiet ambient sound, no music. No subtitles or on-screen text.
 ```
 
 ## 직접 만드는 패널 17개 (크레딧 0)
