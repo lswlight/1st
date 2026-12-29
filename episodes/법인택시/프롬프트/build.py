@@ -3,7 +3,7 @@ import re,json,subprocess,sys,os
 CHK='/home/user/lswlight/4th/skills/youtube-studio/scripts/promptcheck.py'
 STYLE='Photorealistic live-action film still, natural skin texture, realistic Korean TV documentary look, 35mm lens, 16:9.'
 TAIL='No readable text, no subtitles, no watermark. The Hyundai emblem on the car is allowed; no other logos. No objects beyond those described. Every person has two arms, two hands and five fingers on each hand.'
-SEO='Seo-jin is exactly the woman in reference sheet C1: an ordinary 34-year-old Korean woman, long straight reddish-brown hair, light everyday makeup, no moles or marks on her face'
+SEO='Seo-jin is exactly the woman in reference sheet C1: an ordinary 34-year-old Korean woman, long softly wavy glossy reddish-brown hair worn down, clear bright eyes, fresh natural makeup with a healthy glow, no moles or marks on her face'
 rd=lambda f:[l.rstrip('\n').split('|') for l in open(f,encoding='utf-8') if l.strip() and l[0]!='#']
 CK={a:(k,e) for a,k,e in rd('clothes.txt')}
 DAY={};DL=rd('days.txt')
@@ -36,7 +36,7 @@ INC={'PASS','SIDE','WIND','BACK','REAR','FRONT','OUTB'};EXC={'SIDE','WIND','OUTB
 ROOM=dict(C5='OFFICE LAYOUT (reference C5): a small plain taxi company office, one service counter on the left, one table with two chairs on the right, one window at the back.',
  C6='The student is exactly the boy in reference sheet C6: a Korean high school boy, short black hair, plain navy school uniform, no badge.',
  C7='ROOM LAYOUT (reference C7): a small modern Korean studio apartment, one table by the window on the left, a single bed at the back right.')
-LOOK='an ordinary 34-year-old Korean woman, long straight reddish-brown hair parted in the middle and worn down, light everyday makeup, natural friendly face, average build, no jewelry, no glasses, no moles or marks on her face'
+LOOK='an ordinary 34-year-old Korean woman, long softly wavy glossy reddish-brown hair worn down, clear bright eyes, fresh natural makeup with a healthy glow, warm friendly smile, healthy balanced build, upright relaxed posture, no jewelry, no glasses, no moles or marks on her face'
 OLD='a Korean man in his 60s, thinning white hair, no glasses, kind wrinkled face, average build'
 FIRST={'C1':'C1a','C2':'C2a'}
 def csheet(i):
@@ -101,6 +101,7 @@ for no,mon,tm,refs,cam,scene,mot in rows:
         link=f'\n- 이어지는 묶음: {nm}'+(' (이 묶음의 기준 컷, 먼저 만든다)' if a==no else f' ({a.zfill(2)}.png을 함께 붙인다)')
     if 'Seo-jin' in scene and cam in('PASS','SIDE','WIND','BACK'): place.append('Her seatbelt is fastened.')
     if refs: who.append('Use the attached images only for the people, the car and the place; a completely new camera angle and framing; do not copy the reference composition.'+prev)
+    if k=='말': place.append('LOOK: soft flattering key light on her face, shallow depth of field, the background softly blurred'+(' with glowing city lights.' if tm in('night','evening') else '.')+' The framing centers on her face and shoulders.')
     img=' '.join([STYLE,f'Camera: {CAM[cam]}',f'Scene: {scene}',*who,'Place: Seoul, South Korea, 2026.',*place,f'SEASON: {mon} 2026, {SEA[mon]}. Time: {LIGHT[tm]}.',TAIL]);img=flow(img)
     dur=chars(d)/4.94+.5;D=4 if dur<=4 else 6 if dur<=6 else 8
     if k=='말': vid=f'The start image comes to life. Everyone keeps exactly the same clothes, hair and face as in the start image; nobody puts on or takes off anything. {mot} The car stays exactly as in the start image. She speaks Korean in a calm, natural voice of a woman in her 30s, lips matching the words: "{d}" The camera stays still. Quiet ambient sound, no music. No subtitles or on-screen text.'
@@ -143,4 +144,4 @@ gt='\n'.join(f'| {n} | {a} | {r} |' for n,a,r in GT)
 pan='\n'.join(f'| {k} | {v[2]} | {v[1]} |' for k,v in S.items() if v[0]=='패널')
 sh='\n'.join(f'### {i} {nm}\n```\n{flow(f"{STYLE} {p} {TAIL}",True)}\n```\n' for i,nm,p in SHEETS)
 head=open('머리.md',encoding='utf-8').read() if os.path.exists('머리.md') else ''
-open('법인택시_장면프롬프트_4판_Flow.md','w',encoding='utf-8').write(f'{head}\n## 이어지는 컷 묶음 {len(GT)}개\n\n| 장소·때 | 기준 컷 | 이어지는 컷 |\n|---|---|---|\n{gt}\n\n## 날마다 입는 옷\n\n| 이야기 속 날 | 컷 | 서진 | 맞교대 기사 |\n|---|---|---|---|\n{wt}\n\n## 앞 컷 끝 → 다음 컷 시작 {len(ids)-1}곳\n\n| 컷 | 구분 | 어떻게 |\n|---|---|---|\n{tr}\n\n## 기준 그림 {len(SHEETS)}장\n\n{sh}\n## 장면 {len(sec)}컷 (시험할 4번·28번과 그 기준 컷 1번·26번이 맨 앞)\n\n'+'\n'.join(sorted(doc,key=lambda x:not re.match('### (1|4|26|28)번',x)))+f'\n## 직접 만드는 패널 {len(S)-len(sec)}개 (크레딧 0)\n\n| 번호 | 대사 | 화면 |\n|---|---|---|\n{pan}\n')
+open('법인택시_장면프롬프트_5판_Flow.md','w',encoding='utf-8').write(f'{head}\n## 이어지는 컷 묶음 {len(GT)}개\n\n| 장소·때 | 기준 컷 | 이어지는 컷 |\n|---|---|---|\n{gt}\n\n## 날마다 입는 옷\n\n| 이야기 속 날 | 컷 | 서진 | 맞교대 기사 |\n|---|---|---|---|\n{wt}\n\n## 앞 컷 끝 → 다음 컷 시작 {len(ids)-1}곳\n\n| 컷 | 구분 | 어떻게 |\n|---|---|---|\n{tr}\n\n## 기준 그림 {len(SHEETS)}장\n\n{sh}\n## 장면 {len(sec)}컷 (시험할 4번·28번과 그 기준 컷 1번·26번이 맨 앞)\n\n'+'\n'.join(sorted(doc,key=lambda x:not re.match('### (1|4|26|28)번',x)))+f'\n## 직접 만드는 패널 {len(S)-len(sec)}개 (크레딧 0)\n\n| 번호 | 대사 | 화면 |\n|---|---|---|\n{pan}\n')

@@ -1,16 +1,16 @@
 # 번호|한국어|영어(프롬프트에 그대로)
-C1a|남색 패딩 + 크림색 목폴라|a hip-length dark navy padded coat with a plain collar worn open over a cream turtleneck knit, straight black trousers, white sneakers
-C1b|남색 패딩 + 회색 니트|a hip-length dark navy padded coat with a plain collar worn open over a medium-gray crew-neck knit sweater, straight black trousers, white sneakers
-C1c|남색 패딩 + 진녹색 니트|a hip-length dark navy padded coat with a plain collar worn open over a dark green crew-neck knit sweater, straight black trousers, white sneakers
+C1a|남색 패딩 + 크림색 목폴라|a hip-length dark navy padded coat with a plain collar worn open over a cream fine-ribbed turtleneck knit in a neat regular fit, straight black trousers, white sneakers
+C1b|남색 패딩 + 회색 니트|a hip-length dark navy padded coat with a plain collar worn open over a medium-gray fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, white sneakers
+C1c|남색 패딩 + 진녹색 니트|a hip-length dark navy padded coat with a plain collar worn open over a dark green fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, white sneakers
 C1d|연베이지 가디건 + 흰 티|a light beige button-up cardigan worn open over a plain white T-shirt, straight blue jeans, white sneakers
-C1e|하늘색 긴팔 셔츠|a loose light-blue cotton long-sleeve shirt with the sleeves down, straight blue jeans, white sneakers
-C1f|남색 반팔 티|a loose plain navy short-sleeve cotton T-shirt, straight black trousers, white sneakers
-C1g|흰 반팔 셔츠|a loose plain white short-sleeve collared shirt, straight black trousers, white sneakers
-C1h|연회색 반팔 티|a loose plain light-gray short-sleeve cotton T-shirt, straight black trousers, white sneakers
-C1i|연두색 반팔 티|a loose plain pale-green short-sleeve cotton T-shirt, straight black trousers, white sneakers
-C1j|베이지 점퍼 + 갈색 니트|a light beige zip-up jacket worn open over a brown crew-neck knit sweater, straight black trousers, white sneakers
-C1k|검은 롱패딩 + 자주색 니트|a knee-length black padded coat worn open over a burgundy crew-neck knit sweater, straight black trousers, black ankle boots
-C1l|검은 롱패딩 + 회색 니트|a knee-length black padded coat worn open over a light-gray crew-neck knit sweater, straight black trousers, black ankle boots
+C1e|하늘색 긴팔 셔츠|a neat well-fitted light-blue cotton long-sleeve shirt with the sleeves down, straight blue jeans, white sneakers
+C1f|남색 반팔 티|a neat well-fitted plain navy short-sleeve cotton T-shirt, straight black trousers, white sneakers
+C1g|흰 반팔 셔츠|a neat well-fitted plain white short-sleeve collared shirt, straight black trousers, white sneakers
+C1h|연회색 반팔 티|a neat well-fitted plain light-gray short-sleeve cotton T-shirt, straight black trousers, white sneakers
+C1i|연두색 반팔 티|a neat well-fitted plain pale-green short-sleeve cotton T-shirt, straight black trousers, white sneakers
+C1j|베이지 점퍼 + 갈색 니트|a light beige zip-up jacket worn open over a brown fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, white sneakers
+C1k|검은 롱패딩 + 자주색 니트|a knee-length black padded coat worn open over a burgundy fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, black ankle boots
+C1l|검은 롱패딩 + 회색 니트|a knee-length black padded coat worn open over a light-gray fine-ribbed crew-neck knit sweater in a neat regular fit, straight black trousers, black ankle boots
 C2a|갈색 패딩|a hip-length dark brown padded coat zipped up, dark gray trousers, black shoes
 C2b|하늘색 반팔 셔츠|a plain light-blue short-sleeve collared shirt, dark gray trousers, black shoes
 C2c|회색 반팔 카라티|a plain gray short-sleeve polo shirt, dark gray trousers, black shoes
