@@ -49,8 +49,15 @@ for l in open('../대본/src.txt',encoding='utf-8'):
 rows=[l.rstrip('\n').split('|') for l in open('cuts.txt',encoding='utf-8') if l.strip() and l[0]!='#']
 assert [int(r[0]) for r in rows]==[k for k,v in S.items() if v[0]!='패널'],'컷 번호와 대본이 안 맞음'
 chars=lambda d:len(re.sub(r'[\s,.!?"\'「」]','',d))
+NAME=dict(C1='서진',C2='맞교대 기사',C3='쏘나타 실내',C4='차고지',C5='사무실',C6='학생',C7='원룸',C8='쏘나타 외부')
+def flow(t,sheet=False):  # Flow는 C1 같은 번호를 모르므로 붙인 그림을 내용으로 부른다
+    t=t.replace('Camera: Camera','Camera:')
+    if sheet: t=re.sub(r' \(reference C\d, identical in every shot, never change it\)| \(reference C\d\)','',t)
+    for c,n in dict(C1='woman',C2='older man',C6='student').items(): t=t.replace(f'in reference sheet {c}',f'in the attached {n} character sheet')
+    for c,n in dict(C3='car interior',C4='taxi lot',C5='office',C7='apartment',C8='car exterior').items(): t=t.replace(f'reference {c}',f'match the attached {n} image')
+    assert not re.search(r'\bC\d\b',t),t; return t
 js=[];doc=[];sec=[];out=json.loads('[]')
-for i,name,p in SHEETS: js.append(dict(id=i,refs=[],prompt=f'{STYLE} {p} {TAIL}'))
+for i,name,p in SHEETS: js.append(dict(id=i,refs=[],prompt=flow(f'{STYLE} {p} {TAIL}',True)))
 for no,mon,tm,refs,cam,scene,mot in rows:
     k,d=S[int(no)][0],S[int(no)][2];refs=refs.split();who=[]
     if 'Seo-jin' in scene: 
@@ -65,21 +72,20 @@ for no,mon,tm,refs,cam,scene,mot in rows:
     if cam in EXC or (cam not in INC and re.search('taxi',scene)) or 'C4' in refs: refs.append('C8');place.append(EX)
     if 'C4' in refs: place.append(LOT)
     place+=[ROOM[r] for r in refs if r in ROOM]
-    if refs: who.append('Use the reference images only for the people, the car and the place; a completely new camera angle and framing; do not copy the reference composition.')
-    img=' '.join([STYLE,f'Camera: {CAM[cam]}',f'Scene: {scene}',*who,'Place: Seoul, South Korea, 2026.',*place,f'SEASON: {mon} 2026, {SEA[mon]}. Time: {LIGHT[tm]}.',TAIL])
+    if refs: who.append('Use the attached images only for the people, the car and the place; a completely new camera angle and framing; do not copy the reference composition.')
+    img=' '.join([STYLE,f'Camera: {CAM[cam]}',f'Scene: {scene}',*who,'Place: Seoul, South Korea, 2026.',*place,f'SEASON: {mon} 2026, {SEA[mon]}. Time: {LIGHT[tm]}.',TAIL]);img=flow(img)
     dur=chars(d)/4.94+.5;D=4 if dur<=4 else 6 if dur<=6 else 8
     if k=='말': vid=f'The start image comes to life. {mot} The car stays exactly as in the start image. She speaks Korean in a calm, natural voice of a woman in her 30s, lips matching the words: "{d}" The camera stays still. Quiet ambient sound, no music. No subtitles or on-screen text.'
     else: vid=f'The start image comes to life. {mot} Any car stays exactly as in the start image. Natural real-time motion; nobody talks to the camera. Slight handheld movement. Ambient sound only, no speech, no music. No subtitles or on-screen text.'
     js.append(dict(id=no,refs=refs,prompt=img,month=mon,time='night' if tm in('night','evening') else tm));sec.append((no,k,D))
-    doc.append(f'### {no}번 · {k} · {D}초 · {mon} {tm}\n\n- 대사: {d}\n- 화면: {S[int(no)][1]}\n- 참고 시트: {", ".join(refs)}\n\n시작 그림\n```\n{img}\n```\n영상\n```\n{vid}\n```\n')
+    doc.append(f'### {no}번 · {k} · {D}초 · {mon} {tm}\n\n- 대사: {d}\n- 화면: {S[int(no)][1]}\n- 붙일 그림: {", ".join(r+" "+NAME[r] for r in refs) or "없음"}\n\n시작 그림 ({no.zfill(2)}.png)\n```\n{img}\n```\n영상 ({no.zfill(2)}.mp4)\n```\n{vid}\n```\n')
 json.dump(js,open('cuts.json','w'),ensure_ascii=False,indent=1)
 r=subprocess.run([sys.executable,CHK,'cuts.json','--need','C1=reddish-brown','--need','C2=white hair','--need','C3=Korean LEFT-HAND DRIVE','--need','C8=full-width horizontal LED light bar','--need','C4=LOT LAYOUT','--report','점검표.md'],capture_output=True,text=True)
 print('\n'.join(x for x in r.stdout.splitlines() if '×' in x or '컷 ' in x or '주의' in x))
 if r.returncode: os.remove('cuts.json');sys.exit('오류: 문서를 만들지 않음')
-P={4:6,6:9,8:12};cost=sum(P[x[2]] for x in sec);c=[sum(x[2]==q for x in sec) for q in(4,6,8)]
-talk=sum(P[x[2]] for x in sec if x[1]=='말');ev=cost-talk;nt=sum(x[1]=='말' for x in sec)
-print('컷',len(sec),'4/6/8초',c,'영상',cost,'(말',nt,talk,'사건',len(sec)-nt,ev,') 그림',len(js),'합',cost+len(js))
+c=[sum(x[2]==q for x in sec) for q in(4,6,8)]
+print('컷',len(sec),'4/6/8초',c,'그림',len(js),'Veo 3.1 Lite 10크레딧 기준',len(sec)*10)
 pan='\n'.join(f'| {k} | {v[2]} | {v[1]} |' for k,v in S.items() if v[0]=='패널')
-sh='\n'.join(f'### {i} {nm}\n```\n{STYLE} {p} {TAIL}\n```\n' for i,nm,p in SHEETS)
+sh='\n'.join(f'### {i} {nm}\n```\n{flow(f"{STYLE} {p} {TAIL}",True)}\n```\n' for i,nm,p in SHEETS)
 head=open('머리.md',encoding='utf-8').read() if os.path.exists('머리.md') else ''
-open('법인택시_장면프롬프트_1판.md','w',encoding='utf-8').write(f'{head}\n## 시트 {len(SHEETS)}장\n\n{sh}\n## 장면 {len(sec)}컷\n\n'+'\n'.join(doc)+f'\n## 직접 만드는 패널 {len(S)-len(sec)}개 (크레딧 0)\n\n| 번호 | 대사 | 화면 |\n|---|---|---|\n{pan}\n')
+open('법인택시_장면프롬프트_2판_Flow.md','w',encoding='utf-8').write(f'{head}\n## 기준 그림 {len(SHEETS)}장\n\n{sh}\n## 장면 {len(sec)}컷 (시험할 4번·28번이 맨 앞)\n\n'+'\n'.join(sorted(doc,key=lambda x:not re.match('### (4|28)번',x)))+f'\n## 직접 만드는 패널 {len(S)-len(sec)}개 (크레딧 0)\n\n| 번호 | 대사 | 화면 |\n|---|---|---|\n{pan}\n')
