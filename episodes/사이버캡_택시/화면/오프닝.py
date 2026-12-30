@@ -4,6 +4,7 @@
 import sys, os, math, wave, subprocess
 sys.path.insert(0, '/home/user/1st/episodes/직업티어표/조립')
 from 공통 import *
+from PIL import ImageFilter
 W_ = sys.argv[1]; os.chdir(W_); FP = 25; N_ = '/home/user/1st/episodes/사이버캡_택시/완성그림/'
 Y_ = (255, 208, 60); HOT = (255, 92, 70); GAP = .35; L0 = 43.5; T7 = L0+GAP; END = T7+12.95
 pl = lambda p: np.poly1d(np.polyfit(*zip(*p), 2))
@@ -38,8 +39,17 @@ def minA(t):
     if t < 5.0: words(im, [('사이버캡 ', Y_), ('vs', HOT), (' 택시', WHITE)], 960, 185, 225, 1-on(t, 4.8, .2))
     else: words(im, [('1억 원', Y_), (' 더 싸다', WHITE)], 960, 185, 225, on(t, 5.0, .2))
     return im, (972, 570, 1)
-def minB(t):
-    im, _ = cam(FB.at(t), 1.69+.004*t, 1103, 300); a = on(t, 2.3, .25); txt(im, '만수 씨의', 90, 200, 130, WHITE, 'Black', a=a, st=8); txt(im, '일주일', 90, 390, 230, Y_, 'Black', a=a, st=10); return im, ((1311-534)*1.69, 225*1.69, 1.69)
+V_ = np.asarray(Image.open('j.png').convert('RGB').filter(ImageFilter.GaussianBlur(1.2))).astype(float); JB = (1040, 0, 1640, 505); JZ = 2.1; JS = (int(600*JZ), int(505*JZ))
+JA = Image.fromarray((np.clip((V_[..., 0]-V_[..., 2]+17)/11, 0, 1)*255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8)).crop(JB).resize(JS, Image.LANCZOS)
+def jacket(F_, pages):
+    """재킷 민이를 가까이: 가리키는 손이 안 보이게 가슴 위만(앞을 보며 손만 가리키면 이상함, Lee 2026-12-30). pages=[(나오는 때, 그림)]"""
+    def f(t):
+        k = max(i for i, p in enumerate(pages) if t >= p[0]); im = src(pages[k][1]).copy()
+        if k and t-pages[k][0] < .2: im = Image.blend(src(pages[k-1][1]), im, (t-pages[k][0])/.2)
+        x, y = 1500-int((1311-JB[0])*JZ), 1080-JS[1]; sh = Image.new('L', im.size, 0); sh.paste(JA, (x, y)); im.paste((10, 12, 22), (0, 0), sh.filter(ImageFilter.GaussianBlur(22)).point(lambda v: int(v*.5)))
+        im.paste(F_.at(t).crop(JB).resize(JS, Image.LANCZOS), (x, y), JA); return im, (1500, y+225*JZ, JZ)
+    return f
+minB = jacket(FB, [(0, 'num/007_0.jpg'), (2.3, 'num/007.jpg')])
 SPOT = (1690, 850, 175)                                     # 동그란 민이의 자리: 오른쪽 아래 고정(Lee 2026-12-30)
 def iris(bg, fg, c, u):
     """u=1 화면 가득 -> 오른쪽 아래 동그라미로 줄어듦 -> 잠깐 머묾 -> 0 사라짐. c=(얼굴 x, 얼굴 y, 사진 배율)"""

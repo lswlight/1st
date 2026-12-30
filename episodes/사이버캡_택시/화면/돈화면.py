@@ -7,7 +7,7 @@ import numpy as np
 V=Image.open(sys.argv[1]).convert('RGB')
 a=np.asarray(V.filter(ImageFilter.GaussianBlur(1.2))).astype(float); m=np.clip((a[...,0]-a[...,2]+17)/11,0,1)
 V.putalpha(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8))); V=V.crop((740,0,1672,700))
-def page(name,src,k,dx,dy,top,num,col,mini=False,fx=1620,z=1.6):
+def page(name,src,k,dx,dy,top,num,col,mini=False,fx=1620,z=1.6,wide=1290):
     if not os.path.exists(src): print('그림 기다림',name,src); return
     p=Image.open(src).convert('RGB'); a=np.asarray(p.resize((int(1920*k),int(1080*k)),Image.LANCZOS))
     mir=lambda v,n:np.where(v<0,-v,np.where(v>=n,2*n-2-v,v)); a=a[np.clip(np.arange(1080)+dy,0,None) if dy<0 else mir(np.arange(1080)+dy,a.shape[0])][:,mir(np.arange(1920)+dx,a.shape[1])]   # 옆이 모자라면 거울처럼, 위가 모자라면 맨 윗줄로 채움
@@ -18,7 +18,7 @@ def page(name,src,k,dx,dy,top,num,col,mini=False,fx=1620,z=1.6):
         sh=Image.new('L',im.size,0); sh.paste(q.getchannel('A'),(x,y)); im.paste((10,12,22),(0,0),sh.filter(ImageFilter.GaussianBlur(22)).point(lambda v:int(v*.5)))
         im.paste(q,(x,y),q)
     n=188
-    while F(n,'Black').getlength(num)>1290: n-=2
+    while F(n,'Black').getlength(num)>wide: n-=2
     txt(im,top,80,72,92,WHITE,'Black',an='l'); txt(im,num,72,210,n,col,'Black',an='l'); im.save(f'{sys.argv[2]}/{name}.jpg',quality=93)
 O='/home/user/1st/episodes/직업티어표/완성그림/'; N='/home/user/1st/episodes/사이버캡_택시/완성그림/'
 Y=(255,208,60); R=(255,140,130); G=(120,240,170)
@@ -59,7 +59,18 @@ page('066',*DAY,'3년 일해서 남는 돈','7,668만 원',G)
 page('079',*TAXI,'택시에 넣은 돈','1억 4,500만 원',Y,mini=True)
 page('080_1',*DAY,'3년 일해서 남는 돈','7,668만 원',G,mini=True)
 page('080_2',N+'069.jpg',1.2,200,0,'면허값이 39%가 되면','653만 원',R,mini=True)
-page('079n',*TAXI,'택시에 넣은 돈','1억 4,500만 원',Y)
+page('079n',*TAXI,'택시에 넣은 돈','1억 4,500만 원',Y,wide=1110)
 page('080_1n',*DAY,'3년 일해서 남는 돈','7,668만 원',G)
 page('080_2n',P('069'),1.2,200,0,'면허값이 39%가 되면','653만 원',R)
 page('082',P('054'),1.1,0,-120,'면허값을 정하는 건','내년에 나올 법',Y)
+DUEL=(P('001'),.86,-20,-170)
+page('029',*DUEL,'만수 씨와 무인택시','누가 더 나을까?',Y)
+page('034',*DUEL,'네 번 겨룬 결과','만수 2 : 2 무인',Y)
+page('070',P('069'),1.2,200,-200,'면허값은','마음대로 안 돼',R)
+page('007_0',*TAXI,'','',WHITE)
+page('007',*TAXI,'만수 씨의','일주일',Y)
+page('083_0',*DUEL,'','',WHITE)
+page('083_1',*DUEL,'만수 씨라면','판다?',R)
+page('083_2',*DUEL,'만수 씨라면','버틴다?',G)
+page('084_0',*DAY,'','',WHITE)
+page('084',*DAY,'다음 편도','진짜 현실',Y)
