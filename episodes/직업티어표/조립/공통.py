@@ -133,11 +133,11 @@ WHO = {'쿠팡': ('쿠팡 새벽배송', '서민재', 38, '카드_쿠팡_민재.
        '배달': ('배달', '정민석', 43, '카드_배달_민석.jpg', (.1, .02, .9, .68), 18, 'A'),
        '개인택시': ('개인택시', '정만수', 58, '카드_개인택시_만수.jpg', (.1, .02, .9, .68), 18, 'S')}
 RANK = ['쿠팡', '트럭', '법인택시', '배달', '개인택시']      # 공개 순서(D → S)
-def row(B, j, a=1., p=1.):
+def row(B, j, a=1., p=1., lab=True):
     """티어표 칸에 놓인 카드. p: 합계 점수가 올라가는 정도"""
     n, who, _, f, bx, tot, k = WHO[j]; x, y = slot(k)
     photo(B, f, x, y, 128, 128, bx, 14, a); txt(B, n, x+156, y+42, 46, a=a); txt(B, who, x+156, y+94, 34, GRAY, 'Bold', a=a)
-    a *= ease(p*4); txt(B, '합계', 1270, y+64, 40, GRAY, 'Bold', an='r', a=a); txt(B, f'{round(tot*out(p))}점', 1295, y+62, 84, YEL, a=a); txt(B, '/ 30점', 1500, y+72, 36, GRAY, 'Bold', a=a)
+    a *= ease(p*4); txt(B, "합계", 1270, y+64, 40, GRAY, "Bold", an="r", a=a*lab); txt(B, f'{round(tot*out(p))}점', 1295, y+62, 84, YEL, a=a); txt(B, '/ 30점', 1500, y+72, 36, GRAY, 'Bold', a=a)
 @lru_cache(None)
 def bigcard(j):
     n, who, age, f, *_ = WHO[j]; im = Image.new('RGBA', (520, 690), INK+(0,))

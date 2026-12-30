@@ -18,12 +18,18 @@ def ch(t):
     return B
 def full(B):
     board(B)
-    for j in RANK: row(B, j)
-def c96(t): B = stage(G); full(B); return B
+    for j in RANK: row(B, j, lab=False)   # 합계 글자 자리에 연수입이 들어감
+# 연수입: 계산/tier.py 의 C(세금·보험료까지 뺀 한 달 돈) x 12, 십만 원 단위로 반올림
+YR = {'개인택시': '2,560', '배달': '2,510', '법인택시': '2,510', '트럭': '4,080', '쿠팡': '3,360'}
+def years(B, t):
+    for i, j in enumerate(RANK):
+        a = on(t, .3+i*.12, .25); y = BY+'SABCD'.index(WHO[j][6])*RH; txt(B, f'연 약 {YR[j]}만 원', 1070, y+74, 46, WHITE, 'Bold', an='m', a=a)
+    txt(B, '연수입: 세금까지 내고 남은 한 달 돈 × 12 · 5톤 트럭은 자리 잡은 뒤 기준 · 가정', W/2, 52, 32, GRAY, 'Bold', an='m', a=on(t, .3))
+def c96(t): B = stage(G); full(B); years(B, t); return B
 def c97(t):
-    B = stage(G); full(B); k = on(t, .5); box(B, BX-10, BY-10, 1440, RH*3, (17, 20, 31), 190, 10, a=k)
+    B = stage(G); full(B); years(B, 9); k = on(t, .5); box(B, BX-10, BY-10, 1440, RH*3, (17, 20, 31), 190, 10, a=k)
     for i, (r, n, s) in enumerate((('C', '버는 돈 1등', .6), ('D', '버는 돈 2등', 1.4))):
-        a = on(t, s, .25); y = BY+'SABCD'.index(r)*RH; box(B, BX-7, y-7, 1434, RH+2, TIER[r], 0, 20, YEL, a); chip(B, n, 880, y+38, YEL, a, 40)
+        j = next(j for j in RANK if WHO[j][6] == r); a = on(t, s, .25); y = BY+'SABCD'.index(r)*RH; box(B, BX-7, y-7, 1434, RH+2, TIER[r], 0, 20, YEL, a); box(B, 890, y+4, 360, RH-20, (38, 43, 60), 255, 10, a=a); txt(B, f'연 약 {YR[j]}만 원', 1070, y+44, 46, YEL, 'Bold', an='m', a=a); chip(B, n, 1070, y+80, YEL, a, 36, an='m')
     return B
 def c98(t):
     B = shot('098.jpg', 1.03+.05*ease(t/5.9), .6, .6); note(B, 4); a = on(t, .8); box(B, 70, 60, 820, 330, a=a); txt(B, '한 달에 손에 쥐는 돈', 110, 112, 40, GRAY, 'Bold', a=a)
