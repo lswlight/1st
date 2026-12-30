@@ -9,7 +9,9 @@ description: 사용자 본인의 목소리(녹음 10~15초)를 Qwen3-TTS 1.7B로
 
 ## 순서
 
-1. **목소리 파일 확인.** `skills/my-voice/voice/ref.wav` 와 `ref.txt` 가 있는지 본다. 다른 폴더에 있으면 `MY_VOICE_DIR` 로 지정한다. 없으면 사용자에게 기준 녹음을 올려 달라고 한다. 저장소가 공개라 녹음은 커밋하지 않는다.
+1. **목소리 파일 확인.** `skills/my-voice/voice/ref.wav` 와 `ref.txt` 가 있는지 본다. 다른 폴더에 있으면 `MY_VOICE_DIR` 로 지정한다. 없으면 아래 차례로 구한다. 저장소가 공개라 녹음은 커밋하지 않는다.
+   - **구글 드라이브(기본):** 연결된 드라이브 커넥터에서 `title contains '내목소리_기준'` 으로 찾는다. 드라이브 계정이 여러 개면 모두 찾아본다. `내목소리_기준.wav` 와 `내목소리_기준.txt` 를 `download_file_content` 로 받으면 wav 는 파일로 저장되고 그 경로가 나온다. 각각 `voice/ref.wav`, `voice/ref.txt` 로 복사한다.
+   - 드라이브에 없거나 연결이 안 되면 사용자에게 두 파일을 올려 달라고 한다.
    - 긴 녹음을 받으면 `ffmpeg -ss 시작 -t 13 -i 녹음 -ac 1 -ar 24000 ref.wav` 로 문장이 온전한 10~15초만 자르고, 말한 내용을 `ref.txt` 에 적는다.
 2. **설치(세션마다 1회).** `bash skills/my-voice/scripts/setup.sh` — 3분 이상 걸리고 디스크를 약 13GB 쓴다. 허용 도메인: `www.modelscope.cn`, `cdn-lfs-cn-1.modelscope.cn`(모델), `huggingface.co`(받아쓰기 모델).
 3. **대본을 한 줄에 한 문단씩** 텍스트 파일로 쓴다. 숫자와 영문은 한글로 푼다: `2.5mg` → `이 점 오 밀리그램`, `TB` → `티비`, `11,200엔` → `일만 천이백 엔`.
