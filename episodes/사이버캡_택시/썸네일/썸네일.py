@@ -19,9 +19,9 @@ def put(im, c, q, alpha=235):
 def lamp():
     c = Image.new('RGBA', (400, 200), (30, 40, 70, 0)); ImageDraw.Draw(c).text((200, 100), '택시', font=s.F(190), fill=(30, 40, 70, 255), anchor='mm'); return c
 def plate():
-    """번호는 만든 것(0000은 실제로 쓰지 않는 번호)"""
+    """Lee가 정한 글자. 앞의 두 자리 숫자를 빼서 실제 번호판과 겹치지 않게 함"""
     K = (22, 20, 14); c = Image.new('RGBA', (1040, 220), K+(0,)); d = ImageDraw.Draw(c)
-    d.text((75, 66), '서', font=s.F(80), fill=K+(255,), anchor='mm'); d.text((75, 156), '울', font=s.F(80), fill=K+(255,), anchor='mm'); d.text((590, 110), '30바 0000', font=s.F(158), fill=K+(255,), anchor='mm'); return c
+    d.text((75, 66), '서', font=s.F(80), fill=K+(255,), anchor='mm'); d.text((75, 156), '울', font=s.F(80), fill=K+(255,), anchor='mm'); d.text((590, 110), '바 1406', font=s.F(184), fill=K+(255,), anchor='mm'); return c
 R = lambda x, y, X, Y: [(x, y), (X, y), (X, Y), (x, Y)]
 TAXI = {1: (R(1281, 343.5, 1328, 364), R(1338, 599, 1461, 627)), 2: (R(1052, 356.5, 1067.5, 365), R(1061, 425, 1088, 433.5)), 3: (R(1391, 455.5, 1420, 469.5), [(1015.5, 612), (1027.5, 612.5), (1027.5, 625), (1016, 624)])}
 def main(src, out):
