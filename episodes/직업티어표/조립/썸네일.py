@@ -19,7 +19,11 @@ def mix(d, parts, cx, y, size):
     """색이 다른 토막을 한 줄로, 가운데 맞춤"""
     f = F(size); s = ''.join(p for p, _ in parts); l, tp, r, b = d.textbbox((0, 0), s, font=f); x0 = cx-(l+r)/2
     d.text((x0+7, y-tp+9), s, font=f, fill=K, stroke_width=16, stroke_fill=K); d.text((x0, y-tp), s, font=f, fill=K, stroke_width=14, stroke_fill=K); n = ''
-    for p, c in parts: d.text((x0+d.textlength(n+p, font=f)-d.textlength(p, font=f), y-tp), p, font=f, fill=c); n += p
+    at = []
+    for p, c in parts: at.append((x0+d.textlength(n+p, font=f)-d.textlength(p, font=f), p, c)); n += p
+    for x, p, c in at:   # 다른 색 글자는 테두리를 흰색으로
+        if c == HOT: d.text((x, y-tp), p, font=f, fill=WH, stroke_width=14, stroke_fill=WH)
+    for x, p, c in at: d.text((x, y-tp), p, font=f, fill=c)
     return x0+r, y+b-tp
 def band(d, s, x, y, size, an='l'):
     f = F(size); w = d.textlength(s, font=f)+70; h = size*1.45; x = x if an == 'l' else x-w/2
