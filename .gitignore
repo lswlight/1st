@@ -1,3 +1,6 @@
 skills/youtube-analyzer/config/gemini_api_key.txt
 dist-private/
 __pycache__/
+# 본인 목소리 녹음: 공개 저장소에 올리지 않는다
+skills/my-voice/voice/*
+!skills/my-voice/voice/README.md

@@ -5,6 +5,7 @@
 ## 구조
 
 - `skills/youtube-analyzer/` — 스킬 원본. `.claude/skills/youtube-analyzer` 는 이 폴더를 가리키는 심볼릭 링크이므로 원본만 수정한다.
+- `skills/my-voice/` — 사용자 본인 목소리로 내레이션을 만드는 스킬(Qwen3-TTS 1.7B, 크레딧 0). 순서는 그 안의 SKILL.md 참고. **저장소가 공개라 목소리 녹음(`voice/ref.wav`, `ref.txt`)은 커밋하지 않는다.**
 - `connector/worker.js` — Cloudflare Workers MCP 커넥터 (단일 파일, 외부 의존성 없음).
 - `dist/youtube-analyzer.zip` — claude.ai 업로드용 패키지. 직접 수정하지 말고 `./build.sh` 로 다시 만든다.
 

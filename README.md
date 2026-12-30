@@ -48,6 +48,10 @@ Higgsfield 이미지·영상 생성과 `virality_predictor`도 요청할 때만 
 
 메뉴 이름은 claude.ai 업데이트에 따라 조금 다를 수 있습니다.
 
+## 내 목소리 내레이션 스킬 (`skills/my-voice/`)
+
+10~15초 녹음으로 본인 목소리를 복제해 한국어 내레이션을 만듭니다. Claude Code 세션에서 기준 녹음을 올리고 "내 목소리로 읽어줘"라고 하면 됩니다. 크레딧은 들지 않습니다. 목소리 녹음은 공개 저장소에 올리지 않습니다. 사용법: [skills/my-voice/SKILL.md](skills/my-voice/SKILL.md)
+
 ## 스킬 수정 후 다시 패키징
 
 ```bash
