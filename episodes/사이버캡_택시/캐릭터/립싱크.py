@@ -12,6 +12,11 @@ wm=WhisperModel.from_pretrained(M+'wh').encoder.eval(); x=WhisperFeatureExtracto
 h=torch.stack(wm(x,output_hidden_states=True).hidden_states,2)[:,:int(len(a)/16000*50)]
 z=torch.zeros_like; h=torch.cat([z(h[:,:4]),h,torch.zeros(1,12,*h.shape[2:])],1)
 aud=torch.stack([h[0,(k:=int(i*2)):k+10].reshape(50,384) for i in range(N)])
+
+if len(sys.argv)>5:   # 동그란 소리 자리에는 '오' 소리(5번째 인자: 프레임 번호)를 섞는다
+    from rnd import R
+    D=aud[int(sys.argv[5])].clone()
+    for i in range(N): r=.85*R(i/FPS); aud[i]=aud[i]*(1-r)+D*r
 pe=torch.zeros(50,384); p=torch.arange(50.)[:,None]; dv=torch.exp(torch.arange(0,384,2.)*(-math.log(10000.)/384)); pe[:,0::2]=torch.sin(p*dv); pe[:,1::2]=torch.cos(p*dv); aud=aud+pe
 u=UNet2DConditionModel(**{k:v for k,v in json.load(open(M+'musetalk.json')).items() if k[0]!='_'}); print(u.load_state_dict(torch.load(M+'unet.pth',map_location='cpu',mmap=True))); u.eval()
 vae=AutoencoderKL.from_pretrained(M+'vae').eval()

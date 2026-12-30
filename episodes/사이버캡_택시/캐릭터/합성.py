@@ -35,6 +35,6 @@ if __name__=='__main__':
         ix=[0,20,40,60]; M=Image.new('RGB',(1920,1080))
         for j,(g,b) in enumerate(((G[1],0),(G[4],0),(G[5],.5),(G[6],1))): M.paste(frame(g,1,b,3.5).resize((960,540)),((j%2)*960,(j//2)*540))
         M.save('s.png'); frame(G[6],1,1,3.5,False).crop((1100,150,1700,750)).save('s2.png'); sys.exit()
-    p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r','25','-i','-','-i','l1.wav','-af','loudnorm=I=-14:TP=-1.5','-ar','48000','-c:v','libx264','-crf','17','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart','정산요원_말하기_시험.mp4'],stdin=subprocess.PIPE)
+    p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r','25','-i','-','-i','l1.wav','-af','loudnorm=I=-14:TP=-1.5','-ar','48000','-c:v','libx264','-crf','17','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart','정산요원_말하기_2차.mp4'],stdin=subprocess.PIPE)
     for i in range(N): p.stdin.write(frame(G[i],w[i],bl(i/FP),i/FP).tobytes())
     p.stdin.close(); print(p.wait(),N,np.round(w[::8],2))
