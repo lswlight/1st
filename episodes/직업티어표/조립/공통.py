@@ -1,5 +1,6 @@
 """직업 티어표 영상 공통 도구: 글자, 막대, 능력치 칸, 티어표, 자막, 렌더링. (Pillow + ffmpeg, 크레딧 0)"""
-import os, math, subprocess
+import os, math, json, subprocess
+import numpy as np
 from functools import lru_cache
 from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -245,6 +246,10 @@ def sub(B, t, dur_say, line):
         if c <= t < e or (i == len(ps)-1 and t >= e): txt(B, p.strip(), W/2, 990, 58, an='m', st=7, a=cl((t-c)/.12) if i == 0 else 1)
         c = e
 
+VOICE = json.load(open(f'{HERE}/목소리.json')) if os.path.exists(f'{HERE}/목소리.json') else {}   # 목소리.py 가 만듦. 없으면 어림 길이
+def warp(k, t):
+    """실제 시각 -> 화면 시각: 자막 토막과 움직임이 녹음과 같은 때에 나오게 함"""
+    return float(np.interp(t, VOICE[k]['x'], VOICE[k]['v'])) if k in VOICE else t
 def cuts_of(say, ch_after=None):
     c = []
     for k, (s, _) in say.items(): c.append((k, s+.6)); c += [('ch', 3.0)] if k == ch_after else []
@@ -258,15 +263,16 @@ def run(g):
     return draw
 def main(cuts, frame, still, a):
     """<파일.mp4> 또는 --still <폴더> [문장 번호 ...]"""
+    cuts = [(k, VOICE[k]['len'] if k in VOICE else d) for k, d in cuts]
     if a[1] == '--still':
-        with Pool(4) as P: P.map(still, [(k, d*q, f'{a[2]}/{i:02d}_{k}_{n}.jpg') for i, (k, d) in enumerate(cuts) if len(a) < 4 or k in a[3:] for n, q in (('a', .5), ('b', .93))])
+        with Pool(4) as P: P.map(still, [(k, warp(k, d*q), f'{a[2]}/{i:02d}_{k}_{n}.jpg') for i, (k, d) in enumerate(cuts) if len(a) < 4 or k in a[3:] for n, q in (('a', .5), ('b', .93))])
     else: print(render(cuts, frame, a[1]), '초')
 
 def render(cuts, frame, path):
     """cuts: [(이름, 길이 초)]. 소리 없는 1080p 영상"""
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
         '-c:v', 'libx264', '-crf', '18', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path], stdin=subprocess.PIPE)
-    jobs = [(c, i/FPS) for c, d in cuts for i in range(round(d*FPS))]
+    jobs = [(c, warp(c, i/FPS)) for c, d in cuts for i in range(round(d*FPS))]
     with Pool(4) as P:
         for b in P.imap(frame, jobs, 6): p.stdin.write(b)
     p.stdin.close(); assert p.wait() == 0
