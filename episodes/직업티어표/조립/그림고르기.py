@@ -83,3 +83,4 @@ if __name__ == '__main__':
     # 캐릭터 카드·장비 칸에 쓸 크게 자른 그림
     panel(f'{S}/c191.png', (.55, .42, .78), (900, 1100)).save(f'{O}/카드_쿠팡_민재.jpg', quality=94)
     fix_c008(Image.open(f'{S}/c008.png').convert('RGB')).crop((960, 580, 1860, 1240)).save(f'{O}/카드_1톤트럭.jpg', quality=94)
+    panel(f'{O}/039.png', (.265, .475, .65), (900, 1222)).save(f'{O}/카드_트럭_도현.jpg', quality=94)

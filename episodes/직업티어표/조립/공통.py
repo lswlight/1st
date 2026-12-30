@@ -116,6 +116,63 @@ def board(B, placed=(), lit=None, g=0., a=1.):
         if L > .02: box(B, BX-7, y-7, 1434, RH+2, TIER[k], 0, 20, TIER[k], a*L)
 def slot(k): return BX+196, BY+'SABCD'.index(k)*RH+10
 
+def note(B, st=0): txt(B, '가정', W-60, 52, 30, WHITE if st else DIM, 'Bold', an='r', st=st)
+def chapter(t, k, line):
+    B = stage(TIER[k]); p = pop(t/.45); a = on(t, 0, .2)
+    box(B, W/2-150, 250, 300, 300, TIER[k], 255, 44, a=a, sc=p); txt(B, k, W/2, 402, 230, INK, 'Black', an='m', a=a, sc=p)
+    txt(B, f'{k}등급', W/2, 660, 96, an='m', a=on(t, .5)); txt(B, line, W/2, 770, 50, GRAY, 'Bold', an='m', a=on(t, .9)); return B
+def nametag(B, job, name, col, a, y=170):
+    x = 80-50*(1-a); box(B, x, y, 560, 200, a=a); box(B, x, y, 12, 200, col, 255, 6, a=a)
+    txt(B, job, x+44, y+66, 66, col, a=a); txt(B, name, x+44, y+146, 44, a=a)
+def fill(w, h, col): return _box(w, h, h//2, col, 255, None)
+
+# 직업별 카드: 이름, 사람, 나이, 그림, 작은 얼굴 자르기, 합계, 등급
+WHO = {'쿠팡': ('쿠팡 새벽배송', '서민재', 38, '카드_쿠팡_민재.jpg', (.1, .02, .95, .72), 14, 'D'),
+       '트럭': ('5톤 트럭', '김도현', 44, '카드_트럭_도현.jpg', (.1, .02, .95, .72), 16, 'C')}
+def row(B, j, a=1., p=1.):
+    """티어표 칸에 놓인 카드. p: 합계 점수가 올라가는 정도"""
+    n, who, _, f, bx, tot, k = WHO[j]; x, y = slot(k)
+    photo(B, f, x, y, 128, 128, bx, 14, a); txt(B, n, x+156, y+42, 46, a=a); txt(B, who, x+156, y+94, 34, GRAY, 'Bold', a=a)
+    a *= ease(p*4); txt(B, '합계', 1270, y+64, 40, GRAY, 'Bold', an='r', a=a); txt(B, f'{round(tot*out(p))}점', 1295, y+62, 84, YEL, a=a); txt(B, '/ 30점', 1500, y+72, 36, GRAY, 'Bold', a=a)
+@lru_cache(None)
+def bigcard(j):
+    n, who, age, f, *_ = WHO[j]; im = Image.new('RGBA', (520, 690), INK+(0,))
+    im.alpha_composite(_box(520, 690, 30, (30, 35, 50), 255, JOB[j]), (0, 0)); im.alpha_composite(_cut(f, (0, 0, 1, .92), 472, 510, 20), (24, 24))
+    d = ImageDraw.Draw(im); d.text((260, 592), n, font=F(60), fill=JOB[j], anchor='mm'); d.text((260, 648), f'{who} {age}세', font=F(34, 'Bold'), fill=GRAY, anchor='mm'); return im
+def place(t, j, t0, before=()):
+    """큰 카드가 t0초에 제 등급 칸으로 들어가고 합계가 올라감. before: 먼저 놓인 직업"""
+    k = WHO[j][6]; B = stage(TIER[k]); board(B, lit=k if t > t0+.1 else None, g=on(t, t0+.1)); x, y = slot(k); q = ease((t-t0)/.55)
+    for b in before: row(B, b)
+    if q < 1:
+        s = pop(t/.4)*(1+(128/690-1)*q); cx, cy = W/2+(x+64-W/2)*q, 480+(y+64-480)*q; L = bigcard(j)
+        im = L.resize((max(1, int(L.width*s)), max(1, int(L.height*s))), Image.BILINEAR); put(B, im, cx-im.width/2, cy-im.height/2, on(t, 0, .15)*(1-cl((q-.8)/.2)))
+    row(B, j, on(t, t0+.45, .2), cl((t-t0-.9)/.7)); return B
+def statcard(t, j, sc, why, order=(0, 1), t2=1.9):
+    """능력치 다섯 줄. order에 든 줄은 처음부터, 나머지는 t2초부터 차례로"""
+    B = stage(JOB[j]); n, _, _, f, *_ = WHO[j]; photo(B, f, 130, 110, 480, 720, a=on(t, 0, .2), line=JOB[j]); txt(B, n, 700, 150, 66, JOB[j]); txt(B, '점수가 높을수록 좋음', 1790, 156, 32, DIM, 'Bold', an='r'); r = 0
+    for i, k in enumerate(STATS):
+        if i in order: s = .15
+        else: s = t2+r*.38; r += 1
+        y = 268+i*122; a = on(t, s, .25); box(B, 670, y-52, 1120, 106, (38, 43, 60), 255, 18, a=a)
+        stat(B, 704, y, k, sc[i], cl((t-s-.1)/.5), JOB[j], a, 610, '×2' if i == 1 else ''); txt(B, why[i], 1344, y, 31, GRAY, 'Bold', a=a)
+    return B
+def rest5(B, t, l, r, tl=1.9, tr=3.6):
+    """닷새 쉼 + 두 숫자(이름, 값, 색)"""
+    txt(B, '닷새를 쉬는 동안', W/2, 160, 56, GRAY, 'Bold', an='m', a=on(t, .1))
+    for i in range(5):
+        a = on(t, .2+i*.22); x = 485+i*194; box(B, x, 230, 174, 150, (44, 50, 70), 255, 20, a=a)
+        txt(B, f'{i+1}일', x+87, 280, 44, GRAY, 'Bold', an='m', a=a); txt(B, '쉼', x+87, 338, 40, DIM, 'Bold', an='m', a=a)
+    for x, s, (n, v, c) in ((330, tl, l), (980, tr, r)):
+        a = on(t, s); box(B, x, 450, 610, 330, (38, 43, 60), 255, 24, a=a); txt(B, n, x+305, 536, 50, GRAY, 'Bold', an='m', a=a); txt(B, v, x+305, 666, 124, c, an='m', a=a)
+def flow(B, t, col, total, items, left, dt=.45):
+    """매출에서 하나씩 빼서 남는 돈까지. 막대 길이는 실제 비율. items: [(이름, 만 원)]"""
+    X, K, n = 330, 1260/total, len(items); st = min(98, 294//n); h = st-(24 if n < 4 else 14); rest = total
+    txt(B, '매출', X, 122, 44, GRAY, 'Bold'); txt(B, f'{total:,}만 원', X+1260, 122, 54, an='r'); box(B, X, 164, 1260, 74, col, 255, 14)
+    for i, (s, d) in enumerate(items):
+        k = on(t, .3+i*dt, .4); y = 262+i*st; rest -= d; x = X+rest*K; box(B, X, y, 1260, h, (36, 41, 58), 255, 12); box(B, x+30*(1-k), y, d*K, h, RED, 255, 12, a=k)
+        txt(B, s, X+28, y+h/2, 42 if n < 4 else 36, GRAY, 'Bold', a=k); txt(B, f'−{d}만', x-24, y+h/2, 44 if n < 4 else 40, RED, an='r', a=k)
+    s = .35+n*dt; k = on(t, s, .4); box(B, X, 560, rest*K*max(.05, k), 90, YEL, 255, 14, a=k); txt(B, '손에 쥐는 돈', X+28, 605, 46, INK, a=k*on(t, s+.3)); txt(B, left, X+rest*K+36, 605, 84, YEL, a=k)
+
 def sub(B, t, dur_say, line):
     """자막: '|' 로 나눈 토막을 글자 수에 맞춰 차례로 보여 줌(녹음 뒤 실제 시각으로 바꿀 것)"""
     ps = line.split('|'); n = [len(p.replace(' ', '')) for p in ps]; c = .12
@@ -123,6 +180,16 @@ def sub(B, t, dur_say, line):
         e = c+dur_say*n[i]/sum(n)
         if c <= t < e or (i == len(ps)-1 and t >= e): txt(B, p.strip(), W/2, 990, 58, an='m', st=7, a=cl((t-c)/.12) if i == 0 else 1)
         c = e
+
+def cuts_of(say, ch_after=None):
+    c = []
+    for k, (s, _) in say.items(): c.append((k, s+.6)); c += [('ch', 3.0)] if k == ch_after else []
+    return c
+def main(cuts, frame, still, a):
+    """<파일.mp4> 또는 --still <폴더> [문장 번호 ...]"""
+    if a[1] == '--still':
+        with Pool(4) as P: P.map(still, [(k, d*q, f'{a[2]}/{i:02d}_{k}_{n}.jpg') for i, (k, d) in enumerate(cuts) if len(a) < 4 or k in a[3:] for n, q in (('a', .5), ('b', .93))])
+    else: print(render(cuts, frame, a[1]), '초')
 
 def render(cuts, frame, path):
     """cuts: [(이름, 길이 초)]. 소리 없는 1080p 영상"""

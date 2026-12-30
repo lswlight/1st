@@ -24,19 +24,14 @@ SAY = {  # 번호: (말 길이, 자막)
  '26': (4.9, '상자 하나에 얼마를 받을지도,|이 캐릭터는 정할 수가 없고요'),
  '27': (5.5, '공격은 센데 멈추는 순간 무너지는 캐릭터,|쿠팡 새벽배송은 D예요'),
 }
-def note(B, st=0): txt(B, '가정', W-60, 52, 30, WHITE if st else DIM, 'Bold', an='r', st=st)
 
 def c11(t):
     B = stage(TIER['D']); board(B, lit='D' if t > .5 else None, g=on(t, .5)*(.86+.14*math.sin(t*5)))
     txt(B, '다섯 직업끼리 비교한 순위 · 가상 인물과 가정한 숫자 사용', W/2, 52, 30, GRAY, 'Bold', an='m'); return B
-def ch(t):
-    B = stage(TIER['D']); p = pop(t/.45)
-    box(B, W/2-150, 250, 300, 300, TIER['D'], 255, 44, a=on(t, 0, .2), sc=p); txt(B, 'D', W/2, 402, 230, INK, 'Black', an='m', a=on(t, 0, .2), sc=p)
-    txt(B, 'D등급', W/2, 660, 96, an='m', a=on(t, .5)); txt(B, '맨 아래 칸의 주인공은?', W/2, 770, 50, GRAY, 'Bold', an='m', a=on(t, .9)); return B
+def ch(t): return chapter(t, 'D', '맨 아래 칸의 주인공은?')
 def c12(t):
     B = shot('012.jpg', 1.03+.06*ease(t/5.5), .6, .55); a = on(t, .3); chip(B, '밤 8시 30분', 80, 70, YEL, a, 42)
-    a = on(t, 2.6); x = 80-50*(1-a); box(B, x, 170, 560, 200, a=a); box(B, x, 170, 12, 200, C, 255, 6, a=a)
-    txt(B, '쿠팡 새벽배송', x+44, 236, 66, C, a=a); txt(B, '서민재 38세', x+44, 316, 44, a=a); return B
+    nametag(B, '쿠팡 새벽배송', '서민재 38세', C, on(t, 2.6)); return B
 def c13(t):
     B = stage(C); note(B); a = on(t, .05); p = pop((t-.05)/.4)
     photo(B, MJ, 190, 110, 560, 760, a=a, sc=p, line=C)
@@ -78,34 +73,17 @@ def c19(t):
     v = 1.; xs = 100
     for s, n, d in ((1.9, '할부', 70), (2.8, '연료비', 100), (3.7, '보험료', 109)):
         k = on(t, s, .45); v -= d/559*k; xs += chip(B, n, xs, 214+24*(1-k), RED, k, 38, WHITE)+18
-    bar(B, 210, 88, 610, 48, 1., mix(RED, INK, .25), a); w = int(610*v); put(B, _g(610, 48).crop((0, 0, w, 48)), 210, 88, a); return B
-@lru_cache(None)
-def _g(w, h):
-    from 공통 import _box
-    return _box(w, h, h//2, C, 255, None)
+    bar(B, 210, 88, 610, 48, 1., mix(RED, INK, .25), a); w = int(610*v); put(B, fill(610, 48, C).crop((0, 0, w, 48)), 210, 88, a); return B
 def c20(t):
-    B = stage(C); note(B); X, K = 330, 1260/559; left = 559
-    txt(B, '매출', X, 122, 44, GRAY, 'Bold'); txt(B, '559만 원', X+1260, 122, 54, an='r'); box(B, X, 164, 1260, 74, C, 255, 14)
-    for i, (n, d) in enumerate([('차 할부', 70), ('운영비', 100), ('세금·보험료', 109)]):
-        k = on(t, .3+i*.45, .4); y = 262+i*98; left -= d; x = X+left*K
-        box(B, X, y, 1260, 74, (36, 41, 58), 255, 14); box(B, x+30*(1-k), y, d*K, 74, RED, 255, 14, a=k)
-        txt(B, n, X+28, y+37, 42, GRAY, 'Bold', a=k); txt(B, f'−{d}만', x-24, y+37, 44, RED, an='r', a=k)
-    k = on(t, 1.7, .4); box(B, X, 560, 280*K*max(.05, k), 90, YEL, 255, 14, a=k); txt(B, '손에 쥐는 돈', X+28, 605, 46, INK, a=k*on(t, 2))
-    txt(B, '280만 원', X+280*K+36, 605, 84, YEL, a=k)
-    a = on(t, 3.1); box(B, X, 700, 1260, 140, (38, 43, 60), 255, 20, a=a); stat(B, X+40, 770, '버는 돈', 4, cl((t-3.2)/.7), C, a, 700)
-    txt(B, '×2 = 8점', X+770, 770, 48, YEL, a=on(t, 3.9)); chip(B, '다섯 중 2위', X+1230, 735, YEL, on(t, 3.4), 40, an='r'); return B
+    B = stage(C); note(B); flow(B, t, C, 559, [('차 할부', 70), ('운영비', 100), ('세금·보험료', 109)], '280만 원')
+    a = on(t, 3.1); box(B, 330, 700, 1260, 140, (38, 43, 60), 255, 20, a=a); stat(B, 370, 770, '버는 돈', 4, cl((t-3.2)/.7), C, a, 700)
+    txt(B, '×2 = 8점', 1100, 770, 48, YEL, a=on(t, 3.9)); chip(B, '다섯 중 2위', 1560, 735, YEL, on(t, 3.4), 40, an='r'); return B
 def c21(t):
     B = shot('021.jpg', 1.03+.05*ease(t/5.7), .5, .45); a = on(t, .3); box(B, 1200, 60, 650, 210, a=a); v = .14+.36*ease((t-1.2)/2.4)
     txt(B, '체력', 1240, 118, 46, a=a); txt(B, '낮잠으로 회복 중' if t < 3.7 else '절반에서 멈춤', 1810, 118, 38, C if t < 3.7 else RED, 'Bold', an='r', a=a)
     bar(B, 1240, 172, 570, 50, v, C if t < 3.7 else mix(C, RED, on(t, 3.7)), a); return B
 def c22(t): return shot('022.jpg', 1.03+.05*ease(t/5.7), .56, .42)     # 다친 장면: 글자·막대 없이 조용히
-def c23(t):
-    B = stage((70, 80, 104)); note(B); txt(B, '닷새를 쉬는 동안', W/2, 160, 56, GRAY, 'Bold', an='m', a=on(t, .1))
-    for i in range(5):
-        a = on(t, .2+i*.22); x = 485+i*194; box(B, x, 230, 174, 150, (44, 50, 70), 255, 20, a=a)
-        txt(B, f'{i+1}일', x+87, 280, 44, GRAY, 'Bold', an='m', a=a); txt(B, '쉼', x+87, 338, 40, DIM, 'Bold', an='m', a=a)
-    a = on(t, 1.9); box(B, 330, 450, 610, 330, (38, 43, 60), 255, 24, a=a); txt(B, '대신 뛸 차', 635, 536, 50, GRAY, 'Bold', an='m', a=a); txt(B, '45만 원', 635, 666, 124, RED, an='m', a=a)
-    a = on(t, 3.6); box(B, 980, 450, 610, 330, (38, 43, 60), 255, 24, a=a); txt(B, '못 번 매출', 1285, 536, 50, GRAY, 'Bold', an='m', a=a); txt(B, '119만 원', 1285, 666, 124, GRAY, an='m', a=a); return B
+def c23(t): B = stage((70, 80, 104)); note(B); rest5(B, t, ('대신 뛸 차', '45만 원', RED), ('못 번 매출', '119만 원', GRAY)); return B
 def c24(t):
     B = shot('024.jpg', 1.03+.05*ease(t/5.7), .5, .5); a = on(t, 2.5); box(B, 1130, 50, 730, 262, a=a)
     txt(B, '트럭 판 돈', 1166, 112, 40, a=a); bar(B, 1376, 90, 444, 44, .80*ease((t-2.6)/.7), C, a)
@@ -113,41 +91,17 @@ def c24(t):
     txt(B, '팔아도 할부가 남음', 1495, 260, 40, YEL, an='m', a=on(t, 3.8)); return B
 SC = [3, 4, 1, 1, 1]
 WHY = ['', '', '긴 시간 · 밤일 · 계단 · 부상', '출근 시간도 쉬는 날도 못 정함', '할부 · 고정비 · 회사가 정한 단가']
-def c25(t):
-    B = stage(C); photo(B, MJ, 130, 110, 480, 720, a=on(t, 0, .2), line=C); txt(B, '쿠팡 새벽배송', 700, 150, 66, C); txt(B, '점수가 높을수록 좋음', 1790, 156, 32, DIM, 'Bold', an='r')
-    for i, k in enumerate(STATS):
-        s = .15 if i < 2 else 1.9+(i-2)*.38; y = 268+i*122; a = on(t, s, .25); box(B, 670, y-52, 1120, 106, (38, 43, 60), 255, 18, a=a)
-        stat(B, 704, y, k, SC[i], cl((t-s-.1)/.5), C, a, 610, '×2' if i == 1 else ''); txt(B, WHY[i], 1344, y, 31, GRAY, 'Bold', a=a)
-    return B
+def c25(t): return statcard(t, '쿠팡', SC, WHY)
 def c26(t):
     B = shot('026.jpg', 1.03+.07*ease(t/5.5), .62, .6); a = on(t, .7); box(B, 70, 60, 640, 230, a=a); txt(B, '상자 하나에 받는 돈', 110, 124, 46, a=a)
     k = on(t, 2.6, .25); txt(B, '? 원', 110, 220, 76, YEL, a=a); put(B, lock(RED, 74), 330, 180, k, 1+.4*(1-k)); txt(B, '직접 못 정함', 424, 220, 44, RED, a=k); return B
-def c27(t):
-    g = on(t, 3.0); B = stage(TIER['D']); board(B, lit='D' if t > 3 else None, g=g); x1, y1 = slot('D'); k = ease((t-2.9)/.55); w, h = 520, 690
-    if k < 1:                                 # 큰 카드가 D 칸으로 들어감
-        s = pop(t/.4)*(1+(128/690-1)*k); cx, cy = W/2+(x1+64-W/2)*k, 480+(y1+64-480)*k; a = on(t, 0, .15)
-        L = _card(); im = L.resize((max(1, int(L.width*s)), max(1, int(L.height*s))), Image.BILINEAR); put(B, im, cx-im.width/2, cy-im.height/2, a*(1-cl((k-.8)/.2)))
-    a = on(t, 3.35, .2)
-    photo(B, MJ, x1, y1, 128, 128, (.1, .02, .95, .72), 14, a); txt(B, '쿠팡 새벽배송', x1+156, y1+42, 46, a=a); txt(B, '서민재', x1+156, y1+94, 34, GRAY, 'Bold', a=a)
-    a = on(t, 3.8); txt(B, '합계', 1270, y1+64, 40, GRAY, 'Bold', an='r', a=a); txt(B, f'{round(14*out((t-3.8)/.7))}점', 1295, y1+62, 84, YEL, a=a); txt(B, '/ 30점', 1500, y1+72, 36, GRAY, 'Bold', a=a); return B
-@lru_cache(None)
-def _card():
-    from 공통 import _box, _cut
-    im = Image.new('RGBA', (520, 690), INK+(0,)); put_ = lambda s, x, y: im.alpha_composite(s, (x, y))
-    put_(_box(520, 690, 30, (30, 35, 50), 255, C), 0, 0); put_(_cut(MJ, (0, 0, 1, .92), 472, 510, 20), 24, 24)
-    d = ImageDraw.Draw(im); d.text((260, 592), '쿠팡 새벽배송', font=F(60), fill=C, anchor='mm'); d.text((260, 648), '서민재 38세', font=F(34, 'Bold'), fill=GRAY, anchor='mm'); return im
+def c27(t): return place(t, '쿠팡', 2.9)
 
-CUTS = []
-for k, (s, _) in SAY.items():
-    CUTS.append((k, s+.6))
-    if k == '11': CUTS.append(('ch', 3.0))
+CUTS = cuts_of(SAY, '11')
 def draw(k, t):
     B = globals()['ch' if k == 'ch' else 'c'+k](t)
     if k in SAY: sub(B, t, *SAY[k])
     return B
 def frame(j): return draw(*j).tobytes()
 def still(j): k, t, p = j; draw(k, t).save(p, quality=90)
-if __name__ == '__main__':
-    if sys.argv[1] == '--still':
-        with Pool(4) as P: P.map(still, [(k, d*q, f'{sys.argv[2]}/{i:02d}_{k}_{n}.jpg') for i, (k, d) in enumerate(CUTS) for n, q in (('a', .5), ('b', .93))])
-    else: print(render(CUTS, frame, sys.argv[1]), '초')
+if __name__ == '__main__': main(CUTS, frame, still, sys.argv)
