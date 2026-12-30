@@ -1,0 +1,135 @@
+"""직업 티어표 영상 공통 도구: 글자, 막대, 능력치 칸, 티어표, 자막, 렌더링. (Pillow + ffmpeg, 크레딧 0)"""
+import os, math, subprocess
+from functools import lru_cache
+from multiprocessing import Pool
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+W, H, FPS = 1920, 1080, 30
+HERE = os.path.dirname(os.path.abspath(__file__)); IMG = os.path.join(HERE, '..', '완성그림')
+FD = os.environ.get('PRETENDARD', '')
+WHITE, GRAY, DIM = (255, 255, 255), (196, 204, 220), (120, 130, 152)
+YEL, RED, INK = (255, 205, 64), (240, 92, 84), (18, 22, 34)
+JOB = {'쿠팡': (104, 156, 255), '트럭': (255, 154, 72), '법인택시': (200, 208, 222), '배달': (72, 214, 178), '개인택시': (255, 200, 80)}
+TIER = {'S': (255, 112, 112), 'A': (255, 170, 92), 'B': (255, 218, 102), 'C': (150, 216, 120), 'D': (112, 170, 255)}
+STATS = ['시작 비용', '버는 돈', '몸 부담', '시간 자유', '망할 위험']
+
+def cl(x): return max(0., min(1., x))
+def ease(x): x = cl(x); return x*x*(3-2*x)
+def out(x): return 1-(1-cl(x))**3
+def pop(x): x = cl(x); return 1+2.2*(x-1)**3+1.2*(x-1)**2
+def on(t, a, d=.35): return ease((t-a)/d)
+def mix(a, b, t): return tuple(int(a[i]+(b[i]-a[i])*t) for i in range(3))
+
+@lru_cache(None)
+def F(s, w='ExtraBold'): return ImageFont.truetype(f'{FD}/Pretendard-{w}.otf', s)
+@lru_cache(None)
+def pic(n): return Image.open(f'{IMG}/{n}').convert('RGB')
+def shot(n, z, cx, cy):
+    im = pic(n); s = min(im.width/W, im.height/H)/z; w, h = W*s, H*s
+    x = min(max(cx*im.width-w/2, 0), im.width-w); y = min(max(cy*im.height-h/2, 0), im.height-h)
+    return im.transform((W, H), Image.AFFINE, (s, 0, x, 0, s, y), Image.BICUBIC)
+
+def put(B, im, x, y, a=1., sc=1.):
+    """im(RGBA)을 왼쪽 위 (x, y)에 얹음. sc는 가운데를 기준으로 한 크기."""
+    if a <= .004: return
+    if abs(sc-1) > .002:
+        w, h = max(1, int(im.width*sc)), max(1, int(im.height*sc)); x += (im.width-w)/2; y += (im.height-h)/2
+        im = im.resize((w, h), Image.BILINEAR)
+    m = im.getchannel('A')
+    if a < .996: m = m.point(lambda v: int(v*a))
+    B.paste(im, (round(x), round(y)), m)
+
+@lru_cache(4000)
+def _txt(s, size, col, w, st):
+    f = F(size, w); b = f.getbbox(s, anchor='ls', stroke_width=st); p = 4
+    im = Image.new('RGBA', (int(b[2]-b[0])+2*p, int(b[3]-b[1])+2*p), (15, 15, 22, 0) if st else col+(0,))
+    ImageDraw.Draw(im).text((p-b[0], p-b[1]), s, font=f, fill=col, anchor='ls', stroke_width=st, stroke_fill=(15, 15, 22))
+    return im, p-b[0], p-b[1], f.getlength(s)
+def txt(B, s, x, y, size, col=WHITE, w='ExtraBold', an='l', a=1., st=0, sc=1.):
+    """y는 글자 높이의 가운데. an: l 왼쪽 / m 가운데 / r 오른쪽"""
+    im, ox, oy, L = _txt(s, size, col, w, st)
+    x -= {'l': 0, 'm': L/2, 'r': L}[an]
+    put(B, im, x-ox, y+size*.36-oy, a, sc); return L
+
+@lru_cache(400)
+def _box(w, h, r, col, al, line):
+    k = 2; im = Image.new('RGBA', (w*k, h*k), col+(0,)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w*k-1, h*k-1), r*k, fill=col+(al,), outline=(line+(255,)) if line else None, width=3*k if line else 0)
+    return im.resize((w, h), Image.LANCZOS)
+def box(B, x, y, w, h, col=INK, al=205, r=22, line=None, a=1., sc=1.): put(B, _box(int(w), int(h), r, col, al, line), x, y, a, sc)
+def bar(B, x, y, w, h, v, col, a=1., track=(66, 72, 92)):
+    put(B, _box(w, h, h//2, track, 255, None), x, y, a)
+    n = int(w*cl(v))
+    if n > 3: put(B, _box(w, h, h//2, col, 255, None).crop((0, 0, n, h)), x, y, a)
+def chip(B, s, x, y, col, a=1., size=36, fg=INK, an='l'):
+    w = int(F(size).getlength(s))+44; h = int(size*1.75); x -= {'l': 0, 'm': w/2, 'r': w}[an]
+    box(B, x, y, w, h, col, 255, h//2, a=a); txt(B, s, x+w/2, y+h/2, size, fg, an='m', a=a); return w
+
+@lru_cache(None)
+def _cut(n, bx, w, h, r):
+    im = pic(n); im = im.crop(tuple(int(v*(im.width, im.height)[i % 2]) for i, v in enumerate(bx)))
+    s = max(w/im.width, h/im.height); im = im.resize((math.ceil(im.width*s), math.ceil(im.height*s)), Image.LANCZOS)
+    x, y = (im.width-w)//2, (im.height-h)//2; im = im.crop((x, y, x+w, y+h)).convert('RGBA')
+    im.putalpha(_box(w, h, r, WHITE, 255, None).getchannel('A')); return im
+def photo(B, n, x, y, w, h, bx=(0, 0, 1, 1), r=22, a=1., sc=1., line=None):
+    put(B, _cut(n, bx, w, h, r), x, y, a, sc)
+    if line: box(B, x-3, y-3, w+6, h+6, line, 0, r+3, line, a, sc)
+
+@lru_cache(None)
+def _stage(col):
+    im = Image.new('RGB', (W//8, H//8))
+    for y in range(im.height):
+        for x in range(im.width):
+            q = cl(1-math.hypot((x/im.width-.5)*1.3, y/im.height-.36)*1.25)
+            im.putpixel((x, y), mix((17, 20, 31), mix((38, 44, 64), col, .16), q))
+    im = im.resize((W, H), Image.BICUBIC); d = ImageDraw.Draw(im, 'RGBA')
+    for x in range(0, W, 80): d.line((x, 0, x, H), fill=(255, 255, 255, 7))
+    for y in range(20, H, 80): d.line((0, y, W, y), fill=(255, 255, 255, 7))
+    return im
+def stage(col): return _stage(col).copy()
+
+@lru_cache(None)
+def lock(col, s=64):
+    k = 4; im = Image.new('RGBA', (s*k, s*k), col+(0,)); d = ImageDraw.Draw(im); u = s*k/64
+    d.arc((17*u, 4*u, 47*u, 40*u), 180, 360, fill=col, width=int(7*u))
+    d.rectangle((17*u, 21*u, 24*u, 32*u), fill=col); d.rectangle((40*u, 21*u, 47*u, 32*u), fill=col)
+    d.rounded_rectangle((9*u, 29*u, 55*u, 61*u), int(7*u), fill=col); d.ellipse((28*u, 38*u, 36*u, 46*u), fill=INK+(255,)); d.rectangle((30*u, 43*u, 34*u, 54*u), fill=INK+(255,))
+    return im.resize((s, s), Image.LANCZOS)
+
+def stat(B, x, y, label, n, p, col, a=1., w=620, mult=''):
+    """능력치 한 줄. n점(5점 만점), p는 차오르는 정도 0~1"""
+    txt(B, label, x, y, 42, WHITE, 'Bold', a=a)
+    x0 = x+210; cw = (w-210-110)//5
+    for i in range(5):
+        k = cl(p*n-i) if i < n else 0
+        box(B, x0+i*cw, y-19, cw-10, 38, mix((66, 72, 92), RED if n == 1 else col, k), 255, 9, a=a)
+    txt(B, f'{n}점', x+w, y, 44, RED if n == 1 else col, an='r', a=a*on(p, .6, .4))
+    if mult: txt(B, mult, x+w+18, y, 40, YEL, a=a)
+
+BX, BY, RH = 250, 92, 160
+def board(B, placed=(), lit=None, g=0., a=1.):
+    """티어표. placed: [(등급, 직업, 그림, 자르기, 보임)]"""
+    for i, k in enumerate('SABCD'):
+        y = BY+i*RH; L = g if k == lit else 0
+        box(B, BX+176, y, 1244, RH-12, mix((38, 43, 60), TIER[k], .30*L), 255, 14, a=a)
+        box(B, BX, y, 164, RH-12, mix(mix(TIER[k], INK, .45 if lit else 0), TIER[k], L), 255, 14, a=a)
+        txt(B, k, BX+82, y+(RH-12)/2, 92, INK, 'Black', an='m', a=a)
+        if L > .02: box(B, BX-7, y-7, 1434, RH+2, TIER[k], 0, 20, TIER[k], a*L)
+def slot(k): return BX+196, BY+'SABCD'.index(k)*RH+10
+
+def sub(B, t, dur_say, line):
+    """자막: '|' 로 나눈 토막을 글자 수에 맞춰 차례로 보여 줌(녹음 뒤 실제 시각으로 바꿀 것)"""
+    ps = line.split('|'); n = [len(p.replace(' ', '')) for p in ps]; c = .12
+    for i, p in enumerate(ps):
+        e = c+dur_say*n[i]/sum(n)
+        if c <= t < e or (i == len(ps)-1 and t >= e): txt(B, p.strip(), W/2, 990, 58, an='m', st=7, a=cl((t-c)/.12) if i == 0 else 1)
+        c = e
+
+def render(cuts, frame, path):
+    """cuts: [(이름, 길이 초)]. 소리 없는 1080p 영상"""
+    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+        '-c:v', 'libx264', '-crf', '18', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path], stdin=subprocess.PIPE)
+    jobs = [(c, i/FPS) for c, d in cuts for i in range(round(d*FPS))]
+    with Pool(4) as P:
+        for b in P.imap(frame, jobs, 6): p.stdin.write(b)
+    p.stdin.close(); assert p.wait() == 0
+    return len(jobs)/FPS
