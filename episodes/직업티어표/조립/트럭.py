@@ -86,16 +86,7 @@ def c42(t): return shot('042.png', 1.03+.06*ease(t/5.5), .35, .5)
 SC = [1, 5, 1, 3, 1]
 WHY = ['', '', '긴 시간 · 밤일 · 짐 · 외박', '일감을 고를 수 있음', '대출 · 고정비 · 남이 정한 운임']
 def c43(t): return statcard(t, '트럭', SC, WHY, t2=.7)
-def c44(t):
-    B = stage(C)
-    for x, f, n, c in ((130, DH, '5톤 트럭', C), (1390, '카드_쿠팡_민재.jpg', '쿠팡 새벽배송', CP)): photo(B, f, x, 110, 400, 560, (.02, 0, .98, .82), a=on(t, .05), line=c); txt(B, n, x+200, 740, 54, c, an='m', a=on(t, .1))
-    txt(B, 'VS', W/2, 160, 110, YEL, 'Black', an='m', a=on(t, .2), sc=pop((t-.2)/.4))
-    for i, (k, l, r, s) in enumerate((('시작 비용', 1, 3, .9), ('버는 돈', 5, 4, 2.5), ('시간 자유', 3, 1, 3.3))):
-        y = 270+i*186; a = on(t, s, .25); w = on(t, s+.35, .25); box(B, 580, y, 760, 160, (38, 43, 60), 255, 20, a=a); txt(B, k, W/2, y+80, 46, an='m', a=a)
-        for x, v, c, win in ((680, l, C, l > r), (1240, r, CP, r > l)):
-            if win: box(B, x-84, y+16, 168, 128, c, 60, 18, c, a*w)
-            txt(B, f'{v}점', x, y+80, 76, mix(GRAY, c, w) if win else mix(GRAY, DIM, w), an='m', a=a)
-    return B
+def c44(t): return duel(t, '트럭', '쿠팡', (('시작 비용', 1, 3, .9), ('버는 돈', 5, 4, 2.5), ('시간 자유', 3, 1, 3.3)))
 def c45(t): return place(t, '트럭', 2.6, ['쿠팡'])
 
 CUTS = [('ch', 3.0)]+cuts_of(SAY)
