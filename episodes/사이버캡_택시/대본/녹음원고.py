@@ -3,7 +3,7 @@ import os, re, sys
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H+'/../../법인택시/대본')
 from spoken import num
 NAMES = ['00_오프닝', '01_첫째날', '02_둘째날', '03_셋째날', '04_넷째날', '05_다섯째날', '06_여섯째날', '07_일곱째날', '08_마무리']
-FIX = [('100대쯤', '백 대쯤'), ('19대로', '열아홉 대로'), ('2대 2', '이 대 이')]
+FIX = [('100대쯤', '백 대쯤'), ('19대가', '열아홉 대가'), ('3분의 1', '삼분의 일'), ('2대 2', '이 대 이')]
 secs = []; n = 0
 for l in open(H+'/대사.txt', encoding='utf-8').read().splitlines():
     if l.startswith('# '): secs.append([]); continue
