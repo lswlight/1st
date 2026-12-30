@@ -23,5 +23,5 @@ def main(src, out, tag='D-26'):
     os.makedirs(out, exist_ok=True); im = base(src+'/A.png'); d = ImageDraw.Draw(im); T = lambda: print(band(d, tag, 50, 36, 96))
     T(); e, _ = t(d, '0원', 60, 212, 160, WH); t(d, 'vs', e+45, 262, 96, R); print('A', t(d, '1억 4,500만 원', 60, 384, 172, Y)); print(band(d, '운전 직업 1등은?', 60, 560, 84)); im.save(out+'/썸네일_A.jpg', quality=94)
     im = base(src+'/B.png'); d = ImageDraw.Draw(im); T(); print('B', t(d, '제일 많이 벌면', 60, 208, 170, WH), t(d, '1등일까?', 60, 398, 205, Y)); im.save(out+'/썸네일_B.jpg', quality=94)
-    im = base(src+'/C.png', True); d = ImageDraw.Draw(im); T(); print('C', t(d, '택시 배달 쿠팡 트럭', W/2, 206, 178, WH, 'm'), t(d, '1등은?', W/2, 396, 215, Y, 'm')); im.save(out+'/썸네일_C.jpg', quality=94)
+    im = base(src+'/C.png', True); d = ImageDraw.Draw(im); T(); print('C', t(d, '택시 배달 쿠팡 트럭', W/2, 206, 178, WH, 'm'), t(d, '직업 1등은?', W/2, 396, 215, Y, 'm')); im.save(out+'/썸네일_C.jpg', quality=94)
 if __name__ == '__main__': main(*sys.argv[1:4])
