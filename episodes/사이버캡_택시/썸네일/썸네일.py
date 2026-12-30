@@ -7,9 +7,29 @@ def seat(im):
     """1번: 무인택시 오른쪽 의자 앞에 비친 운전대 자국을 왼쪽 의자로 덮는다"""
     b = (268, 420, 364, 485); c = im.crop(b); m = Image.new('L', c.size); ImageDraw.Draw(m).rectangle((7, 5, 88, 60), fill=255)
     im.paste(c, (409, 420), m.filter(ImageFilter.GaussianBlur(3))); return im
+def put(im, c, q, alpha=235):
+    """글자 그림 c(투명 배경)를 네 점 q(왼위·오위·오아래·왼아래, 원본 좌표)에 맞춰 붙인다"""
+    k = 1920/1672; q = [(x*k, y*k) for x, y in q]; x0, y0 = int(min(x for x, _ in q))-2, int(min(y for _, y in q))-2
+    w, h = int(max(x for x, _ in q))+3-x0, int(max(y for _, y in q))+3-y0; Z = 8; import numpy as np
+    A, B = [], []
+    for (u, v), (x, y) in zip(((0, 0), (c.width, 0), (c.width, c.height), (0, c.height)), [((x-x0)*Z, (y-y0)*Z) for x, y in q]):
+        A += [[x, y, 1, 0, 0, 0, -u*x, -u*y], [0, 0, 0, x, y, 1, -v*x, -v*y]]; B += [u, v]
+    l = c.transform((w*Z, h*Z), Image.PERSPECTIVE, tuple(np.linalg.solve(np.array(A, float), np.array(B, float))), Image.BICUBIC).resize((w, h), Image.LANCZOS)
+    im.paste(l, (x0, y0), l.getchannel('A').point(lambda a: a*alpha//255))
+def lamp():
+    c = Image.new('RGBA', (400, 200), (30, 40, 70, 0)); ImageDraw.Draw(c).text((200, 100), '택시', font=s.F(190), fill=(30, 40, 70, 255), anchor='mm'); return c
+def plate():
+    """번호는 만든 것(0000은 실제로 쓰지 않는 번호)"""
+    K = (22, 20, 14); c = Image.new('RGBA', (1040, 220), K+(0,)); d = ImageDraw.Draw(c)
+    d.text((75, 66), '서', font=s.F(80), fill=K+(255,), anchor='mm'); d.text((75, 156), '울', font=s.F(80), fill=K+(255,), anchor='mm'); d.text((590, 110), '30바 0000', font=s.F(158), fill=K+(255,), anchor='mm'); return c
+R = lambda x, y, X, Y: [(x, y), (X, y), (X, Y), (x, Y)]
+TAXI = {1: (R(1281, 343.5, 1328, 364), R(1338, 599, 1461, 627)), 2: (R(1052, 356.5, 1067.5, 365), R(1061, 425, 1088, 433.5)), 3: (R(1391, 455.5, 1420, 469.5), [(1015.5, 612), (1027.5, 612.5), (1027.5, 625), (1016, 624)])}
 def main(src, out):
     os.makedirs(out, exist_ok=True)
-    def op(n): im = Image.open(f'{src}/{n}.png').convert('RGB'); return (seat(im) if n == 1 else im).resize((1920, 1080), Image.LANCZOS)
+    def op(n):
+        im = Image.open(f'{src}/{n}.png').convert('RGB'); im = (seat(im) if n == 1 else im).resize((1920, 1080), Image.LANCZOS)
+        for c, q in zip((lamp(), plate()), TAXI[n]): put(im, c, q)
+        im.save(f'{out}/사진_{n}.png'); return im
     im = op(1); print(1, s.t(ImageDraw.Draw(im), '누가 살아남을까?', 960, 820, 205, s.Y, 'm')); im.save(out+'/썸네일_1.jpg', quality=94)
     im = op(2); print(2, s.t(ImageDraw.Draw(im), '택시, 끝났다?', 60, 50, 222, s.Y)); im.save(out+'/썸네일_2.jpg', quality=94)
     im = op(3); print(3, s.mix(ImageDraw.Draw(im), [('사이버캡 ', s.Y), ('vs', s.HOT), (' 택시', s.WH)], 960, 70, 225)); im.save(out+'/썸네일_3.jpg', quality=94)
