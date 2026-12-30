@@ -263,7 +263,7 @@ def run(g):
     return draw
 def main(cuts, frame, still, a):
     """<파일.mp4> 또는 --still <폴더> [문장 번호 ...]"""
-    cuts = [(k, VOICE[k]['len'] if k in VOICE else d) for k, d in cuts]
+    p = os.path.splitext(os.path.basename(a[0]))[0]; cuts = [(k, VOICE[k]['len'] if k in VOICE else VOICE.get('ch_'+p, d) if k == 'ch' else d) for k, d in cuts]
     if a[1] == '--still':
         with Pool(4) as P: P.map(still, [(k, warp(k, d*q), f'{a[2]}/{i:02d}_{k}_{n}.jpg') for i, (k, d) in enumerate(cuts) if len(a) < 4 or k in a[3:] for n, q in (('a', .5), ('b', .93))])
     else: print(render(cuts, frame, a[1]), '초')

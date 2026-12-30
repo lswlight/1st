@@ -6,7 +6,7 @@ import json, os, random, subprocess, sys, tempfile
 import mido
 import numpy as np, wave
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
-from 목소리 import PARTS, cuts
+from 목소리 import PARTS, cuts, clen
 SF, BPM, TPB = '/usr/share/sounds/sf2/FluidR3_GM.sf2', 76, 480; BAR = 240/BPM
 QUIET = {'4', '5', '22', '23', '24', '38', '40', '41', '42', '73', '74', '90', '101'}
 C = {'Am7': (45, [57, 60, 64, 67]), 'Fmaj7': (41, [57, 60, 64, 65]), 'Cmaj7': (48, [55, 59, 60, 64]), 'G6': (43, [55, 59, 62, 64]), 'Dm7': (50, [57, 60, 62, 65]), 'Em7': (40, [55, 59, 62, 64]),
@@ -19,7 +19,7 @@ def plan():
     J = json.load(open(H+'/목소리.json')); t = 0; S = [0]; Q = []
     for p in PARTS:
         for k in cuts(p):
-            L = J[k]['len'] if k != 'ch' else 3
+            L = clen(J, p, k)
             if k == 'ch': S.append(t)
             if k in QUIET: Q.append((t, t+L))
             t += L
