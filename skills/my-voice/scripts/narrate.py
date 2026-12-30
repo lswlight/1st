@@ -7,7 +7,7 @@ import torch
 from qwen_tts import Qwen3TTSModel
 
 HOME = Path(os.environ.get("MY_VOICE_HOME", Path.home() / ".my-voice"))
-VOICE = Path(os.environ.get("MY_VOICE_DIR", Path(__file__).resolve().parent.parent / "voice"))
+VOICE = Path(os.environ.get("MY_VOICE_DIR", HOME / "voice"))
 
 p = argparse.ArgumentParser()
 p.add_argument("script")
