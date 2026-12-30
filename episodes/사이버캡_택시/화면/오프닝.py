@@ -62,7 +62,7 @@ def bg(t):
     return im
 def fr(i):
     t = i/FP
-    if t < 7.95: f, c = minA(t); return f if t < 7.02 else iris(bg(max(t, 7.4)), f, c, 1-(t-7.02)/.9)
+    if t < 8.1: f, c = minA(t); return f if t < 7.3 else iris(bg(max(t, 7.6)), f, c, 1-(t-7.3)/.8)
     u = t-T7
     if -.75 <= u < 6.2: f, c = minB(max(0, u)); return f if 0 <= u < 5.4 else iris(bg(t) if u < 0 else bg(t), f, c, 1+u/.75 if u < 0 else 1-(u-5.4)/.8)
     return bg(t)
