@@ -15,7 +15,7 @@ def panel(F_, s, x0, tx):
     def f(t):
         im, _ = cam(F_.at(t), s+.004*t, x0+960/s, 540/s)
         for w, x, y, n, c, a in tx: txt(im, w, x, y, n, c, 'Black', a=on(t, a, .2), st=10)
-        return im, ((1311-x0)*s, 225*s)
+        return im, ((1311-x0)*s, 225*s, s)
     return f
 V_ = np.asarray(Image.open('j.png').convert('RGB').filter(ImageFilter.GaussianBlur(1.2))).astype(float)
 AL = Image.fromarray((np.clip((V_[..., 0]-V_[..., 2]+17)/11, 0, 1)*255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8)).crop((740, 0, 1672, 700)).resize((1491, 1120), Image.LANCZOS)
@@ -23,7 +23,7 @@ def mini(F_, pages):
     """숫자 화면 위에 민이가 서서 말함"""
     def f(t):
         im = src([p for a, p in pages if t >= a or a == 0][-1]).copy(); x, y = 708, 88; sh = Image.new('L', im.size, 0); sh.paste(AL, (x, y)); im.paste((10, 12, 22), (0, 0), sh.filter(ImageFilter.GaussianBlur(22)).point(lambda v: int(v*.5)))
-        im.paste(F_.at(t).crop((740, 0, 1672, 700)).resize((1491, 1120), Image.LANCZOS), (x, y), AL); return im, (x+571*1.6, y+225*1.6)
+        im.paste(F_.at(t).crop((740, 0, 1672, 700)).resize((1491, 1120), Image.LANCZOS), (x, y), AL); return im, (x+571*1.6, y+225*1.6, 1.6)
     return f
 CL = (2.57, 805)
 M_ = [  # (시작, 말 끝, 화면, 앞이 이어지나, 뒤가 이어지나)
@@ -63,8 +63,8 @@ def fr2(i):
     if t < T7+7: return O.fr(i)
     for a, b, f, pre, post in M_:
         if a <= t < b: return f(t-a)[0]
-        if not pre and a-.75 <= t < a: im, c = f(0); return iris(bg2(t), im, c, 1+(t-a)/.75)
-        if not post and b <= t < b+.8: im, c = f(t-a); return iris(bg2(t), im, c, 1-(t-b)/.8)
+        if not pre and a-1 <= t < a: im, c = f(0); return iris(bg2(t), im, c, 1+t-a)
+        if not post and b <= t < b+1.1: im, c = f(t-a); return iris(bg2(t), im, c, 1-(t-b)/1.1)
     return bg2(t)
 def fb2(i): return fr2(i).tobytes()
 def audio2():

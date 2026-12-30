@@ -37,14 +37,19 @@ def minA(t):
     im, c = cam(FA.at(t), 1+.0035*t, 972, 640)
     if t < 5.0: words(im, [('사이버캡 ', Y_), ('vs', HOT), (' 택시', WHITE)], 960, 185, 225, 1-on(t, 4.8, .2))
     else: words(im, [('1억 원', Y_), (' 더 싸다', WHITE)], 960, 185, 225, on(t, 5.0, .2))
-    return im, (972, 570)
+    return im, (972, 570, 1)
 def minB(t):
-    im, _ = cam(FB.at(t), 1.69+.004*t, 1103, 300); a = on(t, 2.3, .25); txt(im, '만수 씨의', 90, 200, 130, WHITE, 'Black', a=a, st=8); txt(im, '일주일', 90, 390, 230, Y_, 'Black', a=a, st=10); return im, ((1311-534)*1.69, 225*1.69)
+    im, _ = cam(FB.at(t), 1.69+.004*t, 1103, 300); a = on(t, 2.3, .25); txt(im, '만수 씨의', 90, 200, 130, WHITE, 'Black', a=a, st=8); txt(im, '일주일', 90, 390, 230, Y_, 'Black', a=a, st=10); return im, ((1311-534)*1.69, 225*1.69, 1.69)
+SPOT = (1690, 850, 175)                                     # 동그란 민이의 자리: 오른쪽 아래 고정(Lee 2026-12-30)
 def iris(bg, fg, c, u):
-    """u=1 화면 가득, 0 사라짐. 얼굴 둘레의 동그라미로 줄었다가 없어진다"""
+    """u=1 화면 가득 -> 오른쪽 아래 동그라미로 줄어듦 -> 잠깐 머묾 -> 0 사라짐. c=(얼굴 x, 얼굴 y, 사진 배율)"""
     if u >= 1: return fg
     if u <= 0: return bg
-    e = ease(u); r = 175*ease(u/.28) if u < .28 else 175+(1500-175)*ease((u-.28)/.72)**1.6; yy, xx = np.mgrid[0:1080, 0:1920]; d = np.hypot(xx-c[0], yy-c[1]); m = lambda R: Image.fromarray((np.clip(R-d+.5, 0, 1)*255).astype('uint8')); im = bg.copy(); im.paste(Y_, (0, 0), m(r+10)); im.paste(fg, (0, 0), m(r)); return im
+    k = ease((u-.42)/.58); R = SPOT[2]*ease(u/.18) if u < .18 else SPOT[2]+(1600-SPOT[2])*k**1.5; g = (1.08/c[2])**(1-k); x, y = SPOT[0]+(c[0]-SPOT[0])*k, SPOT[1]+(c[1]-SPOT[1])*k
+    if c[2] == 1 and u > .42: R = min(R, max(SPOT[2], g*c[0]))      # 사진 왼쪽 끝이 늘어져 보이지 않게
+    A = np.asarray(fg); X = np.clip((np.arange(1920)-x)/g+c[0], 0, 1919).astype(int); Y = np.clip((np.arange(1080)-y)/g+c[1], 0, 1079).astype(int)
+    if g < .999: fg = fg.resize((max(1, round(1920*g)), max(1, round(1080*g))), Image.LANCZOS); A = np.asarray(fg); X = np.clip((np.arange(1920)-x+c[0]*g), 0, A.shape[1]-1).astype(int); Y = np.clip((np.arange(1080)-y+c[1]*g), 0, A.shape[0]-1).astype(int)
+    P = Image.fromarray(A[Y][:, X]); yy, xx = np.mgrid[0:1080, 0:1920]; d = np.hypot(xx-x, yy-y); m = lambda R: Image.fromarray((np.clip(R-d+.5, 0, 1)*255).astype('uint8')); im = bg.copy(); im.paste(Y_, (0, 0), m(R+10)); im.paste(P, (0, 0), m(R)); return im
 @lru_cache(None)
 def src(p): return Image.open(p).convert('RGB')
 def still(p, t, z=.012, cx=.5, cy=.5, s0=1.0):
@@ -62,9 +67,9 @@ def bg(t):
     return im
 def fr(i):
     t = i/FP
-    if t < 8.1: f, c = minA(t); return f if t < 7.3 else iris(bg(max(t, 7.6)), f, c, 1-(t-7.3)/.8)
+    if t < 8.4: f, c = minA(t); return f if t < 7.3 else iris(bg(max(t, 7.6)), f, c, 1-(t-7.3)/1.1)
     u = t-T7
-    if -.75 <= u < 6.2: f, c = minB(max(0, u)); return f if 0 <= u < 5.4 else iris(bg(t) if u < 0 else bg(t), f, c, 1+u/.75 if u < 0 else 1-(u-5.4)/.8)
+    if -1 <= u < 6.5: f, c = minB(max(0, u)); return f if 0 <= u < 5.4 else iris(bg(t) if u < 0 else bg(t), f, c, 1+u if u < 0 else 1-(u-5.4)/1.1)
     return bg(t)
 def fb(i): return fr(i).tobytes()
 def audio():
