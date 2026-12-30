@@ -17,16 +17,29 @@ def cuts(p):
     s = open(f'{H}/{p}.py').read(); after = re.search(r"cuts_of\(SAY, '(\d+)'\)", s); out = [] if after else ['ch']
     for k in say(p): out += [k]+(['ch'] if after and k == after[1] else [])
     return out
+def take(d, chk, i):
+    """점수가 가장 높은 회차를 골라 앞뒤 무음을 자르고 문장끼리 크기를 맞춤"""
+    f = max((x for x in chk if x.startswith(f'{i:03d}_')), key=lambda x: (chk[x]['score'], x)); w = pcm(f'{d}/{f}', SR); a = np.flatnonzero(abs(w) > .01)
+    w = w[max(0, a[0]-SR//40):a[-1]+SR//10].copy(); n = SR//100; w[:n] *= np.linspace(0, 1, n); w[-n:] *= np.linspace(1, 0, n)
+    on = w[abs(w) > .02]; return f, w*10**(np.clip(20*np.log10(.12/np.sqrt((on**2).mean())), -6, 6)/20)
+def track(d, o):
+    """목소리.json 의 길이대로 문장을 놓은 전체 목소리(절반 크기로 저장해 잘리지 않게 함)"""
+    chk = json.load(open(d+'/chk.json')); J = json.load(open(H+'/목소리.json')); out = []
+    for p in PARTS:
+        for k in cuts(p):
+            c = np.zeros(round((J[k]['len'] if k != 'ch' else 3)*SR), np.float32); out.append(c)
+            if k != 'ch': w = take(d, chk, int(k))[1]; b = round(HEAD*SR); c[b:b+len(w)] = w*.5
+    z = np.concatenate(out); assert abs(z).max() < 1
+    with wave.open(o, 'wb') as h: h.setnchannels(1); h.setsampwidth(2); h.setframerate(SR); h.writeframes((z*32767).astype(np.int16).tobytes())
+    print('전체', round(len(z)/SR, 2), '초')
 def main(d, o):
     from faster_whisper import WhisperModel
-    m = WhisperModel('large-v3-turbo', device='cpu', compute_type='int8', cpu_threads=4); chk = json.load(open(d+'/chk.json')); J = {}; track = []
+    m = WhisperModel('large-v3-turbo', device='cpu', compute_type='int8', cpu_threads=4); chk = json.load(open(d+'/chk.json')); J = {}
     for p in PARTS:
         S = say(p)
         for k in cuts(p):
-            if k == 'ch': track.append(np.zeros(3*SR, np.float32)); continue
-            i = int(k); f = max((x for x in chk if x.startswith(f'{i:03d}_')), key=lambda x: (chk[x]['score'], x)); w = pcm(f'{d}/{f}', SR); a = np.flatnonzero(abs(w) > .01)
-            w = w[max(0, a[0]-SR//40):a[-1]+SR//10].copy(); n = SR//100; w[:n] *= np.linspace(0, 1, n); w[-n:] *= np.linspace(1, 0, n); dur = len(w)/SR
-            on = w[abs(w) > .02]; w *= 10**(np.clip(20*np.log10(.12/np.sqrt((on**2).mean())), -6, 6)/20)
+            if k == 'ch': continue
+            f, w = take(d, chk, int(k)); dur = len(w)/SR
             t16 = np.interp(np.arange(0, len(w), 3), np.arange(len(w)), w).astype(np.float32); seg, _ = m.transcribe(t16, language='ko', condition_on_previous_text=False, word_timestamps=True)
             words = [x for s in seg for x in s.words]; tot = sum(len(cl(x.word)) for x in words); s0, line = S[k]; ps = line.split('|')
             nc = [len(cl(x)) for x in ps]; ne = [len(x.replace(' ', '')) for x in ps]; x, v = [0, HEAD], [0, HEAD]
@@ -36,8 +49,6 @@ def main(d, o):
                 x.append(HEAD+best[1]); v.append(HEAD+s0*sum(ne[:q])/sum(ne))
             L = math.ceil((HEAD+dur+TAIL)*FPS)/FPS; x += [HEAD+dur, L]; v += [HEAD+s0, s0+.6]
             assert all(b > a for a, b in zip(x, x[1:])), (k, x); J[k] = dict(len=round(L, 4), x=[round(z, 3) for z in x], v=[round(z, 3) for z in v])
-            c = np.zeros(round(L*SR), np.float32); b = round(HEAD*SR); c[b:b+len(w)] = w; track.append(c); print(k, f, chk[f]['score'], f'{dur:.2f}초', J[k]['x'], flush=True)
-    json.dump(J, open(H+'/목소리.json', 'w'), ensure_ascii=False, indent=0); z = np.concatenate(track)
-    with wave.open(o, 'wb') as h: h.setnchannels(1); h.setsampwidth(2); h.setframerate(SR); h.writeframes((np.clip(z, -1, 1)*32767).astype(np.int16).tobytes())
-    print('전체', round(len(z)/SR, 2), '초')
+            print(k, f, chk[f]['score'], f'{dur:.2f}초', J[k]['x'], flush=True)
+    json.dump(J, open(H+'/목소리.json', 'w'), ensure_ascii=False, indent=0); track(d, o)
 if __name__ == '__main__': main(*sys.argv[1:3])
