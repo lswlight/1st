@@ -18,9 +18,10 @@ def t(d, s, x, y, size, c, an='l'):
 def band(d, s, x, y, size, an='l'):
     f = F(size); w = d.textlength(s, font=f)+70; h = size*1.45; x = x if an == 'l' else x-w/2
     d.rounded_rectangle((x, y, x+w, y+h), 20, fill=R); d.text((x+35, y+h/2), s, font=f, fill=WH, anchor='lm'); return x+w, y+h
-def main(src, out):
-    os.makedirs(out, exist_ok=True); im = base(src+'/A.png'); d = ImageDraw.Draw(im)
-    e, _ = t(d, '0원', 60, 62, 210, WH); t(d, 'vs', e+45, 132, 110, R); print('A', t(d, '1억 4,500만 원', 60, 292, 180, Y)); print(band(d, '운전 직업 1등은?', 60, 520, 104)); im.save(out+'/썸네일_A.jpg', quality=94)
-    im = base(src+'/B.png'); d = ImageDraw.Draw(im); print('B', t(d, '제일 많이 벌면', 60, 50, 180, WH), t(d, '1등일까?', 60, 252, 240, Y)); im.save(out+'/썸네일_B.jpg', quality=94)
-    im = base(src+'/C.png', True); d = ImageDraw.Draw(im); print('C', t(d, '택시 배달 쿠팡 트럭', W/2, 50, 190, WH, 'm'), t(d, '1등은?', W/2, 275, 290, Y, 'm')); im.save(out+'/썸네일_C.jpg', quality=94)
-if __name__ == '__main__': main(*sys.argv[1:3])
+def main(src, out, tag='D-26'):
+    """tag: 왼쪽 위 붉은 상자에 흰 글자로 넣는 말"""
+    os.makedirs(out, exist_ok=True); im = base(src+'/A.png'); d = ImageDraw.Draw(im); T = lambda: print(band(d, tag, 50, 36, 96))
+    T(); e, _ = t(d, '0원', 60, 212, 160, WH); t(d, 'vs', e+45, 262, 96, R); print('A', t(d, '1억 4,500만 원', 60, 384, 172, Y)); print(band(d, '운전 직업 1등은?', 60, 560, 84)); im.save(out+'/썸네일_A.jpg', quality=94)
+    im = base(src+'/B.png'); d = ImageDraw.Draw(im); T(); print('B', t(d, '제일 많이 벌면', 60, 208, 170, WH), t(d, '1등일까?', 60, 398, 205, Y)); im.save(out+'/썸네일_B.jpg', quality=94)
+    im = base(src+'/C.png', True); d = ImageDraw.Draw(im); T(); print('C', t(d, '택시 배달 쿠팡 트럭', W/2, 206, 178, WH, 'm'), t(d, '1등은?', W/2, 396, 215, Y, 'm')); im.save(out+'/썸네일_C.jpg', quality=94)
+if __name__ == '__main__': main(*sys.argv[1:4])
