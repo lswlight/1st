@@ -1,5 +1,5 @@
 """46~60번(법인택시, B등급) 영상. 소리 없음, 크레딧 0. 사용법은 쿠팡.py 와 같음.
-그림이 아직 안 온 컷은 pick()의 뒤쪽 임시 그림을 쓰고, 완성그림에 046.png 등이 생기면 저절로 바뀜."""
+pick()은 앞의 그림이 없을 때만 뒤쪽 그림을 씀. 글자 상자 자리는 새 그림의 얼굴·손·표시등을 피해 맞춤."""
 import sys
 from 공통 import *
 J = '법인택시'; C = JOB[J]
@@ -21,18 +21,18 @@ SAY = {
  '60': (4.7, '공격은 약해도 빚질 일은 없는 캐릭터,|법인택시는 B예요'),
 }
 def ch(t): return chapter(t, 'B', '장비 없이 시작하는 캐릭터')
-def c46(t): B = shot(pick('046.png', '047.png'), 1.03+.06*ease(t/5.5), .45, .5); nametag(B, '법인택시', '윤서진 34세', C, on(t, 2.2), 70); return B
+def c46(t): B = shot(pick('046.png', '047.png'), 1.03+.06*ease(t/5.5), .45, .5); nametag(B, '법인택시', '윤서진 34세', C, on(t, 2.2), 60, 1290); return B
 def c47(t):
     B = stage(C); note(B); photo(B, WHO[J][3], 190, 110, 560, 760, a=on(t, .05), sc=pop((t-.05)/.4), line=C)
     txt(B, '법인택시', 830, 160, 76, C, a=on(t, .2)); txt(B, '윤서진 34세', 830, 246, 44, GRAY, 'Bold', a=on(t, .2)); a = on(t, .6, .25)
     box(B, 830, 310, 900, 300, (38, 43, 60), 255, 24, a=a); txt(B, '시작 비용', 1280, 372, 44, GRAY, 'Bold', an='m', a=a); txt(B, '거의 0원', 1280, 500, 150, YEL, an='m', a=a, sc=pop((t-.6)/.4))
     txt(B, '택시운전 자격 필요', 1280, 658, 36, GRAY, 'Bold', an='m', a=on(t, 1.1)); stat(B, 862, 770, '시작 비용', 5, cl((t-2.5)/.9), C, on(t, 2.2), 840); return B
 def c48(t):
-    B = shot(pick('048.png', '010.jpg'), 1.03+.06*ease(t/5.7), .45, .55); x = 80
+    B = shot(pick('048.png', '010.jpg'), 1.03+.06*ease(t/5.7), .45, .55); x = 860
     for s, n in ((.2, '차'), (.8, '가스'), (1.4, '보험')): x += chip(B, n, x, 70, C, on(t, s, .25), 48)+20
-    chip(B, '모두 회사 부담', 80, 176, YEL, on(t, 2.2, .25), 48); return B
+    chip(B, '모두 회사 부담', 860, 176, YEL, on(t, 2.2, .25), 48); return B
 def c49(t):
-    B = shot(pick('049.png', '010.jpg'), 1.03+.06*ease(t/5.5), .5, .5); info(B, 70, 60, 560, '내가 낼 수리비', '0원', YEL, on(t, 2.4)); return B
+    B = shot(pick('049.png', '010.jpg'), 1.03+.06*ease(t/5.5), .5, .5); a = on(t, 2.4); box(B, 1390, 14, 480, 190, a=a); txt(B, '내가 낼 수리비', 1630, 58, 40, GRAY, 'Bold', an='m', a=a); txt(B, '0원', 1630, 138, 88, YEL, an='m', a=a); return B
 def c50(t):
     B = stage(C); ps = [(250, '손님이 낸 돈', '매출', C, .2), (770, '회사', '전부 받음', RED, 1.2), (1290, '나', '월급', YEL, 2.4)]
     for i, (x, h, v, c, s) in enumerate(ps):
@@ -40,7 +40,7 @@ def c50(t):
         if i: k = on(t, s-.25, .3); txt(B, '→', x-70, 450, 90, WHITE, 'Black', an='m', a=k)
     return B
 def c51(t):
-    B = shot(pick('051.png', '010.jpg'), 1.03+.06*ease(t/5.7), .5, .55); note(B, 4); info(B, 1250, 90, 600, '회사에 가져오는 매출', f'약 {round(500*out((t-2.6)/1.4))}만 원', WHITE, on(t, 2.2), 84); return B
+    B = shot(pick('051.png', '010.jpg'), 1.03+.06*ease(t/5.7), .5, .55); note(B, 4); info(B, 1215, 20, 580, '회사에 가져오는 매출', f'약 {round(500*out((t-2.6)/1.4))}만 원', WHITE, on(t, 2.2), 84); return B
 def c52(t):
     B = stage(C); note(B)
     for i, (n, v, s, c, r) in enumerate((('월 매출', 500, .2, C, '회사 몫 포함'), ('월급(세전)', 236, 1.1, (150, 176, 214), ''), ('내 몫', 209, 2.6, YEL, '세금·보험료를 낸 뒤'))):
@@ -49,15 +49,15 @@ def c52(t):
         if r: txt(B, r, 548, y+55, 36, INK, 'Bold', a=on(t, s+.6))
     stat(B, 540, 760, '버는 돈', 2, cl((t-3.7)/.5), C, on(t, 3.5), 780, '×2'); return B
 def c53(t):
-    B = shot(pick('053.png', '047.png'), 1.03+.06*ease(t/5.7), .5, .45); chip(B, '한 대를 둘이 나눠 씀', 80, 70, C, on(t, .5, .25), 46)
-    chip(B, '한 주는 낮', 80, 172, YEL, on(t, 2.5, .25), 46); chip(B, '한 주는 밤', 380, 172, (120, 150, 230), on(t, 3.7, .25), 46, WHITE); return B
+    B = shot(pick('053.png', '047.png'), 1.03+.06*ease(t/5.7), .5, .45); chip(B, '한 대를 둘이 나눠 씀', 790, 50, C, on(t, .5, .25), 46)
+    chip(B, '한 주는 낮', 790, 148, YEL, on(t, 2.5, .25), 46); chip(B, '한 주는 밤', 1015, 148, (120, 150, 230), on(t, 3.7, .25), 46, WHITE); return B
 def c54(t):
     B = stage(RED); note(B); sc = pop((t-1.2)/.45); a = on(t, .2); txt(B, '달마다 찾아오는 보스', W/2, 200, 60, GRAY, 'Bold', an='m', a=a)
     txt(B, '기준금 480만 원', W/2, 390, 170, RED, an='m', a=on(t, 1.2, .2), sc=sc); k = on(t, .7); box(B, 310, 560, 1300, 110, (24, 28, 42), 255, 55, WHITE, k); bar(B, 326, 576, 1268, 78, out((t-1.4)/1.2), RED, k)
     txt(B, '한 달 매출로 이만큼을 채워야 성과급이 나옴 · 회사마다 다름', W/2, 750, 40, GRAY, 'Bold', an='m', a=on(t, 2.2)); return B
 def c55(t):
-    B = shot(pick('055.png', '098.jpg'), 1.03+.06*ease(t/5.5), .6, .6); a = on(t, 1.9); box(B, 70, 60, 640, 250, a=a)
-    for i, (n, v, c, s) in enumerate((('성과급', '없음', RED, 2.2), ('고정급', '받음', WHITE, 3.1))): k = on(t, s); txt(B, n, 116, 128+i*112, 56, GRAY, 'Bold', a=a); txt(B, v, 664, 128+i*112, 72, c, an='r', a=k)
+    B = shot(pick('055.png', '098.jpg'), 1.03+.06*ease(t/5.5), .6, .6); a = on(t, 1.9); box(B, 1220, 40, 640, 250, a=a)
+    for i, (n, v, c, s) in enumerate((('성과급', '없음', RED, 2.2), ('고정급', '받음', WHITE, 3.1))): k = on(t, s); txt(B, n, 1266, 108+i*112, 56, GRAY, 'Bold', a=a); txt(B, v, 1814, 108+i*112, 72, c, an='r', a=k)
     return B
 def c56(t): return shot(pick('056.png', '098.jpg'), 1.12-.07*ease(t/5.7), .5, .55)
 def c57(t): return statcard(t, J, [5, 2, 3, 1, 4], ['', '', '낮밤이 일주일마다 바뀜', '근무 시간을 회사가 정함', '빚도 차 고정비도 없음'], t2=.9)
