@@ -15,8 +15,12 @@ aud=torch.stack([h[0,(k:=int(i*2)):k+10].reshape(50,384) for i in range(N)])
 
 if len(sys.argv)>5:   # 동그란 소리 자리에는 '오' 소리(5번째 인자: 프레임 번호)를 섞는다
     from rnd import R
-    D=aud[int(sys.argv[5])].clone()
+    D=aud[int(sys.argv[5])].clone(); C0=aud[int(sys.argv[6])].clone() if len(sys.argv)>6 else None
     for i in range(N): r=.85*R(i/FPS); aud[i]=aud[i]*(1-r)+D*r
+    # 쉬는 자리에는 다문 입(6번째 인자: 프레임 번호) 소리를 섞는다. 웃는 원래 그림으로 돌아가지 않는다
+    if len(sys.argv)>6:
+        Q=np.load('rest.npy'); C=C0
+        for i in range(N): aud[i]=aud[i]*(1-float(Q[i]))+C*float(Q[i])
 pe=torch.zeros(50,384); p=torch.arange(50.)[:,None]; dv=torch.exp(torch.arange(0,384,2.)*(-math.log(10000.)/384)); pe[:,0::2]=torch.sin(p*dv); pe[:,1::2]=torch.cos(p*dv); aud=aud+pe
 u=UNet2DConditionModel(**{k:v for k,v in json.load(open(M+'musetalk.json')).items() if k[0]!='_'}); print(u.load_state_dict(torch.load(M+'unet.pth',map_location='cpu',mmap=True))); u.eval()
 vae=AutoencoderKL.from_pretrained(M+'vae').eval()
