@@ -9,6 +9,10 @@ N,CAME,YES=23373,4737,4684
 r=np.random.default_rng(20261231)
 print(f"[경상국립대] 온 학생 중 찬성 {YES/CAME:.1%} / 전교생 중 찬성표 {YES/N:.1%} / 표결에 없던 학생 {N-CAME:,}명 {(N-CAME)/N:.1%}")
 print(f"[경상국립대] 전교생 찬성률로 가능한 범위 {YES/N:.1%} ~ {(YES+N-CAME)/N:.1%}")
+A=round(N*.989);s=[]
+for _ in range(1000):
+    come=r.random(N)<CAME/N;s.append(come[:A].sum()/come.sum())
+print(f"  전교생 찬성 98.9%, 모두 똑같이 {CAME/N:.1%}가 온다고 놓음 → 1,000번 평균 {np.mean(s):.1%} ({min(s):.1%}~{max(s):.1%})")
 for p in (.9,.7,.5,.3):
     A=round(N*p);qa,qb=YES/A,(CAME-YES)/(N-A);s=[]
     prob=np.where(np.arange(N)<A,qa,qb)
