@@ -1,4 +1,4 @@
-# 사용: lip.py <16k wav> <그림> <출력 npy> [프레임 번호들,쉼표]   얼굴 상자는 BOX
+# 사용: lip3.py 나올이름:사진:문장:x0,y0,x1,y1 ...  (자세 사진마다 얼굴 상자가 다름)
 import sys,math,time,wave,numpy as np,torch
 M='/tmp/claude-0/s/614884691261/scratchpad/mt/'; sys.path.insert(0,M+'dfs')
 from diffusers import UNet2DConditionModel,AutoencoderKL
@@ -19,9 +19,9 @@ u=UNet2DConditionModel(**{k:v for k,v in json.load(open(M+'musetalk.json')).item
 vae=AutoencoderKL.from_pretrained(M+'vae').eval()
 enc=lambda q:vae.encode(q*2-1).latent_dist.mode()*vae.config.scaling_factor
 for job in sys.argv[1:]:
-    n,pic=job.split(':'); 
+    n,pic,wv,bx=job.split(':'); BOX=tuple(int(v) for v in bx.split(','))      # 나올이름:사진:문장:얼굴상자
     if os.path.exists('g_'+n+'.npy'): continue
-    aud=feat(n+'16.wav'); Z=np.load(n+'.npz'); N=len(aud)
+    aud=feat(wv+'16.wav'); Z=np.load(wv+'.npz'); N=len(aud)
     for i in range(N):
         r=.6*float(Z['r'][i]); aud[i]=aud[i]*(1-r)+D*r; k=float(Z['q'][i]); aud[i]=aud[i]*(1-k)+C*k
     aud=aud+pe
