@@ -71,7 +71,7 @@ def iris(bg, fg, c, u):
     A = np.asarray(fg); X = np.clip((np.arange(1920)-x)/g+c[0], 0, 1919).astype(int); Y = np.clip((np.arange(1080)-y)/g+c[1], 0, 1079).astype(int)
     if g < .999: fg = fg.resize((max(1, round(1920*g)), max(1, round(1080*g))), Image.LANCZOS); A = np.asarray(fg); X = np.clip((np.arange(1920)-x+c[0]*g), 0, A.shape[1]-1).astype(int); Y = np.clip((np.arange(1080)-y+c[1]*g), 0, A.shape[0]-1).astype(int)
     P = Image.fromarray(A[Y][:, X]); yy, xx = np.mgrid[0:1080, 0:1920]; d = np.hypot(xx-x, yy-y); m = lambda R: Image.fromarray((np.clip(R-d+.5, 0, 1)*255).astype('uint8')); im = bg.copy(); im.paste(Y_, (0, 0), m(R+10*v)); im.paste(P, (0, 0), m(R)); return im
-SL = os.environ.get('SLIDE') == '1'                         # 1=옆으로 빠지기(게으른 공대리 영상 참고), 아니면 동그라미
+SL = os.environ.get('SLIDE', '1') == '1'                         # 1=옆으로 빠지기(Lee가 고름, 기본), 0=동그라미
 def slide(bg, fg, p):
     """민이 화면이 오른쪽으로 부드럽게 빠지고 다음 그림이 드러남. p=0 가득 -> 1 다 빠짐"""
     if p <= 0: return fg
