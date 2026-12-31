@@ -1,4 +1,4 @@
-"""오프닝(1~8번 문장, 약 57초) 조립. 자막·모션그래픽 없음. 민이는 1번과 7번에서만 크게 나오고, 동그라미로 줄어들며 사라진다.
+"""오프닝(새 인트로 v6 여섯 문장 + 7~8번, 약 45초) 조립. 자막·모션그래픽 없음. 민이는 1번과 7번에서만 크게 나오고, 동그라미로 줄어들며 사라진다.
 사용: PRETENDARD=<폰트> python3 오프닝.py <작업 폴더> [still 초,초,...]
 작업 폴더: p.png(썸네일 3번 사진) j.png(재킷 사진) ga.npy·gb.npy(입 모양, 립싱크.py) 00.wav·01.wav(녹음)  num/(돈화면.py 그림)"""
 import sys, os, math, wave, subprocess
@@ -6,7 +6,7 @@ sys.path.insert(0, '/home/user/1st/episodes/직업티어표/조립')
 from 공통 import *
 from PIL import ImageFilter
 W_ = sys.argv[1]; os.chdir(W_); FP = 25; N_ = '/home/user/1st/episodes/사이버캡_택시/완성그림/'
-Y_ = (255, 208, 60); HOT = (255, 92, 70); GAP = .35; L0 = 43.5; T7 = L0+GAP; END = T7+12.95
+Y_ = (255, 208, 60); HOT = (255, 92, 70); GAP = .5; L0 = 31.22; T7 = L0+GAP; END = T7+12.95
 pl = lambda p: np.poly1d(np.polyfit(*zip(*p), 2))
 class Face:
     """사진 한 장에 입 모양과 눈 깜빡임을 얹는다"""
@@ -38,10 +38,12 @@ def cam(im, s, cx, cy):
 def words(B, ps, x, y, n, a=1):
     L = [F(n, 'Black').getlength(p) for p, _ in ps]; x -= sum(L)/2
     for (p, c), l in zip(ps, L): txt(B, p, x, y, n, c, 'Black', a=a, st=10); x += l
+MF = max([-1]+[int(x[:3]) for x in os.listdir('n1') if x.endswith('.png')]) if os.path.isdir('n1') else -1      # 움직이는 민이(힉스필드 영상 + 립싱크_새도구.py)
 def minA(t):
-    im = Image.open(f'hf/t/{min(222, int(t*FP)):03d}.png').convert('RGB') if os.path.exists('hf/t/222.png') else cam(FA.at(t), 1+.0035*t, 972, 640)[0]      # 움직이는 민이(힉스필드 + 입모양_영상.py), 없으면 사진
-    if t < 5.0: words(im, [('사이버캡 ', Y_), ('vs', HOT), (' 택시', WHITE)], 960, 185, 225, 1-on(t, 4.8, .2))
-    else: words(im, [('1억 원', Y_), (' 더 싸다', WHITE)], 960, 185, 225, on(t, 5.0, .2))
+    """새 인트로 v6 첫마디(4.75초). 썸네일 10번의 문구를 말과 함께 그대로 보여 준다"""
+    im = Image.open(f'n1/{min(MF, int(t*FP)):03d}.png').convert('RGB') if MF > 0 else cam(FA.at(t), 1+.0035*t, 972, 640)[0]
+    if t < 3.3: words(im, [('1.4억', Y_), (' 주고 산 택시', WHITE)], 960, 150, 185, 1-on(t, 3.1, .2))
+    else: words(im, [('못 판다고?', Y_)], 960, 150, 235, on(t, 3.3, .12)*(1-on(t, 4.75, .2)))
     return im, (972, 570, 1)
 PN = Image.new('L', (1920, 1080), 0); ImageDraw.Draw(PN).rounded_rectangle((48, 112, 1063, 967), 40, fill=255)      # 숫자 패널 자리(돈화면.py board)
 def host(F_, f, pages, z=1.6, bot=640, x0=760, fx=1311, fy=225, X=1530):
@@ -71,11 +73,10 @@ def src(p): return Image.open(p).convert('RGB')
 def still(p, t, z=.012, cx=.5, cy=.5, s0=1.0):
     im = src(p); b = max(1920/im.width, 1080/im.height); return cam(im, b*(s0+z*t), im.width*cx, im.height*cy)[0]
 def big(im, s, a, col=WHITE, y=190, n=190, x=80): txt(im, s, x, y, n, col, 'Black', a=a, st=12); return im
-C = [(7.4, lambda t: src('num/002_1.jpg')), (CUT2 := 10.15, lambda t: src('num/002_2.jpg')), (15.2, lambda t: still(N_+'003.jpg', t)), (22.6, lambda t: still(N_+'043.jpg', t, .014, .45, .4)),
-     (29.1, lambda t: src('num/o5_1.jpg')), (CUT5 := 32.25, lambda t: src('num/o5_2.jpg')), (36.4, lambda t: end6(t)), (T7+3, lambda t: day1(t-2.6))]
-def end6(t):
-    im = still(N_+'006.jpg', t, .012, .5, .6)
-    return big(im, '끝났다?', on(t, .9, .2), HOT, 330, 190, 830) if t < 2.55 else big(im, '살아남는다?', on(t, 4.0, .2), Y_, 330, 190, 830)
+C = [(4.75, lambda t: still(N_+'040.jpg', t, .016, .3, .5, 1.12)), (9.1, lambda t: big(still(N_+'003.jpg', t, .016, .45, .6), '4천만 원', on(t, .3, .2)*(1-on(t, 2.75, .2)), Y_, 170, 190)), (12.15, lambda t: still(N_+'009.jpg', t, .016)),
+     (15.45, lambda t: still(N_+'043.jpg', t, .02, .35, .4)), (19.55, lambda t: still(N_+'013.jpg', t, .02, .5, .3)), (23.0, lambda t: still(N_+'001.jpg', t, .012, .35, .75, 1.25)),
+     (25.7, lambda t: still(N_+'056.jpg', t, .016)), (27.75, lambda t: end6(t)), (T7+3, lambda t: day1(t-2.6))]      # 새 인트로 v6: 문장 시작 0, 5.2, 9.26, 15.63, 19.74, 25.9초
+def end6(t): return big(still(N_+'006.jpg', t, .012, .5, .6), '사라질까?', on(t, 2.1, .2), Y_, 330, 200, 830)
 def day1(t): return big(still(N_+'004.jpg', t, .01), '첫째 날', on(t, .5, .25)*(1-on(t, 2.9, .3)), WHITE, 150, 150)
 def bg(t):
     k = max([i for i, c in enumerate(C) if t >= c[0]], default=0); im = C[k][1](t-C[k][0])
@@ -83,7 +84,7 @@ def bg(t):
     return im
 def fr(i):
     t = i/FP
-    if t < 8.4: f, c = minA(t); return f if t < 7.3 else iris(bg(max(t, 7.6)), f, c, 1-(t-7.3)/1.1)
+    if t < 6.0: f, c = minA(t); return f if t < 4.9 else iris(bg(t), f, c, 1-(t-4.9)/1.1)
     u = t-T7
     if -1 <= u < 6.5: f, c = minB(max(0, u)); return f if 0 <= u < 5.4 else iris(bg(t) if u < 0 else bg(t), f, c, 1+u if u < 0 else 1-(u-5.4)/1.1)
     return bg(t)
