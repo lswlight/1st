@@ -11,10 +11,11 @@ ID=[33,133,362,263,168,6,197,195,5,4,1,2,70,107,336,300,98,327]; BX=(891,455,105
 W=gaussian_filter1d(((yaw>-.45)&(yaw<.45)).astype(float),1.2)
 def sim(a,b):
     ma,mb=a.mean(0),b.mean(0); a,b=a-ma,b-mb; d=(a*a).sum(); c=(a*b).sum()/d; s=(a[:,0]*b[:,1]-a[:,1]*b[:,0]).sum()/d; R=np.array([[c,-s],[s,c]]); return R,mb-R@ma
+C=torch.stack(wm(fe(np.zeros(16000,np.float32),sampling_rate=16000,return_tensors='pt').input_features,output_hidden_states=True).hidden_states,2)[0,20:30].reshape(50,384)      # 소리가 없을 때: 자연스럽게 다문 입
 aud=feat(wv+'16.wav'); Z=np.load(wv+'.npz'); N=len(aud)
 for i in range(N):
     r=.6*float(Z['r'][i]); aud[i]=aud[i]*(1-r)+D*r; k=float(Z['q'][i]); aud[i]=aud[i]*(1-k)+C*k
-aud=torch.cat([aud,C.expand(40,-1,-1)]); N+=40      # 말이 끝난 뒤 동그라미로 줄어드는 동안은 입을 다문다
+aud=torch.cat([aud,C.expand(40,-1,-1)]).clone(); N+=40; aud[N-41]=(aud[N-41]+C)/2; aud[N-42]=aud[N-42]*.75+C*.25      # 말이 끝난 뒤 동그라미로 줄어드는 동안은 입을 다문다
 aud=aud+pe; todo=[int(v) for v in A[5].split(',')] if len(A)>5 else [i for i in range(N) if not os.path.exists(f'{od}/{i:03d}.png')]
 gy,gx=np.mgrid[0:256,0:256]/256.; t0=time.time()
 def one(i):
