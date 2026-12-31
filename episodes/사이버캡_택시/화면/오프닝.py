@@ -39,7 +39,7 @@ def words(B, ps, x, y, n, a=1):
     L = [F(n, 'Black').getlength(p) for p, _ in ps]; x -= sum(L)/2
     for (p, c), l in zip(ps, L): txt(B, p, x, y, n, c, 'Black', a=a, st=10); x += l
 def minA(t):
-    im, c = cam(FA.at(t), 1+.0035*t, 972, 640)
+    im = Image.open(f'hf/t/{min(222, int(t*FP)):03d}.png').convert('RGB') if os.path.exists('hf/t/222.png') else cam(FA.at(t), 1+.0035*t, 972, 640)[0]      # 움직이는 민이(힉스필드 + 입모양_영상.py), 없으면 사진
     if t < 5.0: words(im, [('사이버캡 ', Y_), ('vs', HOT), (' 택시', WHITE)], 960, 185, 225, 1-on(t, 4.8, .2))
     else: words(im, [('1억 원', Y_), (' 더 싸다', WHITE)], 960, 185, 225, on(t, 5.0, .2))
     return im, (972, 570, 1)
