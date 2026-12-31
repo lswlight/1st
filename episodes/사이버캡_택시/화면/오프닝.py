@@ -39,17 +39,19 @@ def minA(t):
     if t < 5.0: words(im, [('사이버캡 ', Y_), ('vs', HOT), (' 택시', WHITE)], 960, 185, 225, 1-on(t, 4.8, .2))
     else: words(im, [('1억 원', Y_), (' 더 싸다', WHITE)], 960, 185, 225, on(t, 5.0, .2))
     return im, (972, 570, 1)
-V_ = np.asarray(Image.open('j.png').convert('RGB').filter(ImageFilter.GaussianBlur(1.2))).astype(float); JB = (1040, 0, 1640, 505); JZ = 2.1; JS = (int(600*JZ), int(505*JZ))
-JA = Image.fromarray((np.clip((V_[..., 0]-V_[..., 2]+17)/11, 0, 1)*255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8)).crop(JB).resize(JS, Image.LANCZOS)
-def jacket(F_, pages, AL=JA, B=JB, Z=JZ):
-    """재킷 민이를 가까이: 가리키는 손이 안 보이게 가슴 위만(앞을 보며 손만 가리키면 이상함, Lee 2026-12-30). pages=[(나오는 때, 그림)]"""
-    def f(t):
+PN = Image.new('L', (1920, 1080), 0); ImageDraw.Draw(PN).rounded_rectangle((48, 112, 1063, 967), 40, fill=255)      # 숫자 패널 자리(돈화면.py board)
+def host(F_, f, pages, z=1.6, bot=640, x0=760, fx=1311, fy=225, X=1530):
+    """민이를 허리 가까이까지 보이게 세우고 옆에 숫자 패널(Lee 2026-12-31: 옷 차이가 보이게). 패널이 민이 앞에 와서 가리키는 손을 가린다.
+    f=사진, z=배율, bot=사진에서 쓸 아래 끝, (fx, fy)=사진 속 얼굴 가운데, X=화면에서 얼굴의 x"""
+    A = np.asarray(Image.open(f).convert('RGB').filter(ImageFilter.GaussianBlur(1.2))).astype(float); d = np.abs(A-np.median(A[:300, 200:700].reshape(-1, 3), 0)).max(2); B = (x0, 0, A.shape[1], bot); S = (int((B[2]-x0)*z), int(bot*z))
+    M = Image.fromarray((np.clip((d-9)/10, 0, 1)*255).astype('uint8')).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(.8)).crop(B).resize(S, Image.LANCZOS); x, y = X-int((fx-x0)*z), 1080-S[1]
+    sh = Image.new('L', (1920, 1080), 0); sh.paste(M, (x, y)); sh = sh.filter(ImageFilter.GaussianBlur(22)).point(lambda v: int(v*.5))
+    def g(t):
         k = max(i for i, p in enumerate(pages) if t >= p[0]); im = src(pages[k][1]).copy()
         if k and t-pages[k][0] < .2: im = Image.blend(src(pages[k-1][1]), im, (t-pages[k][0])/.2)
-        S = AL.size; x, y = 1545-int((1311-B[0])*Z), 1080-S[1]; sh = Image.new('L', im.size, 0); sh.paste(AL, (x, y)); im.paste((10, 12, 22), (0, 0), sh.filter(ImageFilter.GaussianBlur(22)).point(lambda v: int(v*.5)))
-        im.paste(F_.at(t).crop(B).resize(S, Image.LANCZOS), (x, y), AL); return im, (1545, y+225*Z, Z)
-    return f
-minB = jacket(FB, [(0, 'num/b007.jpg')])
+        P = im.copy(); im.paste((10, 12, 22), (0, 0), sh); im.paste(F_.at(t).crop(B).resize(S, Image.LANCZOS), (x, y), M); im.paste(P, (0, 0), PN); return im, (X, y+fy*z, z)
+    return g
+minB = host(FB, 'j.png', [(0, 'num/b007.jpg')])
 SPOT = (1690, 850, 175)                                     # 동그란 민이의 자리: 오른쪽 아래 고정(Lee 2026-12-30)
 def iris(bg, fg, c, u):
     """u=1 화면 가득 -> 오른쪽 아래 동그라미로 줄어듦 -> 잠깐 머묾 -> 0 사라짐. c=(얼굴 x, 얼굴 y, 사진 배율)"""

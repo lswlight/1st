@@ -10,20 +10,14 @@ E2 = [(pl([(1251, 193), (1267, 185), (1285, 199)]), pl([(1251, 196), (1267, 202)
 face = lambda f, n, *b: Face(f, (1230, 114, 1392, 328), E2, f'g_{n}.npy', list(b))
 ti = lambda i, s: OFF[i]+s
 G_ = (120, 240, 170); R_ = (255, 140, 130)
-V2 = np.asarray(Image.open('o2.png').convert('RGB').filter(ImageFilter.GaussianBlur(1.2))).astype(float); BX = (900, 0, 1640, 422); ZZ = 2.3; SZ = (int(740*ZZ), int(422*ZZ))
-def cut(A):
-    """바탕과 색이 다른 곳을 사람으로 본다(회색 옷도 잡히게 바탕색과의 거리로)"""
-    b = np.median(A[:300, 200:700].reshape(-1, 3), 0); d = np.abs(A-b).max(2); m = Image.fromarray((np.clip((d-9)/10, 0, 1)*255).astype('uint8')).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(7)); return m.filter(ImageFilter.GaussianBlur(.8)).crop(BX).resize(SZ, Image.LANCZOS)
-AL2 = cut(V2)
-judge = lambda F_, pages: jacket(F_, pages, AL2, BX, ZZ)
 nb = lambda *p: [(a, f'num/b{n}.jpg') for a, n in p]
 M_ = [  # (시작, 말 끝, 화면, 앞이 이어지나, 뒤가 이어지나). 민이가 나오면 옆에 숫자 패널도 처음부터 같이 나온다(Lee 2026-12-30)
- (ti(3, 36.1), ti(3, 41.65), judge(face('o2.png', 's29', 2.0, 4.6), nb((0, '029'))), 0, 0),
- (ti(3, 65.8), ti(3, 71.2), judge(face('o2.png', 's34', 1.7, 4.4), nb((0, '034'))), 0, 0),
- (ti(8, 0), ti(8, 7.05), jacket(face('j.png', 's79', 2.3, 5.0), nb((0, '079'))), 0, 1),
- (ti(8, 7.05), ti(8, 15.2), jacket(face('j.png', 's80', .3, 3.9, 6.4), nb((0, '080_1'), (4.4, '080_2'))), 1, 0),
- (ti(8, 27.65), ti(8, 32.15), jacket(face('j.png', 's83', 1.6, 3.9), nb((0, '083_1'), (2.8, '083_2'))), 0, 1),
- (ti(8, 32.15), 9999, jacket(face('j.png', 's84', 1.2, 3.4, 5.6), nb((0, '084'))), 1, 0)]
+ (ti(3, 36.1), ti(3, 41.65), host(face('o2.png', 's29', 2.0, 4.6), 'o2.png', nb((0, '029'))), 0, 0),
+ (ti(3, 65.8), ti(3, 71.2), host(face('o2.png', 's34', 1.7, 4.4), 'o2.png', nb((0, '034'))), 0, 0),
+ (ti(8, 0), ti(8, 7.05), host(face('j.png', 's79', 2.3, 5.0), 'j.png', nb((0, '079'))), 0, 1),
+ (ti(8, 7.05), ti(8, 15.2), host(face('j.png', 's80', .3, 3.9, 6.4), 'j.png', nb((0, '080_1'), (4.4, '080_2'))), 1, 0),
+ (ti(8, 27.65), ti(8, 32.15), host(face('j.png', 's83', 1.6, 3.9), 'j.png', nb((0, '083_1'), (2.8, '083_2'))), 0, 1),
+ (ti(8, 32.15), 9999, host(face('j.png', 's84', 1.2, 3.4, 5.6), 'j.png', nb((0, '084'))), 1, 0)]
 def pic(n, z=.012, cx=.5, cy=.5, s0=1., day=None, big_=None):
     p = f'{N_}{n}.jpg'
     def f(t):
