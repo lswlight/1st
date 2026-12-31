@@ -27,7 +27,7 @@ SC=[ # 장마다: (제목 카드, [장면...])
  ('s2','2'),('s3','3'),
  ('panel','5','A','003',[P('','한 회사 노조 설문','86.9%','86','떠날 마음이 크다')]),
  ('speech','3-1'),
- ('host','6','인사',dict(bg='061',cut=1,big=[(0,'연봉 1억 3천','y'),(3.0,'왜 떠날까?','w')])),('host','7','인사',dict(bg='061',board=1,cut=1))]),
+ ('host','6','인사',dict(bg='061',cut=1,big=[(.1,'과연 될까?','y'),(3.3,'왜 떠날까?','w')])),('host','7','인사',dict(bg='061',board=1,cut=1))]),
 ('맵',[
  ('panel','8','A','002',[P('','서울 · 수도권을 떠나는 곳','174곳','174','')]),
  ('panel','9','B','053',[P('','가장 많이 모이는 세종','27곳','27','')]),
@@ -64,7 +64,7 @@ SC=[ # 장마다: (제목 카드, [장면...])
  ('panel','44','B','046',[P('','평균 연봉','1억 940만 원','1','')]),
  ('panel','45','A','046',[P('','신입 연봉','3,817만 원','3',''),P('평균과','평균과 차이','7,000만 원 넘게','7','')]),
  ('pic','46','046'),('panel','47','A','027',[P('','주말마다 서울, 한 달 기찻값','43만 5,200원','43','')]),
- ('panel','48','B','070',[P('','혼자 가면, 많아야','월 65만 원','월',''),P('그것도','2년 뒤에는','0원','끝','')]),
+ ('panel','48','B','070',[P('','혼자 가면, 많아야','월 65만 원','월',''),P('그것도','2년 뒤에는','0원','2년','')]),
  ('board','49',['B'])]),
 ('A',[
  ('host','50','심판',dict(bg='051',big=[('예금','예금보험공사','y'),(4.3,'→ 세종','w')])),
@@ -125,6 +125,7 @@ for pi,(card,LS) in enumerate(SC):
             else:
                 ov='';y=130
                 for bi,(tt,tx,c) in enumerate(opt.get('big',[])):
+                    if bi==0:tt=0
                     fs=fit(tx,210 if c=='y' else 180,1010);ov+=f'<div class="st {c}" id="{i}b{bi}" style="left:80px;top:{y}px;font-size:{fs}px">{esc(tx)}</div>';y+=int(fs*1.32)
                     js_.append(f'tl.fromTo("#{i}b{bi}",{{opacity:0,x:-160}},{{opacity:1,x:0,duration:.26,ease:"back.out(1.5)"}},{r+max(.02,w(tt)-.05):.3f});') if not(id=='1' and bi==0) else None
                     sfx.append((a+w(tt),'tok'))
@@ -192,7 +193,7 @@ for pi,(card,LS) in enumerate(SC):
                 inner+=f'<div class="cap" id="{i}cap" style="font-size:150px">옮기는 직원의<br>조건 순위</div>';slam(f'#{i}cap',w('옮기는'));sfx.append((a+w('옮기는'),'thump'))
                 for j in range(5):js_.append(f'tl.fromTo("#{i}r{j}",{{x:-2000}},{{x:0,duration:.34,ease:"power3.out"}},{r+.1+j*.1:.3f});')
             if opt.get('all'):
-                js_.append(f'tl.to("#{i}w",{{scale:1.9,x:0,y:0,duration:.6,ease:"power3.inOut"}},{r+w("1등")-.1:.3f});')
+                js_.append(f'tl.to("#{i}w",{{scale:1.4,x:0,y:0,duration:.6,ease:"power3.inOut"}},{r+w("1등")-.1:.3f});')
             if new:
                 g='SABCD'.index(new[0]);js_.append(f'tl.to("#{i}r{g}",{{backgroundColor:"rgba(255,212,46,.30)",duration:.2}},{r+w(W[lid][-1][2].strip()[:2])-.1:.3f});')
             clip(i,'navy',a,dd,f'<div id="{i}w" style="position:absolute;inset:0;transform-origin:0 0">{inner}</div>')
