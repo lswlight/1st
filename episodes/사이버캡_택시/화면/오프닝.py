@@ -44,7 +44,7 @@ def minA(t):
     im = Image.open(f'n1/{min(MF, int(t*FP)):03d}.png').convert('RGB') if MF > 0 else cam(FA.at(t), 1+.0035*t, 972, 640)[0]
     if t < 3.3: words(im, [('1.4억', Y_), (' 주고 산 택시', WHITE)], 960, 150, 185, 1-on(t, 3.1, .2))
     else: words(im, [('못 판다고?', Y_)], 960, 150, 235, on(t, 3.3, .12)*(1-on(t, 4.75, .2)))
-    return im, (972, 570, 1)
+    return im, (972, 480, 1)
 PN = Image.new('L', (1920, 1080), 0); ImageDraw.Draw(PN).rounded_rectangle((48, 112, 1063, 967), 40, fill=255)      # 숫자 패널 자리(돈화면.py board)
 def host(F_, f, pages, z=1.6, bot=640, x0=760, fx=1311, fy=225, X=1530):
     """민이를 허리 가까이까지 보이게 세우고 옆에 숫자 패널(Lee 2026-12-31: 옷 차이가 보이게). 패널이 민이 앞에 와서 가리키는 손을 가린다.
