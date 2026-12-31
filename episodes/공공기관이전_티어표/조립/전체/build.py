@@ -2,7 +2,7 @@
 import json,os,re,shutil,sys,math
 from PIL import ImageFont
 S0='/tmp/claude-0/s/630899010996/scratchpad/';os.chdir(S0)
-J=json.load(open('full/lines.json'));W={};[W.update(json.load(open(f'full/w{i}.json'))) for i in(0,1)]
+J=json.load(open('full/lines.json'));W={};[W.update(json.load(open(f'full/w{i}.json'))) for i in(0,1,2)];J.update(json.load(open('full/lines_b.json')))
 F=ImageFont.truetype('font/package/dist/public/static/alternative/Pretendard-Black.ttf',100) if os.path.exists('font/package/dist/public/static/alternative/Pretendard-Black.ttf') else ImageFont.truetype(os.popen("find font -name 'Pretendard-Black.*tf'|head -1").read().strip(),100)
 def fit(t,mx,w):return min(mx,int(100*w/F.getlength(t)))
 def at(id,k):
@@ -86,6 +86,9 @@ SC=[ # 장마다: (제목 카드, [장면...])
  ('talk','66-1','둘',{}),('talk','66-2','민물',{}),('talk','66-3','남말',{}),('talk','66-4','남말',dict(z=(1.18,1.24,.55,.25))),
  ('talk','66-5','남망',dict(hold=.5)),('talk','66-6','남말',dict(z=(1.1,1.2,.55,.25))),('pic','67','067',dict(quiet=1))]),
 ('끝',[
+ ('host','b1','인사',dict(bg='002',big=[(0,'한눈에 정리','y'),('S에','S에 가까울수록 좋은 조건','w')])),
+ ('brief','b2','S',['한국투자'],'연봉 1등, 수당도 많다'),('brief','b3','A',['예금','한국은행'],'연봉 1억, 서울 1시간쯤'),('brief','b4','B',['코트라'],'연봉 높고 서울은 멀다'),
+ ('brief','b5','C',['공항','지역','마사회'],'연봉이나 거리가 아쉽다'),('brief','b6','D',['공영','문화','서민'],'평균 근처 연봉에 이사까지'),
  ('board','68',[],dict(all=1)),
  ('panel','69','A','070',[P('','정부 지원, 많아야','2,510만 원','2',''),P('2년','지원 기간','2년뿐','2년',''),P('아파트','아파트 특별공급','없음','빠졌','')]),
  ('pic','70','070',dict(quiet=1)),
@@ -95,6 +98,8 @@ GAP=.62;LEAD=.10;q=lambda t:round(t*30)/30
 TI={'S':['한국투자공사'],'A':['예금보험공사','한국은행'],'B':['코트라'],'C':['한국공항공사','한국지역난방공사','한국마사회'],'D':['공영홈쇼핑','한국문화관광연구원','서민금융진흥원']}
 TWO={'한국문화관광연구원':'한국문화<br>관광연구원','한국지역난방공사':'한국지역<br>난방공사','서민금융진흥원':'서민금융<br>진흥원','한국투자공사':'한국<br>투자공사','예금보험공사':'예금<br>보험공사','한국공항공사':'한국<br>공항공사'}
 COL={'S':'#ff5a5f','A':'#ff9f43','B':'#ffd42e','C':'#7bd88f','D':'#74b9ff'}
+GO={'한국투자공사':'전주','예금보험공사':'세종','한국은행':'세종','코트라':'부산','한국공항공사':'청주','한국지역난방공사':'전남광주','한국마사회':'영천','공영홈쇼핑':'진주','한국문화관광연구원':'제주','서민금융진흥원':'세종'}
+MEAN={'S':'최고','A':'좋음','B':'보통','C':'아쉬움','D':'많이 아쉬움'}
 esc=lambda s:s.replace('&','&amp;').replace('<','&lt;')
 scenes=[];sfx=[];T=0;out=[]
 for pi,(card,LS) in enumerate(SC):
@@ -102,9 +107,10 @@ for pi,(card,LS) in enumerate(SC):
     clip=lambda i,cls,a,d,inner,st='':html.append(f'<section id="{i}" class="clip {cls}" data-start="{a-ps:.4f}" data-duration="{d:.4f}" style="{st}">{inner}</section>')
     used=set();im=lambda k:(used.add(IM.get(k,k)),f'assets/{IM.get(k,k)}.jpg')[1]
     if card in('D','C','B','A','S'):
-        d=q(1.5);clip(f'ch{pi}','navy',T,d+.25,f'<div class="bigT" style="color:{COL[card]}">{card}</div><div class="bigL">등급</div>')
-        js.append(f'tl.fromTo("#ch{pi} .bigT",{{scale:3,opacity:0}},{{scale:1,opacity:1,duration:.24,ease:"power4.in"}},{T-ps+.12});tl.fromTo("#ch{pi} .bigL",{{x:500,opacity:0}},{{x:0,opacity:1,duration:.3,ease:"power3.out"}},{T-ps+.34});tl.to("#ch{pi} .bigT",{{scale:1.06,duration:1.4,ease:"none"}},{T-ps+.36});')
+        d=q(1.5);clip(f'ch{pi}','navy',T,d+.25,f'<div class="bigT" style="color:{COL[card]}">{card}</div><div class="bigL">등급</div><div class="bigM">직원 조건 {MEAN[card]}</div>')
+        js.append(f'tl.fromTo("#ch{pi} .bigT",{{scale:3,opacity:0}},{{scale:1,opacity:1,duration:.24,ease:"power4.in"}},{T-ps+.12});tl.fromTo("#ch{pi} .bigL",{{x:500,opacity:0}},{{x:0,opacity:1,duration:.3,ease:"power3.out"}},{T-ps+.34});tl.fromTo("#ch{pi} .bigM",{{x:500,opacity:0}},{{x:0,opacity:1,duration:.3,ease:"power3.out"}},{T-ps+.5});tl.to("#ch{pi} .bigT",{{scale:1.06,duration:1.4,ease:"none"}},{T-ps+.36});')
         sfx.append((T+.34,'boom'));T+=d
+    c0=T;c1=None
     for si,sc in enumerate(LS):
         k,id=sc[:2];i='s'+id.replace('-','_');opt=sc[-1] if isinstance(sc[-1],dict) else {}
         lid=opt.get('src',id)
@@ -182,13 +188,15 @@ for pi,(card,LS) in enumerate(SC):
         elif k=='board':
             new=sc[2];done='DCBAS'[:'DCBAS'.index(new[0])] if new else ('DCBAS' if opt.get('all') else '');inner=''
             for j,g in enumerate('SABCD'):
-                inner+=f'<div class="br" id="{i}r{j}" style="top:{18+j*210}px"><b style="background:{COL[g]}">{g}</b>'
+                inner+=f'<div class="br" id="{i}r{j}" style="top:{150+j*185}px"><b style="background:{COL[g]}">{g}<u>{MEAN[g]}</u></b>'
                 for ci,c in enumerate(TI[g]):
                     if g in done or g in new:
-                        inner+=f'<span class="cd" id="{i}{g}{ci}" style="left:{250+ci*550}px">{TWO.get(c,c)}</span>'
+                        inner+=f'<span class="cd" id="{i}{g}{ci}" style="left:{290+ci*533}px">{TWO.get(c,c)}</span>'
                         if g in new:
                             t=.55+ci*.62;js_.append(f'tl.fromTo("#{i}{g}{ci}",{{y:-1200,rotation:{[-9,8,-6][ci]}}},{{y:0,rotation:0,duration:.34,ease:"back.out(1.1)"}},{r+t:.3f});');sfx.append((a+t+.2,'thump'))
                 inner+='</div>'
+            if not opt.get('cap'):inner+=f'<div class="hd"{" style=text-align:left" if opt.get("all") else ""}>옮기는 직원의 조건 순위</div>'
+            if c1 is None:c1=a
             if opt.get('cap'):
                 inner+=f'<div class="cap" id="{i}cap" style="font-size:150px">옮기는 직원의<br>조건 순위</div>';slam(f'#{i}cap',w('옮기는'));sfx.append((a+w('옮기는'),'thump'))
                 for j in range(5):js_.append(f'tl.fromTo("#{i}r{j}",{{x:-2000}},{{x:0,duration:.34,ease:"power3.out"}},{r+.1+j*.1:.3f});')
@@ -197,6 +205,12 @@ for pi,(card,LS) in enumerate(SC):
             if new:
                 g='SABCD'.index(new[0]);js_.append(f'tl.to("#{i}r{g}",{{backgroundColor:"rgba(255,212,46,.30)",duration:.2}},{r+w(W[lid][-1][2].strip()[:2])-.1:.3f});')
             clip(i,'navy',a,dd,f'<div id="{i}w" style="position:absolute;inset:0;transform-origin:0 0">{inner}</div>')
+        elif k=='brief':
+            g=sc[2];inner=''.join(f'<div class="bt" style="top:{40+j*204}px;background:{COL[x]};opacity:{1 if x==g else .22}">{x}</div>' for j,x in enumerate('SABCD'))+f'<div class="bm" style="color:{COL[g]}">{g}등급 · 직원 조건 {MEAN[g]}</div>'
+            for ci,(c,ky) in enumerate(zip(TI[g],sc[3])):
+                inner+=f'<div class="bc" id="{i}c{ci}" style="top:{220+ci*165}px">{c} <i>→ {GO[c]}</i></div>';t=max(.12,w(ky)-.05);js_.append(f'tl.fromTo("#{i}c{ci}",{{opacity:0,x:260}},{{opacity:1,x:0,duration:.26,ease:"back.out(1.3)"}},{r+t:.3f});');sfx.append((a+t+.06,'tok'))
+            fs=fit(sc[4],150,1480);t=w('연봉');inner+=f'<div class="bn" id="{i}n" style="font-size:{fs}px">{sc[4]}</div>';slam(f'#{i}n',t,0);sfx.append((a+t+.03,'thump'))
+            clip(i,'navy',a,dd,inner)
         elif k=='end':
             clip(i,'',a,dd,f'<div class="cam" id="{i}c"><img src="assets/윙크.jpg"/></div><img id="{i}b" src="assets/단추.png" style="position:absolute;left:110px;top:150px;width:900px"/>');cam(f'#{i}c',1920,1080,(.5,.5,1.0,.55,.45,1.06),0,dd)
             js_.append(f'tl.fromTo("#{i}b",{{opacity:0,scale:.6}},{{opacity:1,scale:1,duration:.35,ease:"back.out(1.6)"}},{r+.7:.3f});');sfx.append((a+.8,'tok'))
@@ -225,6 +239,7 @@ const P1=see(39,39,882,482),P2=see(39,559,882,482),P3=see(959,150,922,519);tl.se
         elif opt.get('quiet'):js_.append(f'tl.fromTo("#{i}",{{opacity:0}},{{opacity:1,duration:.25,ease:"none"}},{r:.3f});')
         if si and k!='talk' and not opt.get('quiet') and not opt.get('cut') and k not in('speech','s2'):sfx.append((a+.08,'whoosh'))
         scenes.append(rec);js+=js_;T=q(T+d)
+    if card in MEAN and c1:clip(f'chip{pi}','',c0,c1-c0,f'<div class="chip"><b style="background:{COL[card]}">{card}</b>직원 조건 {MEAN[card]}</div>')
     out.append((ps,T-ps,html,js,used))
 CSS=open('full/style.css').read();import numpy as np
 g=np.random.default_rng(1);Ls=''
