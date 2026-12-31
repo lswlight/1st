@@ -1,0 +1,24 @@
+@font-face{font-family:P;src:url(assets/P.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:#111}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#111;font-family:P;font-weight:900}
+.clip{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden}.full{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+.paper{background:#f4f1ea}.navy{background:#11182f}.lay{position:absolute;inset:0;overflow:hidden}
+.cam{position:absolute;left:0;top:0;width:1672px;height:941px;transform-origin:0 0}.cam img{position:absolute;left:0;top:0;width:1672px;height:941px;display:block}
+.dim img{filter:brightness(.8) saturate(.9)}.shade{position:absolute;inset:0;background:rgba(13,18,40,.48)}
+.p{position:absolute;overflow:hidden;border:9px solid #161414;background:#fff}.sk{transform:skewX(-5deg)}
+#world{position:absolute;inset:0;transform-origin:0 0}
+.st{position:absolute;white-space:nowrap;line-height:1.1;letter-spacing:-.03em;-webkit-text-stroke:26px #0b0f1e;paint-order:stroke fill;transform-origin:20% 60%}.st.y{color:#ffd42e}.st.w{color:#fff}
+.tag{position:absolute;white-space:nowrap}.iv{left:70px;top:60px;font-size:92px;line-height:1;color:#161414;background:#ffd42e;padding:22px 34px 26px;border-radius:14px}
+.plate{position:absolute;left:0;top:90px;background:#ffd42e;color:#161414;border:9px solid #161414;border-left:0;padding:26px 60px 32px 80px;line-height:1.2;white-space:nowrap;letter-spacing:-.03em}
+.step{position:absolute;left:0;white-space:nowrap;letter-spacing:-.03em}.step>div{transform-origin:50% 50%}.dk{width:1920px;text-align:center}.dk .tt,.dk .ft{color:#fff;line-height:1.25}.dk .nn{color:#ffd42e;line-height:1.15;margin:12px 0 18px;-webkit-text-stroke:24px #0b0f1e;paint-order:stroke fill}
+.pp{left:80px;color:#161414}.pp .tt,.pp .ft{line-height:1.25}.pp .nn{line-height:1.15;margin:12px 0 18px;width:max-content}.nn{position:relative}em{font-style:normal;position:relative}
+.dk .mark{display:none}.mark{position:absolute;left:-14px;right:-14px;bottom:4%;height:42%;background:#ffd42e;transform-origin:0 50%}
+.li{position:absolute;left:80px;color:#161414;white-space:nowrap;letter-spacing:-.03em;line-height:1.2}
+.cp{position:absolute;left:1240px;top:-40px;width:1000px;height:1160px;overflow:hidden;border-left:12px solid #161414;transform:skewX(-6deg);background:#fff}.cp .unsk img{transform:skewX(6deg)}.sk .unsk img{transform:skewX(5deg)}
+.bigT{position:absolute;left:380px;top:170px;font-size:760px;line-height:.95;-webkit-text-stroke:36px #050812;paint-order:stroke fill;transform-origin:50% 50%}.bigL{position:absolute;left:960px;top:430px;font-size:300px;line-height:1;color:#fff;letter-spacing:-.03em}
+.br{position:absolute;left:18px;width:1884px;height:200px;background:rgba(255,255,255,.08);border-radius:16px}.br b{position:absolute;left:0;top:0;width:220px;height:200px;border-radius:16px 0 0 16px;font-size:150px;line-height:196px;text-align:center;color:#161414}
+.cd{position:absolute;top:12px;width:530px;height:176px;background:#f4f1ea;color:#161414;border-radius:12px;font-size:76px;line-height:1.08;letter-spacing:-.03em;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+.cap{position:absolute;left:420px;top:330px;color:#fff;line-height:1.2;text-align:center;width:1300px;-webkit-text-stroke:28px #0b0f1e;paint-order:stroke fill;letter-spacing:-.03em}
+.mini{position:absolute;left:50px;top:70px;width:900px}.mini .row{position:relative;height:176px;margin-bottom:14px;background:rgba(10,15,32,.72);border-radius:14px;display:flex;align-items:center;gap:22px}.mini b{width:170px;height:176px;border-radius:14px 0 0 14px;font-size:124px;line-height:172px;text-align:center;color:#161414}.mini i{font-style:normal;width:200px;height:140px;border-radius:12px;background:#f4f1ea;color:#8a93a8;font-size:96px;line-height:136px;text-align:center}
+#lines{position:absolute;left:-60px;top:-60px;width:2040px;height:1200px;fill:#161414;transform-origin:50% 52%}#flash{position:absolute;inset:0;background:#fff}
+#glow{position:absolute;inset:0;mix-blend-mode:soft-light;background:radial-gradient(circle at 92% 35%,#dfe6ff 0,rgba(190,200,255,.5) 35%,transparent 70%)}
