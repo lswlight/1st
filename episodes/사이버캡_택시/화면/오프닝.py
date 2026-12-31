@@ -64,13 +64,13 @@ SPOT = (1690, 850, 175)                                     # 동그란 민이�
 def iris(bg, fg, c, u):
     """u=1 화면 가득 -> 오른쪽 아래 동그라미로 줄어듦 -> 잠깐 머묾 -> 0 사라짐. c=(얼굴 x, 얼굴 y, 사진 배율)"""
     if u >= 1: return fg
-    if u <= 0: return bg
+    if u <= .04: return bg
     k = ease((u-.34)/.66); v = max(.02, ease(u/.16)) if u < .16 else 1; R = SPOT[2]*v if v < 1 else SPOT[2]+(1600-SPOT[2])*k**1.4; g = (1.08/c[2])**(1-k)*v;      # 사라질 때는 얼굴째 작아짐
     x, y = SPOT[0]+(c[0]-SPOT[0])*k, SPOT[1]+(c[1]-SPOT[1])*k
     if c[2] == 1 and u > .34: R = min(R, max(SPOT[2], g*c[0]))      # 사진 왼쪽 끝이 늘어져 보이지 않게
     A = np.asarray(fg); X = np.clip((np.arange(1920)-x)/g+c[0], 0, 1919).astype(int); Y = np.clip((np.arange(1080)-y)/g+c[1], 0, 1079).astype(int)
     if g < .999: fg = fg.resize((max(1, round(1920*g)), max(1, round(1080*g))), Image.LANCZOS); A = np.asarray(fg); X = np.clip((np.arange(1920)-x+c[0]*g), 0, A.shape[1]-1).astype(int); Y = np.clip((np.arange(1080)-y+c[1]*g), 0, A.shape[0]-1).astype(int)
-    P = Image.fromarray(A[Y][:, X]); yy, xx = np.mgrid[0:1080, 0:1920]; d = np.hypot(xx-x, yy-y); m = lambda R: Image.fromarray((np.clip(R-d+.5, 0, 1)*255).astype('uint8')); im = bg.copy(); im.paste(Y_, (0, 0), m(R+10)); im.paste(P, (0, 0), m(R)); return im
+    P = Image.fromarray(A[Y][:, X]); yy, xx = np.mgrid[0:1080, 0:1920]; d = np.hypot(xx-x, yy-y); m = lambda R: Image.fromarray((np.clip(R-d+.5, 0, 1)*255).astype('uint8')); im = bg.copy(); im.paste(Y_, (0, 0), m(R+10*v)); im.paste(P, (0, 0), m(R)); return im
 SL = os.environ.get('SLIDE') == '1'                         # 1=옆으로 빠지기(게으른 공대리 영상 참고), 아니면 동그라미
 def slide(bg, fg, p):
     """민이 화면이 오른쪽으로 부드럽게 빠지고 다음 그림이 드러남. p=0 가득 -> 1 다 빠짐"""
@@ -96,7 +96,7 @@ def fr(i):
     if t < 5.7: f, c = minA(t); return f if t < 4.5 else slide(bg(t), f, (t-4.5)/.7) if SL else iris(bg(t), f, c, 1-(t-4.5)/1.2)
     u = t-T7
     if SL and -.7 <= u < 6.3: f, c = minB(max(0, u)); return f if 0 <= u < 5.55 else slide(bg(t), f, -u/.7 if u < 0 else (u-5.55)/.7)
-    if -1 <= u < 6.65: f, c = minB(max(0, u)); return f if 0 <= u < 5.4 else iris(bg(t) if u < 0 else bg(t), f, c, 1+u if u < 0 else 1-(u-5.4)/1.25)
+    if not SL and -1 <= u < 6.65: f, c = minB(max(0, u)); return f if 0 <= u < 5.4 else iris(bg(t) if u < 0 else bg(t), f, c, 1+u if u < 0 else 1-(u-5.4)/1.25)
     return bg(t)
 def fb(i): return fr(i).tobytes()
 def audio():
