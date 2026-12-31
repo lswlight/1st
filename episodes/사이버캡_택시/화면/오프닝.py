@@ -57,7 +57,9 @@ def host(F_, f, pages, z=1.6, bot=640, x0=760, fx=1311, fy=225, X=1530):
         if k and t-pages[k][0] < .2: im = Image.blend(src(pages[k-1][1]), im, (t-pages[k][0])/.2)
         P = im.copy(); im.paste((10, 12, 22), (0, 0), sh); im.paste(F_.at(t).crop(B).resize(S, Image.LANCZOS), (x, y), M); im.paste(P, (0, 0), PN); return im, (X, y+fy*z, z)
     return g
-minB = host(FB, 'j.png', [(0, 'num/b007.jpg')])
+def minB(t):
+    """민이 소개(31초). 움직이는 민이를 1.5배로 키워 오른쪽에 세우고 패널을 왼쪽에(s7=정면 구간을 거꾸로 돌린 것 + 새 입 모양)"""
+    k = max(int(x[:3]) for x in os.listdir('s7') if x.endswith('.png')); im, c = cam(Image.open(f's7/{min(k, int(t*FP)):03d}.png').convert('RGB'), 1.5, 640, 490); im.paste(src('num/b007.jpg'), (0, 0), PN); return im, (972*1.5, (480-130)*1.5, 1.5)
 SPOT = (1690, 850, 175)                                     # 동그란 민이의 자리: 오른쪽 아래 고정(Lee 2026-12-30)
 def iris(bg, fg, c, u):
     """u=1 화면 가득 -> 오른쪽 아래 동그라미로 줄어듦 -> 잠깐 머묾 -> 0 사라짐. c=(얼굴 x, 얼굴 y, 사진 배율)"""
