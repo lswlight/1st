@@ -63,14 +63,22 @@ page('079n',*TAXI,'택시에 넣은 돈','1억 4,500만 원',Y,wide=1110)
 page('080_1n',*DAY,'3년 일해서 남는 돈','7,668만 원',G)
 page('080_2n',P('069'),1.2,200,0,'면허값이 39%가 되면','653만 원',R)
 page('082',P('054'),1.1,0,-120,'면허값을 정하는 건','내년에 나올 법',Y)
-DUEL=(P('001'),.86,-20,-170)
-page('029',*DUEL,'만수 씨와 무인택시','누가 더 나을까?',Y)
-page('034',*DUEL,'네 번 겨룬 결과','만수 2 : 2 무인',Y)
 page('070',P('069'),1.2,200,-200,'면허값은','마음대로 안 돼',R)
-page('007_0',*TAXI,'','',WHITE)
-page('007',*TAXI,'만수 씨의','일주일',Y)
-page('083_0',*DUEL,'','',WHITE)
-page('083_1',*DUEL,'만수 씨라면','판다?',R)
-page('083_2',*DUEL,'만수 씨라면','버틴다?',G)
-page('084_0',*DAY,'','',WHITE)
-page('084',*DAY,'다음 편도','진짜 현실',Y)
+def board(name,back,src=None,box=(0,0,1,1),top='',num='',col=Y):
+    """민이 옆 숫자 패널(Lee 2026-12-30): 뒤는 흐린 이야기 그림, 왼쪽에 그림+큰 숫자 하나가 든 판. src가 없으면 판 없는 바탕"""
+    b=Image.open(back).convert('RGB').resize((1920,1080),Image.LANCZOS).filter(ImageFilter.GaussianBlur(16)); im=Image.blend(b,Image.new('RGB',b.size,(22,26,46)),.5)
+    if src:
+        x,y,w,h,ph=56,120,1000,840,470; S=4; m=Image.new('L',(w//2*S//2,h//2*S//2),0); ImageDraw.Draw(m).rounded_rectangle((0,0,m.width-1,m.height-1),36,fill=255); m=m.resize((w,h),Image.LANCZOS)
+        sh=Image.new('L',im.size,0); sh.paste(m,(x,y+14)); im.paste((6,8,16),(0,0),sh.filter(ImageFilter.GaussianBlur(26)).point(lambda v:int(v*.7)))
+        e=m.resize((w+16,h+16)); im.paste(col,(x-8,y-8),e); c=Image.new('RGB',(w,h),(20,24,44)); p=Image.open(src).convert('RGB'); W,H=p.size
+        l,t=box[0]*W,box[1]*H; cw=box[2]*W; c.paste(p.crop((int(l),int(t),int(l+cw),int(t+cw*ph/w))).resize((w,ph),Image.LANCZOS),(0,0)); im.paste(c,(x,y),m)
+        n=210
+        while F(n,'Black').getlength(num)>w-120: n-=2
+        txt(im,top,x+w/2,y+ph+72,84,WHITE,'Black',an='m'); txt(im,num,x+w/2,y+ph+232,n,col,'Black',an='m')
+    im.save(f'{sys.argv[2]}/{name}.jpg',quality=93)
+A_=P('035'); B_=P('001'); T_=P('023')
+board('b007_0',T_); board('b007',T_,P('004'),(0,.05,1),'첫째 날부터 일곱째 날까지','만수 씨의 일주일',Y)
+board('b03_0',B_); board('b029',B_,B_,(.02,.18,.96),'만수 씨와 무인택시','누가 더 나을까?',Y); board('b034',B_,B_,(.02,.18,.96),'만수 씨와 무인택시','2 : 2',Y)
+board('b08_0',A_); board('b079',A_,T_,(.03,.2,.94),'택시에 넣은 돈','1억 4,500만 원',Y); board('b080_1',A_,A_,(.03,.08,.94),'3년 일해서 남는 돈','7,668만 원',G); board('b080_2',A_,P('069'),(.1,.1,.8),'면허값이 떨어지면','653만 원',R)
+board('b083_0',P('079')); board('b083_1',P('079'),P('079'),(0,.14,1),'여러분이 만수 씨라면','판다?',R); board('b083_2',P('079'),P('079'),(0,.14,1),'여러분이 만수 씨라면','버틴다?',G)
+board('b084',P('079'),P('071'),(0,.14,1),'다음 편도','진짜 현실',Y)
