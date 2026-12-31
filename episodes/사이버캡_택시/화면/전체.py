@@ -14,11 +14,10 @@ K1 = (1308, 110, 1476, 332); H1 = dict(z=1.45, bot=720, x0=1080, fx=1392, X=1500
 K2 = (1299, 114, 1461, 328); K3 = (1263, 113, 1425, 327); K4 = (1233, 113, 1395, 327)      # 태블릿, 걱정, 인사
 H2 = dict(z=1.42, bot=745, x0=1080, fx=1380, X=1500); H3 = dict(z=1.38, bot=768, x0=1090, fx=1344, X=1480); H4 = dict(z=1.2, bot=885, x0=1030, fx=1314, X=1480)
 class LS:
-    """LatentSync 로 만든 입 모양(lsq/o번호/000.png~). 말이 끝난 뒤는 입 다문 원래 사진(lsq/f번호, 눈 깜빡임 포함)"""
+    """LatentSync 로 만든 입 모양(lsq/o번호/000.png~). 눈깜빡임.py 로 눈을 다시 만든 것(lsq/e번호)"""
     def __init__(s, n): s.n = n
     def at(s, t):
-        k = max(0, int(t*FP+.01)); p = f'../lsq/o{s.n}/{k:03d}.png'; N = len([x for x in os.listdir(f'../lsq/f{s.n}')])
-        return Image.open(p if os.path.exists(p) else f'../lsq/f{s.n}/{min(k+1, N):03d}.png').convert('RGB')
+        k = max(0, int(t*FP+.01)); N = len(os.listdir(f'../lsq/e{s.n}')); return Image.open(f'../lsq/e{s.n}/{min(k, N-1):03d}.png').convert('RGB')
 nb = lambda *p: [(a, f'num/b{n}.jpg') for a, n in p]
 M_ = [  # (시작, 말 끝, 화면, 앞이 이어지나, 뒤가 이어지나). 민이가 나오면 옆에 숫자 패널도 처음부터 같이 나온다(Lee 2026-12-30)
  (ti(3, 36.1), ti(3, 41.65), host(LS(29), 'k1.png', nb((0, '029')), **H1), 0, 0),
