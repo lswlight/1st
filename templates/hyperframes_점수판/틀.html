@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>{{이름}} 카드 비교</title><link rel="stylesheet" href="a/fonts.css"><script src="a/gsap.min.js"></script><style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:1920px;height:1080px;overflow:hidden;background:#141a26}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:"Do Hyeon","Noto Sans CJK KR";color:#1d2433;word-break:keep-all}
+#world{position:absolute;left:0;top:0;width:4300px;height:1080px}
+.bg{position:absolute;top:-80px;height:1238px}#bg1{left:-120px;width:2200px}#bg2{left:2060px;top:-130px;width:2400px;height:1350px}
+#sheet{position:absolute;left:800px;top:44px;width:1050px;height:940px;background:#fff8ea;border-radius:36px;box-shadow:0 26px 60px #0007}
+#sheet h1{font:400 104px/1 "Black Han Sans";position:absolute;left:56px;top:52px}#sheet h2{font-weight:400;font-size:46px;position:absolute;left:470px;top:98px;color:#7a6a55}
+.st{position:absolute;left:56px;width:940px;height:100px}.n{position:absolute;left:0;top:14px;font-size:58px;line-height:1}.n small{display:block;font-size:34px;color:#8b7a63;margin-top:5px;white-space:nowrap}
+.p{position:absolute;top:18px;width:76px;height:62px;border-radius:14px;background:#e6dac4;overflow:hidden;text-decoration:none}.p em{position:absolute;inset:0;border-radius:14px;background:#f07f3c;transform:scaleX(0);transform-origin:0 50%}
+.v{position:absolute;right:14px;top:4px;font:400 84px/1 "Black Han Sans";color:#d9601f}
+#sum{position:absolute;left:56px;right:56px;top:812px;height:100px;border-top:5px solid #1d2433}#sum span.l{position:absolute;left:0;top:18px;font-size:54px}.t{position:absolute;right:76px;top:8px;font:400 92px/1 "Black Han Sans"}#sum .u{position:absolute;right:0;top:34px;font-size:54px}
+#board{position:absolute;left:2280px;top:0;width:1800px;height:1080px}.row{position:absolute;left:0;width:1800px;height:176px;background:#1d2433e6;border-radius:22px;overflow:hidden}.row b{position:absolute;left:0;top:0;width:190px;height:176px;font:400 124px/176px "Black Han Sans";text-align:center}.row i{position:absolute;inset:0;background:#ffd23f;opacity:0}
+.mini{position:absolute;width:560px;height:160px;border-radius:16px;overflow:hidden;background:#fff8ea}.mini img{position:absolute;left:0;top:-14px;width:170px}.mini span{position:absolute;left:192px;top:26px;font-size:56px;line-height:1;white-space:nowrap}.mini span small{display:block;font-size:42px;color:#d9601f;margin-top:10px}
+#card{position:absolute;left:110px;top:90px;width:620px;height:900px;transform-origin:50% 50%}#card .in{position:absolute;inset:0;background:#fff8ea;border-radius:36px;box-shadow:0 26px 60px #0009;overflow:hidden}#card img{position:absolute;left:22px;top:22px;width:576px;height:704px;border-radius:24px}#card p{position:absolute;left:0;right:0;top:746px;text-align:center;font:400 92px/1.35 "Black Han Sans"}
+#land{position:absolute;left:2490px;top:{{칸위치}}px}#land img{top:-14px}
+#stamp{position:absolute;left:3130px;top:{{글위치}}px;font:400 116px/1.3 "Black Han Sans";color:#ffd23f;white-space:nowrap}
+#note{position:absolute;right:36px;bottom:20px;font-size:34px;color:#fff;text-shadow:0 2px 8px #000}
+</style></head><body><div id="root" data-composition-id="root" data-start="0" data-duration="10" data-width="1920" data-height="1080" data-fps="30" data-motion-blur="on">
+<div id="world"><img class="bg" id="bg1" src="a/bg1.jpg"><img class="bg" id="bg2" src="a/bg2.jpg">
+<div id="sheet"><h1>{{이름}}</h1><h2>{{인물}}</h2>{{점수줄}}<div id="sum"><span class="l">합계</span>{{합계들}}<span class="u">점</span></div></div>
+<div id="board">{{등급표}}</div>
+<div class="mini" id="land"><img src="a/seo.jpg"><span>{{이름}}<small>{{합계}}점</small></span></div><div id="stamp">{{결과글}}</div>
+<div id="card"><div class="in"><img src="a/seo.jpg"><p>{{이름}}</p></div></div></div>
+<div id="note">※ 점수는 우리 기준으로 매긴 것</div></div>
+<script>
+const tl=gsap.timeline({paused:true}),V={{점수}};
+tl.fromTo('#bg1',{scale:1.12},{scale:1.0,duration:6.4,ease:'none'},0);
+tl.fromTo('#card',{x:-900,rotation:-24},{x:0,rotation:-3,duration:.75,ease:'back.out(1.25)'},.1);
+tl.to('#card',{rotation:1.5,duration:4.9,ease:'sine.inOut'},.95);
+tl.fromTo('#sheet',{x:1250},{x:0,duration:.65,ease:'power4.out'},.5);
+for(let i=1;i<6;i++)tl.set('#t'+i,{opacity:0},0);
+V.forEach((v,i)=>{const t=1.35+i*.78;
+ tl.fromTo('#s'+i,{x:240,opacity:0},{x:0,opacity:1,duration:.35,ease:'power3.out'},t);
+ tl.fromTo('#s'+i+' .on em',{scaleX:0},{scaleX:1,duration:.12,stagger:.07,ease:'none'},t+.2);
+ tl.fromTo('#s'+i+' .v',{scale:0},{scale:1,duration:.3,ease:'back.out(2.6)'},t+.2+v*.06);
+ tl.set('#t'+i,{opacity:0},t+.45);tl.fromTo('#t'+(i+1),{opacity:0,scale:1.35},{opacity:1,scale:1,duration:.22,ease:'power2.out'},t+.45);});
+tl.to('#t5',{scale:1.3,color:'#d9601f',duration:.16,yoyo:true,repeat:1},5.45);
+tl.to('#card',{y:-40,scale:1.05,rotation:-6,duration:.3,ease:'power2.out'},6.05);
+tl.to('#world',{x:-2220,duration:.75,ease:'power3.inOut'},6.3);
+tl.to('#card',{x:2350,y:0,scale:.95,rotation:6,duration:.75,ease:'power3.inOut'},6.3);
+tl.fromTo('#bg2',{scale:1.0},{scale:1.08,duration:3.7,ease:'none'},6.3);
+tl.to('#card',{y:-60,scale:1.05,rotation:-4,duration:.35,ease:'sine.out'},7.05);
+tl.to('#card',{x:2350,y:{{카드내림}},scaleX:.9,scaleY:.18,rotation:0,duration:.26,ease:'power4.in'},7.42);
+tl.set('#card',{opacity:0},7.68);tl.set('#land',{opacity:0},0);tl.set('#land',{opacity:1},7.68);
+tl.fromTo('#land',{scale:1.22},{scale:1,duration:.4,ease:'back.out(2.2)'},7.68);
+tl.fromTo('#r{{등급}} i',{opacity:.95},{opacity:0,duration:.6,immediateRender:false},7.68);
+tl.to('#world',{y:14,duration:.05},7.68).to('#world',{y:-9,duration:.05},7.73).to('#world',{y:5,duration:.05},7.78).to('#world',{y:0,duration:.07},7.83);
+tl.fromTo('#stamp',{opacity:0,x:260},{opacity:1,x:0,duration:.4,ease:'power4.out'},7.8);
+tl.to('#world',{scale:1.05,transformOrigin:'3180px 540px',duration:1.7,ease:'sine.inOut'},8.3);
+tl.set({},{},10);
+window.__timelines=window.__timelines||{};window.__timelines.root=tl;
+</script></body></html>
