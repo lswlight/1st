@@ -41,4 +41,13 @@ def new(src, out):
         d = ImageDraw.Draw(im); L, R_, y = (480, 1440, 60) if n == 4 else (395, 1540, 50); z = 215 if n == 4 else 190
         s.t(d, '사이버캡', L, y, 92, s.WH, 'm'); s.t(d, '택시', R_, y, 92, s.WH, 'm'); s.t(d, '4천만', L, y+120, z, s.Y, 'm'); s.t(d, '1.4억', R_, y+120, z, s.HOT, 'm')
         print(n, s.t(d, '택시기사 사라질까?', 960, 838, 196, s.Y, 'm')); im.save(f'{out}/썸네일_{n}.jpg', quality=94)
-if __name__ == '__main__': (new if sys.argv[3:] == ['new'] else main)(*sys.argv[1:3])
+def easy(src, out):
+    """모르는 사람도 아는 말로 바꾼 안(6: 무인택시·개인택시)과 가장 센 장면 안(7: 빈 운전석). 유튜브 A/B 시험용"""
+    im = Image.open(src+'/4.png').convert('RGB').resize((1920, 1080), Image.LANCZOS)
+    for c, q in zip((lamp(), plate()), TAXI[3]): put(im, c, q)
+    d = ImageDraw.Draw(im); s.t(d, '무인택시', 480, 55, 112, s.WH, 'm'); s.t(d, '개인택시', 1440, 55, 112, s.WH, 'm'); s.t(d, '4천만', 480, 190, 205, s.Y, 'm'); s.t(d, '1.4억', 1440, 190, 205, s.HOT, 'm')
+    s.t(d, '택시기사 사라질까?', 960, 838, 196, s.Y, 'm'); im.save(out+'/썸네일_6.jpg', quality=94)
+    im = Image.open(src+'/2.png').convert('RGB').resize((1920, 1080), Image.LANCZOS)
+    for c, q in zip((lamp(), plate()), TAXI[2]): put(im, c, q)
+    d = ImageDraw.Draw(im); s.t(d, '기사 없는 택시', 60, 50, 190, s.WH); s.t(d, '4천만 원', 60, 815, 235, s.Y); im.save(out+'/썸네일_7.jpg', quality=94)
+if __name__ == '__main__': (easy if sys.argv[3:] == ['easy'] else new if sys.argv[3:] == ['new'] else main)(*sys.argv[1:3])
