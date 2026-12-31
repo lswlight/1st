@@ -41,9 +41,9 @@ def pic(n, z=.012, cx=.5, cy=.5, s0=1., day=None, big_=None, dx=80):
         if big_: big(im, big_[0], on(t, big_[1], .2), Y_, *(big_[2:] or (170, 150)))
         return im
     return f
-def shot(n, top, num_, col, z=.012, cx=.5, cy=.5, s0=1., y=64):
+def shot(n, top, num_, col, z=.012, cx=.5, cy=.5, s0=1., y=82):
     """민이가 말하지 않고 화면 속에 있는 사진 장면. 왼쪽 위에 짧은 제목과 큰 숫자"""
-    def f(t): im = big(still(f'{N_}{n}.jpg', t, z, cx, cy, s0), top, 1, WHITE, y, 84); return big(im, num_, on(t, .35, .2), col, y+118, 170)
+    def f(t): im = big(still(f'{N_}{n}.jpg', t, z, cx, cy, s0), top, 1, WHITE, y, 84); return big(im, num_, on(t, .35, .2), col, y+158, 170)
     return f
 num = lambda n: (lambda t: src(f'num/{n}.jpg'))
 C2 = [(1, 13.2, lambda t: O.day1(t-.7)), (1, 17.4, pic('008')), (1, 21.4, pic('009')), (1, 28.3, pic('004', .012, .32, .35, 1.45)), (1, 35.0, pic('008', .02, .4, .4, 1.25)), (1, 36.8, num('011')), (1, 42.0, num('012')), (1, 48.1, pic('013', .02, .55, .3)), (1, 50.3, num('002_2')), (1, 54.3, pic('043', .014, .45, .4)),
