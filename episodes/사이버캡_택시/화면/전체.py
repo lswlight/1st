@@ -3,7 +3,7 @@
 작업 폴더: 오프닝.py 의 것에 더해 rec/00~08.wav, o2·o3·o4.png(날마다 바뀌는 옷), g_s17~g_s84.npy(입 모양), mix.wav(배경음악.py)"""
 import 오프닝 as O
 from 오프닝 import *
-LEN = [27.72, 51.4, 49.97, 78.78, 41.45, 77.37, 93.56, 47.79, 37.06]; GAPS = [.5, .8, .8, .8, .8, .8, .8, .9]; OFF = [0]
+LEN = [27.72, 51.4, 49.97, 78.78, 41.45, 77.37, 93.56, 47.79, 35.22]; GAPS = [.5, .8, .8, .8, .8, .8, .8, .9]; OFF = [0]
 for l, g in zip(LEN, GAPS): OFF.append(OFF[-1]+l+g)
 END = OFF[8]+LEN[8]+1.6
 E2 = [(pl([(1251, 193), (1267, 185), (1285, 199)]), pl([(1251, 196), (1267, 202), (1285, 200)]), 1251, 1286), (pl([(1325, 196), (1344, 180), (1361, 184)]), pl([(1325, 197), (1344, 199), (1361, 187)]), 1325, 1361)]
@@ -13,14 +13,19 @@ G_ = (120, 240, 170); R_ = (255, 140, 130)
 K1 = (1308, 110, 1476, 332); H1 = dict(z=1.45, bot=720, x0=1080, fx=1392, X=1500)      # 심판 자세: 얼굴 상자, 구도
 K2 = (1299, 114, 1461, 328); K3 = (1263, 113, 1425, 327); K4 = (1233, 113, 1395, 327)      # 태블릿, 걱정, 인사
 H2 = dict(z=1.42, bot=745, x0=1080, fx=1380, X=1500); H3 = dict(z=1.38, bot=768, x0=1090, fx=1344, X=1480); H4 = dict(z=1.2, bot=885, x0=1030, fx=1314, X=1480)
+class LS:
+    """LatentSync 로 만든 입 모양(lsq/o번호/000.png~). 말이 끝난 뒤는 입 다문 원래 사진(lsq/f번호, 눈 깜빡임 포함)"""
+    def __init__(s, n): s.n = n
+    def at(s, t):
+        k = max(0, int(t*FP+.01)); p = f'../lsq/o{s.n}/{k:03d}.png'; N = len([x for x in os.listdir(f'../lsq/f{s.n}')])
+        return Image.open(p if os.path.exists(p) else f'../lsq/f{s.n}/{min(k+1, N):03d}.png').convert('RGB')
 nb = lambda *p: [(a, f'num/b{n}.jpg') for a, n in p]
 M_ = [  # (시작, 말 끝, 화면, 앞이 이어지나, 뒤가 이어지나). 민이가 나오면 옆에 숫자 패널도 처음부터 같이 나온다(Lee 2026-12-30)
- (ti(3, 36.1), ti(3, 41.65), host(fit('k1.png', K1, 'g_n29.npy', [2.0, 4.6]), 'k1.png', nb((0, '029')), **H1), 0, 0),
- (ti(3, 65.8), ti(3, 71.2), host(fit('k1.png', K1, 'g_n34.npy', [1.7, 4.4]), 'k1.png', nb((0, '034')), **H1), 0, 0),
- (ti(8, 0), ti(8, 7.05), host(fit('k2.png', K2, 'g_n79.npy', [2.3, 5.0]), 'k2.png', nb((0, '079')), **H2), 0, 1),
- (ti(8, 7.05), ti(8, 15.2), host(fit('k3.png', K3, 'g_n80.npy', [.3, 3.9, 6.4]), 'k3.png', nb((0, '080_1'), (4.4, '080_2')), **H3), 1, 0),
- (ti(8, 27.65), ti(8, 32.15), host(fit('k4.png', K4, 'g_n83.npy', [1.6, 3.9]), 'k4.png', nb((0, '083_1'), (2.8, '083_2')), **H4), 0, 1),
- (ti(8, 32.15), 9999, host(fit('k4.png', K4, 'g_n84.npy', [1.2, 3.4, 5.6]), 'k4.png', nb((0, '084')), **H4), 1, 0)]
+ (ti(3, 36.1), ti(3, 41.65), host(LS(29), 'k1.png', nb((0, '029')), **H1), 0, 0),
+ (ti(3, 65.8), ti(3, 71.2), host(LS(34), 'k1.png', nb((0, '034')), **H1), 0, 0),
+ (ti(8, 0), ti(8, 7.05), host(LS(79), 'k2.png', nb((0, '079')), **H2), 0, 1),
+ (ti(8, 7.05), ti(8, 15.2), host(LS(80), 'k3.png', nb((0, '080_1'), (4.4, '080_2')), **H3), 1, 0),
+ (ti(8, 27.65), 9999, host(LS(85), 'k4.png', nb((0, '083_1'), (3.0, '083_2'), (4.15, '084')), **H4), 0, 0)]      # 83·84 를 한 번에 이어서
 def pic(n, z=.012, cx=.5, cy=.5, s0=1., day=None, big_=None):
     p = f'{N_}{n}.jpg'
     def f(t):
@@ -47,15 +52,15 @@ def fr2(i):
     if t < T7+7: return O.fr(i)
     for a, b, f, pre, post in M_:
         if a <= t < b: return f(t-a)[0]
-        if not pre and a-1 <= t < a: im, c = f(0); return iris(bg2(t), im, c, 1+t-a)
-        if not post and b <= t < b+1.1: im, c = f(t-a); return iris(bg2(t), im, c, 1-(t-b)/1.1)
+        if not pre and a-.7 <= t < a: return slide(bg2(t), f(0)[0], (a-t)/.7)
+        if not post and b <= t < b+.7: return slide(bg2(t), f(t-a)[0], (t-b)/.7)
     return bg2(t)
 def fb2(i): return fr2(i).tobytes()
 def small(i): return fr2(i).resize((1280, 720), Image.LANCZOS).tobytes()
 def audio2():
     sr = 24000; o = []
-    for i in range(9): w = wave.open(f'../rec/0{i}.wav'); o += [np.frombuffer(w.readframes(w.getnframes()), np.int16), np.zeros(int((GAPS[i] if i < 8 else 1.6)*sr), np.int16)]
-    w = wave.open('all.wav', 'wb'); w.setparams((1, 2, sr, 0, 'NONE', '')); w.writeframes(np.concatenate(o).tobytes()); w.close()
+    for i in range(9): w = wave.open({0: '../in7/00.wav', 8: '../in8/08.wav'}.get(i, f'../rec/0{i}.wav')); o += [np.frombuffer(w.readframes(w.getnframes()), np.int16), np.zeros(int((GAPS[i] if i < 8 else 1.6)*sr), np.int16)]
+    w = wave.open('all.wav', 'wb'); w.setparams((1, 2, sr, 0, 'NONE', '')); w.writeframes(pop(np.concatenate(o), sr, POPS+(ti(8, .1), ti(8, 7.15), ti(8, 11.45), ti(8, 30.65), ti(8, 31.8))).tobytes()); w.close()
 if __name__ == '__main__':
     n = int(END*FP); m = sys.argv[2]
     if m == 'still':

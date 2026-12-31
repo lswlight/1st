@@ -71,6 +71,12 @@ def iris(bg, fg, c, u):
     A = np.asarray(fg); X = np.clip((np.arange(1920)-x)/g+c[0], 0, 1919).astype(int); Y = np.clip((np.arange(1080)-y)/g+c[1], 0, 1079).astype(int)
     if g < .999: fg = fg.resize((max(1, round(1920*g)), max(1, round(1080*g))), Image.LANCZOS); A = np.asarray(fg); X = np.clip((np.arange(1920)-x+c[0]*g), 0, A.shape[1]-1).astype(int); Y = np.clip((np.arange(1080)-y+c[1]*g), 0, A.shape[0]-1).astype(int)
     P = Image.fromarray(A[Y][:, X]); yy, xx = np.mgrid[0:1080, 0:1920]; d = np.hypot(xx-x, yy-y); m = lambda R: Image.fromarray((np.clip(R-d+.5, 0, 1)*255).astype('uint8')); im = bg.copy(); im.paste(Y_, (0, 0), m(R+10*v)); im.paste(P, (0, 0), m(R)); return im
+POPS = (.12, 3.3, 8.75, 26.55)
+def pop(a, sr, T_):
+    """큰 글자가 나올 때 작은 '톡'"""
+    a = a.astype(float); n = int(.09*sr); x = np.arange(n)/sr; p = 7500*np.sin(2*np.pi*(520*x+430*(1-np.exp(-x*60))/60))*np.exp(-x*48)*np.minimum(1, x*900)
+    for t0 in T_: a[int(t0*sr):int(t0*sr)+n] += p
+    return a.clip(-32700, 32700).astype(np.int16)
 SL = os.environ.get('SLIDE', '1') == '1'                         # 1=옆으로 빠지기(Lee가 고름, 기본), 0=동그라미
 def slide(bg, fg, p):
     """민이 화면이 오른쪽으로 부드럽게 빠지고 다음 그림이 드러남. p=0 가득 -> 1 다 빠짐"""
@@ -100,9 +106,7 @@ def fr(i):
     return bg(t)
 def fb(i): return fr(i).tobytes()
 def audio():
-    sr = 24000; rd = lambda n: np.frombuffer((w := wave.open(n)).readframes(w.getnframes()), np.int16); a = np.concatenate([rd('00.wav')[:int(L0*sr)], np.zeros(int(GAP*sr), np.int16), rd('01.wav')[:int(12.95*sr)]]); a = a.astype(float)
-    for t0 in (.12, 3.3, 8.75, 26.55): n = int(.09*sr); x = np.arange(n)/sr; p = 7500*np.sin(2*np.pi*(520*x+430*(1-np.exp(-x*60))/60))*np.exp(-x*48)*np.minimum(1, x*900); a[int(t0*sr):int(t0*sr)+n] += p      # 큰 글자가 나올 때 작은 '톡'
-    a = a.clip(-32700, 32700).astype(np.int16); o = wave.open('op.wav', 'wb'); o.setparams((1, 2, sr, 0, 'NONE', '')); o.writeframes(a.tobytes()); o.close()
+    sr = 24000; rd = lambda n: np.frombuffer((w := wave.open(n)).readframes(w.getnframes()), np.int16); a = np.concatenate([rd('00.wav')[:int(L0*sr)], np.zeros(int(GAP*sr), np.int16), rd('01.wav')[:int(12.95*sr)]]); a = pop(a, sr, POPS); o = wave.open('op.wav', 'wb'); o.setparams((1, 2, sr, 0, 'NONE', '')); o.writeframes(a.tobytes()); o.close()
 if __name__ == '__main__':
     if len(sys.argv) > 2:
         T = [float(x) for x in sys.argv[3].split(',')]; M = Image.new('RGB', (1920, 360*math.ceil(len(T)/3)))
