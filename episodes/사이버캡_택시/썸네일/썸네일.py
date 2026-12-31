@@ -50,4 +50,11 @@ def easy(src, out):
     im = Image.open(src+'/2.png').convert('RGB').resize((1920, 1080), Image.LANCZOS)
     for c, q in zip((lamp(), plate()), TAXI[2]): put(im, c, q)
     d = ImageDraw.Draw(im); s.t(d, '기사 없는 택시', 60, 50, 190, s.WH); s.t(d, '4천만 원', 60, 815, 235, s.Y); im.save(out+'/썸네일_7.jpg', quality=94)
-if __name__ == '__main__': (easy if sys.argv[3:] == ['easy'] else new if sys.argv[3:] == ['new'] else main)(*sys.argv[1:3])
+def top(src, out):
+    """8: 텔레비전은 위쪽 절반만 보여 주므로 질문을 위로, 값은 각 차 아래로"""
+    im = Image.open(src+'/4.png').convert('RGB').resize((1920, 1080), Image.LANCZOS)
+    for c, q in zip((lamp(), plate()), TAXI[3]): put(im, c, q)
+    d = ImageDraw.Draw(im); s.t(d, '택시기사 사라질까?', 960, 55, 212, s.Y, 'm')
+    for a, b, x, c in (('무인택시', '4천만', 365, s.WH), ('개인택시', '1.4억', 1490, s.HOT)): s.t(d, a, x, 770, 92, s.WH, 'm'); s.t(d, b, x, 880, 170, c, 'm')
+    im.save(out+'/썸네일_8.jpg', quality=94)
+if __name__ == '__main__': (top if sys.argv[3:] == ['top'] else easy if sys.argv[3:] == ['easy'] else new if sys.argv[3:] == ['new'] else main)(*sys.argv[1:3])
