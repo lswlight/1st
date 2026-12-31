@@ -33,4 +33,12 @@ def main(src, out):
     im = op(1); print(1, s.t(ImageDraw.Draw(im), '누가 살아남을까?', 960, 820, 205, s.Y, 'm')); im.save(out+'/썸네일_1.jpg', quality=94)
     im = op(2); print(2, s.t(ImageDraw.Draw(im), '택시, 끝났다?', 60, 50, 222, s.Y)); im.save(out+'/썸네일_2.jpg', quality=94)
     im = op(3); print(3, s.mix(ImageDraw.Draw(im), [('사이버캡 ', s.Y), ('vs', s.HOT), (' 택시', s.WH)], 960, 70, 225)); im.save(out+'/썸네일_3.jpg', quality=94)
-main(*sys.argv[1:3])
+def new(src, out):
+    """새 문구(Lee 2026-12-31): 차마다 값을 붙이고 아래에 질문. 4번은 인트로 첫 장면과 같은 사진(첫화면_민이_v1을 4.png로)"""
+    for n, src_n in ((4, 4), (5, 1)):
+        im = Image.open(f'{src}/{src_n}.png').convert('RGB'); im = (seat(im) if src_n == 1 else im).resize((1920, 1080), Image.LANCZOS)
+        for c, q in zip((lamp(), plate()), TAXI[3 if n == 4 else 1]): put(im, c, q)
+        d = ImageDraw.Draw(im); L, R_, y = (480, 1440, 60) if n == 4 else (395, 1540, 50); z = 215 if n == 4 else 190
+        s.t(d, '사이버캡', L, y, 92, s.WH, 'm'); s.t(d, '택시', R_, y, 92, s.WH, 'm'); s.t(d, '4천만', L, y+120, z, s.Y, 'm'); s.t(d, '1.4억', R_, y+120, z, s.HOT, 'm')
+        print(n, s.t(d, '택시기사 사라질까?', 960, 838, 196, s.Y, 'm')); im.save(f'{out}/썸네일_{n}.jpg', quality=94)
+if __name__ == '__main__': (new if sys.argv[3:] == ['new'] else main)(*sys.argv[1:3])
