@@ -92,7 +92,7 @@ C = [(4.3, lambda t: still(N_+'040.jpg', t, .016, .3, .5, 1.12)), (6.7, lambda t
      (14.0, lambda t: still(N_+'043.jpg', t, .02, .35, .4)), (15.95, lambda t: still(N_+'043.jpg', t, .025, .33, .32, 1.7)), (18.1, lambda t: still(N_+'013.jpg', t, .02, .5, .3)), (21.35, lambda t: still(N_+'001.jpg', t, .012, .35, .75, 1.25)),
      (23.15, lambda t: still(N_+'056.jpg', t, .016)), (24.95, lambda t: end6(t)), (T7+3, lambda t: day1(t-2.6))]      # 인트로 v7_A(한 번에 이어 읽은 녹음): 문장 시작 0, 4.86, 8.59, 14.18, 18.33, 23.37초
 def end6(t): return big(still(N_+'006.jpg', t, .012, .5, .6), '사라질까?', on(t, 1.6, .2), Y_, 330, 200, 830)
-def day1(t): return big(still(N_+'004.jpg', t, .01), '첫째 날', on(t, .5, .25)*(1-on(t, 2.9, .3)), WHITE, 150, 150)
+def day1(t): return big(still(N_+'004.jpg', t, .01), '첫째 날', on(t, .5, .25)*(1-on(t, 2.9, .3)), WHITE, 120, 130, 40)
 def bg(t):
     k = max([i for i, c in enumerate(C) if t >= c[0]], default=0); im = C[k][1](t-C[k][0])
     if k and t-C[k][0] < .2: im = Image.blend(C[k-1][1](t-C[k-1][0]), im, (t-C[k][0])/.2)
