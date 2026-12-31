@@ -64,7 +64,7 @@ def fb2(i): return fr2(i).tobytes()
 def small(i): return fr2(i).resize((1280, 720), Image.LANCZOS).tobytes()
 def audio2():
     sr = 24000; o = []
-    for i in range(9): w = wave.open({0: '../in7/00.wav', 1: '../in9/01.wav', 8: '../in8/08.wav'}.get(i, f'../rec/0{i}.wav')); o += [np.frombuffer(w.readframes(w.getnframes()), np.int16), np.zeros(int((GAPS[i] if i < 8 else TAIL)*sr), np.int16)]
+    for i in range(9): w = wave.open({0: '../in7/00.wav', 1: '../in9/01.wav', 5: '../in10/05.wav', 6: '../in10/06.wav', 8: '../in10/08.wav'}.get(i, f'../rec/0{i}.wav')); o += [np.frombuffer(w.readframes(w.getnframes()), np.int16), np.zeros(int((GAPS[i] if i < 8 else TAIL)*sr), np.int16)]
     w = wave.open('all.wav', 'wb'); w.setparams((1, 2, sr, 0, 'NONE', '')); w.writeframes(pop(np.concatenate(o), sr, POPS+(T86+.9, T86+5.4, ti(8, .1), ti(8, 7.15), ti(8, 11.45), ti(8, 30.65), ti(8, 31.8))).tobytes()); w.close()
 if __name__ == '__main__':
     n = int(END*FP); m = sys.argv[2]
