@@ -1,5 +1,5 @@
 """84문장 전체 조립. 자막·모션그래픽 없음. 오프닝.py 의 함수(사진에 입 모양 얹기, 동그라미 전환)를 그대로 쓴다.
-사용: PRETENDARD=<폰트> python3 전체.py <작업 폴더> [still 초,초,... | part 번호 전체개수 | join]
+사용: PRETENDARD=<폰트> python3 전체.py <작업 폴더> [still 초,초,... | clip 시작-끝,... | part 번호 전체개수 | join]
 작업 폴더: 오프닝.py 의 것에 더해 rec/00~08.wav, o2·o3·o4.png(날마다 바뀌는 옷), g_s17~g_s84.npy(입 모양), mix.wav(배경음악.py)"""
 import 오프닝 as O
 from 오프닝 import *
@@ -54,6 +54,7 @@ def fr2(i):
         if not post and b <= t < b+1.1: im, c = f(t-a); return iris(bg2(t), im, c, 1-(t-b)/1.1)
     return bg2(t)
 def fb2(i): return fr2(i).tobytes()
+def small(i): return fr2(i).resize((1280, 720), Image.LANCZOS).tobytes()
 def audio2():
     sr = 24000; o = []
     for i in range(9): w = wave.open(f'../rec/0{i}.wav'); o += [np.frombuffer(w.readframes(w.getnframes()), np.int16), np.zeros(int((GAPS[i] if i < 8 else 1.6)*sr), np.int16)]
@@ -65,6 +66,13 @@ if __name__ == '__main__':
         with Pool(4) as q:
             for j, im in enumerate(q.imap(fr2, [int(t*FP) for t in T])): M.paste(im.resize((384, 216), Image.LANCZOS), (j % 5*384, j//5*216))
         M.save('still.jpg', quality=92)
+    elif m == 'clip':                                                # 몇 군데만 이어서 보기: clip 시작-끝,시작-끝,...
+        R = [tuple(float(v) for v in r.split('-')) for r in sys.argv[3].split(',')]; I = [i for a, b in R for i in range(int(a*FP), int(b*FP))]
+        A = ';'.join(f'[1:a]atrim={int(a*FP)/FP}:{int(b*FP)/FP},asetpts=PTS-STARTPTS[a{k}]' for k, (a, b) in enumerate(R))+';'+''.join(f'[a{k}]' for k in range(len(R)))+f'concat=n={len(R)}:v=0:a=1[a]'
+        p = subprocess.Popen(f'ffmpeg -y -v error -f rawvideo -pix_fmt rgb24 -s 1280x720 -r {FP} -i - -i mix.wav -filter_complex {A} -map 0:v -map [a] -c:v libx264 -preset veryfast -crf 21 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart 민이만.mp4'.split(), stdin=subprocess.PIPE)
+        with Pool(4) as q:
+            for x in q.imap(small, I, 8): p.stdin.write(x)
+        p.stdin.close(); print(p.wait(), len(I)/FP)
     elif m == 'part':
         k, c = int(sys.argv[3]), int(sys.argv[4]); a, b = n*k//c, n*(k+1)//c; p = subprocess.Popen(f'ffmpeg -y -v error -f rawvideo -pix_fmt rgb24 -s 1920x1080 -r {FP} -i - -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p p{k:02d}.mp4'.split(), stdin=subprocess.PIPE)
         with Pool(4) as q:
