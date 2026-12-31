@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1920, height=1080"/>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:BHS;src:url(assets/black-han-sans-korean-400-normal-1.woff2);unicode-range:U+20-22, U+27-2A, U+2C-38, U+3A-3B, U+3F, U+41-47, U+4A-4C, U+4F-5D, U+61-7B, U+7D, U+201C-201D, U+AC00, U+ACE0, U+AE30, U+B2E4, U+B85C, U+B9AC, U+C0AC, U+C2A4, U+C2DC, U+C774, U+C778, U+C9C0, U+D558}
+@font-face{font-family:BHS;src:url(assets/black-han-sans-korean-400-normal-2.woff2);unicode-range:U+39, U+49, U+4D-4E, U+AC04, U+AC1C, U+AC70, U+AC8C, U+ACBD, U+ACF5, U+ACFC, U+AD00, U+AD6C, U+ADF8, U+B098, U+B0B4, U+B294, U+B2C8, U+B300, U+B3C4, U+B3D9, U+B4DC, U+B4E4, U+B77C, U+B7EC, U+B85D, U+B97C, U+B9C8, U+B9CC, U+BA54, U+BA74, U+BA85, U+BAA8, U+BB34, U+BB38, U+BBF8, U+BC14, U+BC29, U+BC88, U+BCF4, U+BD80, U+BE44, U+C0C1, U+C11C, U+C120, U+C131, U+C138, U+C18C, U+C218, U+C2B5, U+C2E0, U+C544, U+C548, U+C5B4, U+C5D0, U+C5EC, U+C5F0, U+C601, U+C624, U+C694, U+C6A9, U+C6B0, U+C6B4, U+C6D0, U+C704, U+C720, U+C73C, U+C740, U+C744, U+C74C, U+C758, U+C77C, U+C785, U+C788, U+C790-C791, U+C7A5, U+C804, U+C815, U+C81C, U+C870, U+C8FC, U+C911, U+C9C4, U+CCB4, U+CE58, U+CE74, U+D06C, U+D0C0, U+D130, U+D2B8, U+D3EC, U+D504, U+D55C, U+D569, U+D574, U+D638, U+D654, U+D68C}
+@font-face{font-family:BHS;src:url(assets/black-han-sans-korean-400-normal-3.woff2);unicode-range:U+48, U+7C, U+AC10, U+AC15, U+AC74, U+AC80, U+AC83, U+ACC4, U+AD11, U+AD50, U+AD6D, U+ADFC, U+AE00, U+AE08, U+AE4C, U+B0A8, U+B124, U+B144, U+B178, U+B274, U+B2A5, U+B2E8, U+B2F9, U+B354, U+B370, U+B418, U+B41C, U+B4F1, U+B514, U+B798, U+B808, U+B824-B825, U+B8CC, U+B978, U+B9D0, U+B9E4, U+BAA9, U+BB3C, U+BC18, U+BC1C, U+BC30, U+BC84, U+BCF5, U+BCF8, U+BD84, U+BE0C, U+BE14, U+C0B0, U+C0C9, U+C0DD, U+C124, U+C2DD, U+C2E4, U+C2EC, U+C54C, U+C57C-C57D, U+C591, U+C5C5-C5C6, U+C5ED, U+C608, U+C640, U+C6B8, U+C6D4, U+C784, U+C7AC, U+C800-C801, U+C9C1, U+C9D1, U+CC28, U+CC98, U+CC9C, U+CCAD, U+CD5C, U+CD94, U+CD9C, U+CDE8, U+CE68, U+CF54, U+D0DC, U+D14C, U+D1A0, U+D1B5, U+D2F0, U+D30C, U+D310, U+D398, U+D45C, U+D50C, U+D53C, U+D560, U+D568, U+D589, U+D604, U+D6C4, U+D788}
+@font-face{font-family:BHS;src:url(assets/black-han-sans-latin-400-normal.woff2);unicode-range:U+20-5F, U+61-7E, U+D7, U+F7, U+2018-2019, U+201C-201D}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#111}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#111}
+.clip{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden}
+.paper{background:#f4f1ea}
+.cam{position:absolute;left:0;top:0;width:1672px;height:941px;transform-origin:0 0}
+.cam img{position:absolute;left:0;top:0;width:1672px;height:941px;display:block}
+.p{position:absolute;overflow:hidden;border:9px solid #161414;background:#fff}
+.sk{transform-origin:50% 50%}
+#world{position:absolute;inset:0;transform-origin:0 0}
+#date{position:absolute;left:90px;top:70px;font:190px/1 BHS;color:#fff;-webkit-text-stroke:26px #161414;paint-order:stroke fill;letter-spacing:-4px;transform-origin:20% 60%;white-space:nowrap}
+#lines{position:absolute;left:-60px;top:-60px;width:2040px;height:1200px;fill:#161414;transform-origin:50% 52%}
+#flash{position:absolute;inset:0;background:#fff}
+#glow{position:absolute;inset:0;mix-blend-mode:soft-light;background:radial-gradient(circle at 92% 35%,#dfe6ff 0,rgba(190,200,255,.5) 35%,transparent 70%)}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="10.56" data-width="1920" data-height="1080">
+ <section id="s1" class="clip paper" data-start="0" data-duration="4.62"><div id="world">
+  <div class="p" id="p1" style="left:30px;top:30px;width:900px;height:500px"><div class="cam" id="c1"><img src="assets/im002.jpg"/></div></div>
+  <div class="p" id="p2" style="left:30px;top:550px;width:900px;height:500px"><div class="cam" id="c2"><img src="assets/im002.jpg"/></div></div>
+  <div class="p" id="p3" style="left:950px;top:30px;width:940px;height:1020px"><div class="cam" id="c3b"><img src="assets/bg002.jpg"/></div><div class="cam" id="c3f"><img src="assets/fg002.png"/></div></div>
+ </div></section>
+ <section id="s2" class="clip" data-start="4.52" data-duration="2.4"><div class="cam" id="c4"><img src="assets/im003.jpg"/></div><div id="glow"></div><div id="date">12월 23일</div></section>
+ <section id="s3" class="clip" data-start="6.86" data-duration="1.4"><div id="shake" style="position:absolute;inset:0"><div class="cam" id="c5b"><img src="assets/bg003.jpg"/></div><svg id="lines" viewBox="0 0 1920 1120"><polygon points="1807,545 3084,510 3085,537"/><polygon points="1862,596 3083,630 3080,660"/><polygon points="1706,624 3072,723 3066,757"/><polygon points="1815,698 3033,880 3024,908"/><polygon points="1709,695 3025,906 3005,957"/><polygon points="1807,790 2948,1076 2925,1116"/><polygon points="1797,805 2930,1108 2899,1158"/><polygon points="1608,793 2850,1228 2838,1244"/><polygon points="1607,832 2788,1305 2760,1337"/><polygon points="1624,897 2679,1420 2662,1436"/><polygon points="1651,939 2636,1459 2609,1482"/><polygon points="1528,943 2500,1568 2454,1600"/><polygon points="1437,931 2397,1637 2337,1674"/><polygon points="1389,960 2242,1726 2204,1745"/><polygon points="1412,1023 2157,1768 2135,1778"/><polygon points="1334,982 2089,1798 2044,1818"/><polygon points="1264,998 1890,1874 1864,1883"/><polygon points="1218,1020 1764,1913 1686,1934"/><polygon points="1225,1169 1603,1954 1537,1967"/><polygon points="1167,1079 1539,1967 1508,1973"/><polygon points="1078,1043 1327,2000 1297,2004"/><polygon points="1062,1083 1261,2007 1224,2011"/><polygon points="992,1125 1055,2021 1028,2021"/><polygon points="917,1057 863,2020 802,2018"/><polygon points="864,1180 776,2016 696,2011"/><polygon points="846,1090 669,2008 628,2004"/><polygon points="781,1059 464,1982 437,1977"/><polygon points="727,1050 331,1956 271,1943"/><polygon points="661,1055 183,1921 107,1899"/><polygon points="640,1028 73,1889 41,1878"/><polygon points="601,988 -90,1831 -113,1822"/><polygon points="489,1022 -244,1765 -277,1749"/><polygon points="406,1039 -344,1714 -384,1693"/><polygon points="373,985 -475,1638 -532,1601"/><polygon points="386,949 -543,1594 -564,1579"/><polygon points="408,889 -621,1537 -670,1498"/><polygon points="275,885 -777,1402 -799,1380"/><polygon points="321,847 -811,1368 -827,1351"/><polygon points="292,814 -890,1279 -909,1256"/><polygon points="309,744 -998,1129 -1013,1102"/><polygon points="212,760 -1013,1103 -1027,1078"/><polygon points="121,721 -1082,964 -1091,944"/><polygon points="105,667 -1124,846 -1137,797"/><polygon points="124,635 -1144,763 -1150,735"/><polygon points="95,619 -1151,730 -1158,680"/><polygon points="166,557 -1165,563 -1165,540"/><polygon points="216,519 -1161,468 -1155,419"/><polygon points="40,471 -1146,365 -1142,347"/><polygon points="95,451 -1135,315 -1126,280"/><polygon points="132,388 -1081,154 -1067,121"/><polygon points="71,341 -1047,80 -1033,53"/><polygon points="228,343 -1002,-1 -980,-37"/><polygon points="255,314 -952,-78 -918,-124"/><polygon points="216,239 -856,-200 -826,-232"/><polygon points="347,245 -755,-303 -728,-328"/><polygon points="268,157 -680,-370 -643,-400"/><polygon points="437,229 -625,-414 -582,-446"/><polygon points="357,107 -495,-505 -456,-530"/><polygon points="513,173 -382,-574 -344,-594"/><polygon points="451,55 -263,-636 -238,-648"/><polygon points="505,38 -154,-685 -112,-702"/><polygon points="633,64 66,-766 97,-776"/><polygon points="631,-23 177,-799 205,-807"/><polygon points="727,57 295,-829 334,-837"/><polygon points="741,-38 414,-853 466,-862"/><polygon points="803,-64 576,-878 621,-883"/><polygon points="868,-32 693,-890 774,-896"/><polygon points="942,-87 898,-901 942,-902"/><polygon points="967,78 952,-902 1010,-902"/><polygon points="1021,32 1092,-899 1164,-895"/><polygon points="1099,1 1303,-883 1334,-879"/><polygon points="1160,-67 1379,-873 1451,-862"/><polygon points="1240,-37 1598,-834 1628,-828"/><polygon points="1235,52 1690,-813 1716,-806"/><polygon points="1360,-10 1860,-765 1908,-749"/><polygon points="1326,102 1949,-734 2019,-708"/><polygon points="1424,97 2154,-649 2179,-638"/><polygon points="1496,110 2296,-577 2319,-564"/><polygon points="1534,101 2330,-557 2359,-540"/><polygon points="1528,202 2507,-442 2545,-414"/><polygon points="1694,161 2620,-353 2636,-339"/><polygon points="1595,228 2635,-340 2670,-308"/><polygon points="1573,301 2754,-224 2786,-187"/><polygon points="1801,274 2857,-99 2872,-78"/><polygon points="1648,357 2907,-25 2920,-4"/><polygon points="1739,353 2931,13 2953,53"/><polygon points="1794,380 2978,102 2996,141"/><polygon points="1753,447 3038,253 3044,274"/><polygon points="1752,491 3064,355 3072,397"/><polygon points="1665,536 3082,477 3083,496"/></svg><div class="cam" id="c5f"><img src="assets/fg003.png"/></div></div><div id="flash"></div></section>
+ <section id="s4" class="clip paper" data-start="8.2" data-duration="1.46">
+  <div class="p sk" id="q1" style="left:-70px;top:30px;width:700px;height:1020px"><div class="cam" id="d1"><img src="assets/im003.jpg"/></div></div>
+  <div class="p sk" id="q2" style="left:650px;top:30px;width:620px;height:1020px"><div class="cam" id="d2"><img src="assets/im003.jpg"/></div></div>
+  <div class="p sk" id="q3" style="left:1290px;top:30px;width:700px;height:1020px"><div class="cam" id="d3"><img src="assets/im003.jpg"/></div></div>
+ </section>
+ <section id="s5" class="clip" data-start="9.6" data-duration="0.96"><div class="cam" id="c6"><img src="assets/im003.jpg"/></div></section>
+ <audio id="snd" src="assets/sound.wav" data-start="0" data-duration="10.56" data-volume="1"></audio>
+</div>
+<script>
+window.__timelines=window.__timelines||{};
+const tl=gsap.timeline({paused:true});
+// 그림의 (x,y)를 w×h 칸 가운데에 z배로 놓는 자리
+const at=(w,h,x,y,z)=>{const k=Math.max(w/1672,h/941)*z,c=(v,m)=>Math.min(0,Math.max(m,v));return{x:c(w/2-x*1672*k,w-1672*k),y:c(h/2-y*941*k,h-941*k),scale:k}};
+const cam=(s,w,h,a,b,t,d,e)=>tl.fromTo(s,at(w,h,...a),{...at(w,h,...b),duration:d,ease:e||"none",immediateRender:false},t);
+// 만화 한 쪽 위를 옮겨 다니는 카메라: 칸 하나를 화면 가득
+const see=(x,y,w,h,r)=>{const k=Math.max(1920/w,1080/h);return{x:960-(x+w/2)*k,y:540-(y+h/2)*k,scale:k,rotation:r||0}};
+const P1=see(39,39,882,482),P2=see(39,559,882,482),P3=see(959,150,922,519);
+tl.set("#world",P1,0);
+tl.to("#world",{...P2,duration:.34,ease:"power3.inOut"},.93);
+tl.to("#world",{...P3,duration:.36,ease:"power3.inOut"},1.92);
+tl.to("#world",{x:0,y:0,scale:1,duration:.5,ease:"power3.inOut"},3.1);
+tl.to("#world",{x:-29,y:-16,scale:1.03,duration:1.05,ease:"none"},3.6);
+cam("#c1",882,482,[.27,.5,1.7],[.25,.5,1.85],0,4.6);
+cam("#c2",882,482,[.565,.44,2.3],[.565,.40,2.6],0,4.6);
+cam("#c3b",922,1002,[.62,.30,1.25],[.60,.30,1.28],1.8,2.8);
+cam("#c3f",922,1002,[.605,.29,1.32],[.597,.285,1.48],1.8,2.8);
+tl.fromTo("#s2",{xPercent:100},{xPercent:0,duration:.22,ease:"power3.out"},4.52);
+cam("#c4",1920,1080,[.84,.33,1.45],[.93,.33,1.75],4.52,2.4,"power1.in");
+[4.9,5.2,5.45,5.8,6.1,6.45,6.7].forEach((t,i)=>tl.set("#glow",{opacity:[.9,.45,1,.55,.95,.5,1][i]},t));
+tl.set("#date",{opacity:0},0);
+tl.fromTo("#date",{opacity:1,scale:2.1,rotation:-9},{opacity:1,scale:1,rotation:-3,duration:.2,ease:"power4.in",immediateRender:false},5.34);
+tl.to("#date",{scale:1.05,duration:1.3,ease:"none"},5.54);
+cam("#c5b",1920,1080,[.50,.34,1.5],[.49,.34,1.6],6.86,1.4,"power2.out");
+cam("#c5f",1920,1080,[.475,.36,1.62],[.465,.35,2.0],6.86,1.4,"power3.out");
+tl.fromTo("#flash",{opacity:.9},{opacity:0,duration:.16,ease:"none"},6.86);
+[[-22,14],[18,-12],[-13,-8],[9,7],[-5,3],[0,0]].forEach((s,i)=>tl.set("#shake",{x:s[0],y:s[1]},6.86+i*.066));
+for(let i=0;i<14;i++)tl.set("#lines",{rotation:[0,2,-1.5][i%3],scale:[1,1.04,.98][i%3]},6.86+i*.1);
+tl.set(".sk",{skewX:-5},0);tl.set(["#d1 img","#d2 img","#d3 img"],{skewX:5},0);
+tl.fromTo("#q1",{y:-1150},{y:0,duration:.2,ease:"back.out(1.2)"},8.2);
+tl.fromTo("#q2",{y:1150},{y:0,duration:.2,ease:"back.out(1.2)"},8.48);
+tl.fromTo("#q3",{y:-1150},{y:0,duration:.2,ease:"back.out(1.2)"},8.76);
+cam("#d1",682,1002,[.20,.5,1.5],[.20,.47,1.68],8.2,1.46);
+cam("#d2",602,1002,[.45,.42,1.6],[.45,.39,1.8],8.2,1.46);
+cam("#d3",682,1002,[.70,.5,1.5],[.70,.48,1.68],8.2,1.46);
+cam("#c6",1920,1080,[.45,.5,1.22],[.5,.5,1.02],9.6,.96,"power2.out");
+window.__timelines["main"]=tl;
+</script></body></html>
