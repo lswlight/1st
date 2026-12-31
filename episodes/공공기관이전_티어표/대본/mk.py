@@ -2,9 +2,10 @@
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../직업티어표/대본'))
 from spoken import chars, clip, R
+V=sys.argv[1] if len(sys.argv)>1 else ''
 t=0; n=0; out=[]; rec=[]; cnt={}; bad=[]; host=[]; run=mx=0
 f=lambda x:f'{int(x)//60}:{int(x)%60:02d}'
-for l in open('src.txt',encoding='utf-8'):
+for l in open(f'src{V}.txt',encoding='utf-8'):
     l=l.strip()
     if not l: continue
     if l.startswith('=='):
@@ -17,7 +18,7 @@ for l in open('src.txt',encoding='utf-8'):
     run=run+1 if k in('패널','티어표') else 0; mx=max(mx,run)
     out.append(f'| {n} | {f(t)} | {k} | {T:.1f}초 | {f"{cl}초" if k=="그림" else "편집"} | {d} | {s} |'); rec.append(f'{n} {d}')
     a=cnt.setdefault(k,[0,0]); a[0]+=1; a[1]+=T; t+=cl if k=='그림' and cl else T+.5
-open('표.md','w',encoding='utf-8').write('\n'.join(out)+'\n'); open('녹음원고.txt','w',encoding='utf-8').write('\n'.join(rec).strip()+'\n')
+open(f'표{V}.md','w',encoding='utf-8').write('\n'.join(out)+'\n'); open(f'녹음원고{V}.txt','w',encoding='utf-8').write('\n'.join(rec).strip()+'\n')
 print('문장',n,'길이',f(t),{k:(a,round(b)) for k,(a,b) in cnt.items()},'패널·티어표 연속',mx)
 g=[b-a for a,b in zip(host,host[1:])]; print('민이 등장',[f(x) for x in host],'가장 긴 공백',round(max(g)),'초')
 for b in bad: print('고칠 곳',*b)
