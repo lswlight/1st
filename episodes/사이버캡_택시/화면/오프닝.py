@@ -71,13 +71,19 @@ def iris(bg, fg, c, u):
     A = np.asarray(fg); X = np.clip((np.arange(1920)-x)/g+c[0], 0, 1919).astype(int); Y = np.clip((np.arange(1080)-y)/g+c[1], 0, 1079).astype(int)
     if g < .999: fg = fg.resize((max(1, round(1920*g)), max(1, round(1080*g))), Image.LANCZOS); A = np.asarray(fg); X = np.clip((np.arange(1920)-x+c[0]*g), 0, A.shape[1]-1).astype(int); Y = np.clip((np.arange(1080)-y+c[1]*g), 0, A.shape[0]-1).astype(int)
     P = Image.fromarray(A[Y][:, X]); yy, xx = np.mgrid[0:1080, 0:1920]; d = np.hypot(xx-x, yy-y); m = lambda R: Image.fromarray((np.clip(R-d+.5, 0, 1)*255).astype('uint8')); im = bg.copy(); im.paste(Y_, (0, 0), m(R+10)); im.paste(P, (0, 0), m(R)); return im
+SL = os.environ.get('SLIDE') == '1'                         # 1=옆으로 빠지기(게으른 공대리 영상 참고), 아니면 동그라미
+def slide(bg, fg, p):
+    """민이 화면이 오른쪽으로 부드럽게 빠지고 다음 그림이 드러남. p=0 가득 -> 1 다 빠짐"""
+    if p <= 0: return fg
+    if p >= 1: return bg
+    x = int(1920*p*p*(3-2*p)); im = bg.copy(); im.paste(fg.crop((0, 0, 1920-x, 1080)), (x, 0)); ImageDraw.Draw(im).rectangle((x-10, 0, x, 1080), fill=Y_); return im
 @lru_cache(None)
 def src(p): return Image.open(p).convert('RGB')
 def still(p, t, z=.012, cx=.5, cy=.5, s0=1.0):
     im = src(p); b = max(1920/im.width, 1080/im.height); return cam(im, b*(s0+z*t), im.width*cx, im.height*cy)[0]
 def big(im, s, a, col=WHITE, y=190, n=190, x=80): txt(im, s, x, y, n, col, 'Black', a=a, st=12); return im
-C = [(4.3, lambda t: still(N_+'040.jpg', t, .016, .3, .5, 1.12)), (8.45, lambda t: big(still(N_+'003.jpg', t, .016, .45, .6), '4천만 원', on(t, .3, .2)*(1-on(t, 2.75, .2)), Y_, 170, 190)), (11.35, lambda t: still(N_+'009.jpg', t, .016)),
-     (14.0, lambda t: still(N_+'043.jpg', t, .02, .35, .4)), (18.1, lambda t: still(N_+'013.jpg', t, .02, .5, .3)), (21.35, lambda t: still(N_+'001.jpg', t, .012, .35, .75, 1.25)),
+C = [(4.3, lambda t: still(N_+'040.jpg', t, .016, .3, .5, 1.12)), (6.7, lambda t: still(N_+'040.jpg', t, .02, .3, .28, 2.0)), (8.45, lambda t: big(still(N_+'003.jpg', t, .016, .45, .6), '4천만 원', on(t, .3, .2)*(1-on(t, 2.75, .2)), Y_, 170, 190)), (11.35, lambda t: still(N_+'009.jpg', t, .016)),
+     (14.0, lambda t: still(N_+'043.jpg', t, .02, .35, .4)), (15.95, lambda t: still(N_+'043.jpg', t, .025, .33, .32, 1.7)), (18.1, lambda t: still(N_+'013.jpg', t, .02, .5, .3)), (21.35, lambda t: still(N_+'001.jpg', t, .012, .35, .75, 1.25)),
      (23.15, lambda t: still(N_+'056.jpg', t, .016)), (24.95, lambda t: end6(t)), (T7+3, lambda t: day1(t-2.6))]      # 인트로 v7_A(한 번에 이어 읽은 녹음): 문장 시작 0, 4.86, 8.59, 14.18, 18.33, 23.37초
 def end6(t): return big(still(N_+'006.jpg', t, .012, .5, .6), '사라질까?', on(t, 1.6, .2), Y_, 330, 200, 830)
 def day1(t): return big(still(N_+'004.jpg', t, .01), '첫째 날', on(t, .5, .25)*(1-on(t, 2.9, .3)), WHITE, 150, 150)
@@ -87,13 +93,16 @@ def bg(t):
     return im
 def fr(i):
     t = i/FP
-    if t < 5.7: f, c = minA(t); return f if t < 4.5 else iris(bg(t), f, c, 1-(t-4.5)/1.2)
+    if t < 5.7: f, c = minA(t); return f if t < 4.5 else slide(bg(t), f, (t-4.5)/.7) if SL else iris(bg(t), f, c, 1-(t-4.5)/1.2)
     u = t-T7
+    if SL and -.7 <= u < 6.3: f, c = minB(max(0, u)); return f if 0 <= u < 5.55 else slide(bg(t), f, -u/.7 if u < 0 else (u-5.55)/.7)
     if -1 <= u < 6.65: f, c = minB(max(0, u)); return f if 0 <= u < 5.4 else iris(bg(t) if u < 0 else bg(t), f, c, 1+u if u < 0 else 1-(u-5.4)/1.25)
     return bg(t)
 def fb(i): return fr(i).tobytes()
 def audio():
-    sr = 24000; rd = lambda n: np.frombuffer((w := wave.open(n)).readframes(w.getnframes()), np.int16); a = np.concatenate([rd('00.wav')[:int(L0*sr)], np.zeros(int(GAP*sr), np.int16), rd('01.wav')[:int(12.95*sr)]]); o = wave.open('op.wav', 'wb'); o.setparams((1, 2, sr, 0, 'NONE', '')); o.writeframes(a.tobytes()); o.close()
+    sr = 24000; rd = lambda n: np.frombuffer((w := wave.open(n)).readframes(w.getnframes()), np.int16); a = np.concatenate([rd('00.wav')[:int(L0*sr)], np.zeros(int(GAP*sr), np.int16), rd('01.wav')[:int(12.95*sr)]]); a = a.astype(float)
+    for t0 in (.12, 3.3, 8.75, 26.55): n = int(.09*sr); x = np.arange(n)/sr; p = 7500*np.sin(2*np.pi*(520*x+430*(1-np.exp(-x*60))/60))*np.exp(-x*48)*np.minimum(1, x*900); a[int(t0*sr):int(t0*sr)+n] += p      # 큰 글자가 나올 때 작은 '톡'
+    a = a.clip(-32700, 32700).astype(np.int16); o = wave.open('op.wav', 'wb'); o.setparams((1, 2, sr, 0, 'NONE', '')); o.writeframes(a.tobytes()); o.close()
 if __name__ == '__main__':
     if len(sys.argv) > 2:
         T = [float(x) for x in sys.argv[3].split(',')]; M = Image.new('RGB', (1920, 360*math.ceil(len(T)/3)))
