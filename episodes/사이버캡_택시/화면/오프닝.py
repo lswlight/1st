@@ -88,7 +88,7 @@ def src(p): return Image.open(p).convert('RGB')
 def still(p, t, z=.012, cx=.5, cy=.5, s0=1.0):
     im = src(p); b = max(1920/im.width, 1080/im.height); return cam(im, b*(s0+z*t), im.width*cx, im.height*cy)[0]
 def big(im, s, a, col=WHITE, y=190, n=190, x=80): txt(im, s, x, y, n, col, 'Black', a=a, st=12); return im
-C = [(4.3, lambda t: still(N_+'040.jpg', t, .016, .3, .5, 1.12)), (6.7, lambda t: still(N_+'040.jpg', t, .02, .3, .28, 2.0)), (8.45, lambda t: big(still(N_+'003.jpg', t, .016, .45, .6), '4천만 원', on(t, .3, .2)*(1-on(t, 2.75, .2)), Y_, 170, 190)), (11.35, lambda t: still(N_+'009.jpg', t, .016)),
+C = [(4.3, lambda t: still(N_+'040.jpg', t, .016, .3, .5, 1.12)), (6.7, lambda t: still(N_+'040.jpg', t, .02, .3, .28, 2.0)), (8.45, lambda t: big(still(N_+'003.jpg', t, .016, .45, .6), '4천만 원', on(t, .3, .2)*(1-on(t, 2.75, .2)), Y_, 130, 190, 860)), (11.35, lambda t: still(N_+'009.jpg', t, .016)),
      (14.0, lambda t: still(N_+'043.jpg', t, .02, .35, .4)), (15.95, lambda t: still(N_+'043.jpg', t, .025, .33, .32, 1.7)), (18.1, lambda t: still(N_+'013.jpg', t, .02, .5, .3)), (21.35, lambda t: still(N_+'001.jpg', t, .012, .35, .75, 1.25)),
      (23.15, lambda t: still(N_+'056.jpg', t, .016)), (24.95, lambda t: end6(t)), (T7+3, lambda t: day1(t-2.6))]      # 인트로 v7_A(한 번에 이어 읽은 녹음): 문장 시작 0, 4.86, 8.59, 14.18, 18.33, 23.37초
 def end6(t): return big(still(N_+'006.jpg', t, .012, .5, .6), '사라질까?', on(t, 1.6, .2), Y_, 330, 200, 830)
