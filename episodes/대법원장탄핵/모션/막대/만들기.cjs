@@ -1,0 +1,15 @@
+// 막대 하나로 설명하는 시안. 사용: node 만들기.cjs  → 이미지_1~4.png
+const {chromium}=require('playwright');
+const R='#e5281e',B='#2468f2',Y='#ffc83a',W='#ffffff',N=20319,pct=v=>v/N*100+'%';
+const css=`*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;background:#15161a;color:#fff;font-family:Pretendard,'Noto Sans CJK KR','Noto Sans KR',sans-serif;font-weight:800;position:relative;overflow:hidden;word-break:keep-all}
+h1{position:absolute;top:80px;width:100%;text-align:center;font-size:104px;font-weight:900;letter-spacing:-3px}.a{position:absolute}
+.bar{position:absolute;left:110px;width:1700px;display:flex;border-radius:18px;overflow:hidden}.bar div{height:100%;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.n{position:absolute;bottom:44px;width:100%;text-align:center;font-size:32px;font-weight:600;color:#b9bac0}`;
+const S=[
+`<h1>총회에 온 학생 2,238명</h1><div class="bar" style="top:390px;height:330px"><div style="width:99.5%;background:${R};font-size:110px">탄핵 반대 2,227명</div><div style="flex:1;background:${W}"></div></div><div class="n">오른쪽 끝의 흰 줄: 규탄 반대 1명, 기권·무효 10명</div>`,
+`<h1>그런데 전교생은 20,319명</h1><div class="bar" style="top:390px;height:330px"><div style="width:${pct(2238)};background:${R}"></div><div style="flex:1;background:${Y};color:#15161a;font-size:110px">투표 안 한 학생 18,081명</div></div><div class="a" style="left:110px;top:745px;font-size:54px;color:#ff6a5f">온 학생 2,238명</div>`,
+`<h1>투표 안 한 학생의 생각은?</h1>
+${[['만약 거의 모두 탄핵 반대라면',300,20217],['만약 절반만 탄핵 반대라면',630,10160]].map(([t,y,r])=>`<div class="a" style="left:110px;top:${y}px;font-size:52px">${t}</div><div class="a" style="right:110px;top:${y}px;font-size:52px">총회 결과 <span style="color:${Y}">99.5%</span></div><div class="bar" style="top:${y+78}px;height:170px"><div style="width:${pct(2238)};background:${R};border:8px solid #fff;border-radius:18px 0 0 18px;font-size:36px">온 학생</div><div style="width:${pct(r-2238)};background:${R};font-size:64px">탄핵 반대</div><div style="flex:1;background:${B};font-size:64px">${r<15000?'탄핵 찬성':''}</div></div>`).join('')}<div class="n">흰 테두리 밖은 실제 조사가 아니라 가정한 것</div>`,
+`<h1>다른 학교도 마찬가지</h1>${[['계명대',20319,2238,0],['중앙대',23840,2803,1],['서울대',16310,2410,1],['부산대',18984,3529,1],['경상국립대',23373,4737,0],['유니스트',1836,398,1]].map(([t,n,v,ap],i)=>{const y=262+i*119;return `<div class="a" style="left:110px;top:${y+17}px;font-size:50px">${t}</div><div class="bar" style="left:400px;width:1410px;top:${y}px;height:94px;border-radius:12px"><div style="width:${v/n*100}%;background:${R};font-size:${v/n<.13?40:46}px">${v.toLocaleString()}명</div><div style="flex:1;background:${Y};color:#15161a;font-size:46px">투표 안 함 ${ap?'약 ':''}${(ap?Math.round((n-v)/100)*100:n-v).toLocaleString()}명</div></div>`}).join('')}<div class="n">빨강: 총회에서 표결한 학생 · '약'은 정족수로 계산한 어림값</div>`];
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1920,height:1080}});
+for(let i=0;i<4;i++){await p.setContent(`<meta charset=utf-8><style>${css}</style>${S[i]}`);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`${__dirname}/이미지_${i+1}.png`})}await b.close()})();
