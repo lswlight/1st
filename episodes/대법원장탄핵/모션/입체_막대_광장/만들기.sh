@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 밤 광장의 빛 막대. 지금은 정지 화면용이다(draw(0)~draw(3)이 장면 번호). 사용: bash 만들기.sh 준비
+# 밤 광장의 빛 막대. 지금은 정지 화면용이다(draw(0)~draw(5)이 장면 번호). 사용: bash 만들기.sh 준비
 set -e
 S="$(cd "$(dirname "$0")" && pwd)"; T="$HOME/.cache/hyperframes_점수판/tool"; P="$HOME/.cache/hyperframes_점수판/proj3d_plaza"
 mkdir -p "$T" "$P/a"; cd "$T"; [ -f package.json ] || echo '{"private":true}' > package.json

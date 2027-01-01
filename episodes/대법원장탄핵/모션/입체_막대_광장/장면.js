@@ -1,4 +1,4 @@
-// 동동이가 그린 밤 광장 위에 빛 막대를 세운다. 길이는 실제 인원 비율. draw(n)은 n번 장면의 정지 화면(0~3).
+// 동동이가 그린 밤 광장 위에 빛 막대를 세운다. 길이는 실제 인원 비율. draw(n)은 n번 장면의 정지 화면(0~5).
 // 순서: 광장 사진 → 바닥에 비친 막대(돌 무늬와 섞음) → 번지는 빛 → 막대 → 학생 뒷모습
 import * as THREE from 'three';
 const W=1920,H=1080,$=q=>document.querySelector(q),f=n=>n.toLocaleString();
@@ -6,7 +6,7 @@ const out=$('#c').getContext('2d'),mk=()=>{const k=document.createElement('canva
 const img=s=>{const i=new Image();i.src='a/'+s;return i},P1=img('plaza1.jpg'),P2=img('plaza2.jpg'),PP=img('people.png');
 const ren=new THREE.WebGLRenderer({canvas:mk(),antialias:true,alpha:true,preserveDrawingBuffer:true});ren.setSize(W,H,false);ren.setClearColor(0,0);
 const cam=new THREE.PerspectiveCamera(28,W/H,1,200);
-const C={R:['#cf0f0a','#ff4a3a'],B:['#0a43d2','#4a90ff'],Y:['#eb9c08','#ffcf52'],Z:['#dfe6f2','#ffffff']};
+const C={R:['#cf0f0a','#ff4a3a'],B:['#0a43d2','#4a90ff'],Y:['#eb9c08','#ffcf52'],Z:['#dfe6f2','#ffffff'],r:['#4a1512','#a8433a'],b:['#10234f','#3f66b0']};
 const tex=(w,h,fn)=>{const k=document.createElement('canvas');k.width=w;k.height=h;fn(k.getContext('2d'),w,h);const t=new THREE.CanvasTexture(k);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=16;return t};
 let g;
 function text(s,h,c){const F='900 220px P',q=document.createElement('canvas').getContext('2d');q.font=F;const w=Math.ceil(q.measureText(s).width)+60;const m=new THREE.Mesh(new THREE.PlaneGeometry(h*w/290,h),new THREE.MeshBasicMaterial({transparent:true,depthTest:false,map:tex(w,290,x=>{x.font=F;x.textBaseline='middle';if(c!=='#1b1002'){x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=22;x.shadowOffsetY=6}x.fillStyle=c||'#fff';x.fillText(s,30,150)})}));m.renderOrder=9;m.name='t';return m}
@@ -29,7 +29,11 @@ const SC=[
   bar(-8,4.55,0,16,2,2,[[a,'R','온 학생',.58,'#fff',.25,1],[20217/20319-a,'R','탄핵 반대',1.35],[1-20217/20319,'B']]);label('만약 거의 모두 탄핵 반대라면',.86,-8.15,3.98,.3);label('총회 결과 99.5%',.86,8.1,3.98,.3,'#ffc73f',1);
   bar(-8,1.05,0,16,2,2,[[a,'R','온 학생',.58,'#fff',.25,1],[.5-a,'R','탄핵 반대',1.35],[.5,'B','탄핵 찬성',1.35]]);label('만약 절반만 탄핵 반대라면',.86,-8.15,.48,.3);label('총회 결과 99.5%',.86,8.1,.48,.3,'#ffc73f',1)}},
  {h:'다른 학교도 마찬가지',n:"빨강: 총회에서 표결한 학생 · '약'은 정족수로 계산한 어림값",c:C2,go(){[['계명대',20319,2238,0],['중앙대',23840,2803,1],['서울대',16310,2410,1],['부산대',18984,3529,1],['경상국립대',23373,4737,0],['유니스트',1836,398,1]].forEach(([t,n,v,ap],i)=>{const y=.15+(5-i)*1.14;
-  bar(-5.3,y,0,13.6,.9,1.1,[[v/n,'R',f(v)+'명',.5,'#fff',.1],[1-v/n,'Y','투표 안 함 '+(ap?'약 ':'')+f(ap?Math.round((n-v)/100)*100:n-v)+'명',.66,'#1b1002']]);label(t,.72,-8.7,y+.47,.1)})}}];
+  bar(-5.3,y,0,13.6,.9,1.1,[[v/n,'R',f(v)+'명',.5,'#fff',.1],[1-v/n,'Y','투표 안 함 '+(ap?'약 ':'')+f(ap?Math.round((n-v)/100)*100:n-v)+'명',.66,'#1b1002']]);label(t,.72,-8.7,y+.47,.1)})}},
+ {h:'이 결과가 나오려면 <em>202배</em>',n:'만약 절반만 탄핵 반대라면 · 계산한 값이지 실제 조사가 아님',c:C2,go(){
+  bar(-8,4.55,0,16,2,2,[[2227/10160,'R','온 2,227명',.66,'#fff',.25,1],[1-2227/10160,'r','안 온 학생',.9,'#e8b9b3']]);label('탄핵 반대 학생 10,160명 중',.86,-8.15,3.98,.3);label('2,227명이 와야 하고',.86,8.1,3.98,.3,'#ff8378',1);
+  bar(-8,1.05,0,16,2,2,[[11/10159,'Z'],[1-11/10159,'b','안 온 학생',.9,'#b9cbee']]);label('나머지 학생 10,159명 중',.86,-8.15,.48,.3);label('11명만 와야 한다',.86,8.1,.48,.3,'#8fb6ff',1)}},
+ {h:'투표 안 한 <em>18,081명</em>은',n:'계명대 전교생 20,319명 기준',c:C1,who:1,go(){bar(-8,0,0,16,4.2,3,[[a,'R','2,238명',.54,'#fff',.5],[1-a,'Y','찬성표도 반대표도 아니다',1.68,'#1b1002']]);label('온 학생',.8,-8.1,4.62,.5,'#ff8378')}}];
 const A=mk(),B=mk(),ac=A.getContext('2d'),bc=B.getContext('2d');
 function shot(s,mir){const sc=new THREE.Scene(),q=g.clone();if(mir){q.scale.y=-1;q.traverse(m=>{if(m.name==='t')m.visible=false})}sc.add(q);ren.render(sc,cam);return ren.domElement}
 function draw(n){const s=SC[Math.max(0,Math.min(SC.length-1,Math.floor(n)))],c=s.c;if(!PP.complete||!c.bg.complete){return new Promise(r=>setTimeout(r,60)).then(()=>draw(n))}
