@@ -3,16 +3,15 @@ import subprocess,os,sys,numpy as np,wave,glob
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 R='../raw/';SR=48000;FPS=30;B='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
-E04=os.path.exists('04.wav')
 # 종류, 소리(파일,시작,끝), 화면[(클립,시작,비율 또는 초)], 큰글자, 작은글자
-L=[('M',('00B',0,5.12),[('13',1)],'왜 텅 비었을까?',''),
+L=[('M',('00B',0,5.12),[('13',1)],'왜 텅\n비었을까?','','m1'),
 ('V',('00B',5.68,9.1),[('03',2)],'',''),
 ('U',('11.mp4',17.85,21.75),[('11',17.85)],'가게 10곳?',''),
 ('V',('00B',9.3,13.75),[('09',9.6)],'1,000원짜리 어묵',''),
 ('U',('11.mp4',53.3,54.75),[('11',61.5)],'',''),
 ('V',('00B',14.1,18.8),[('10',3)],'',''),
 ('V',('00B',19.2,23.08),[('09',12.6)],'',''),
-('M',('01',0,6.35),[('06',0)],'',''),
+('M',('01',0,6.35),[('06',0)],'새벽시장\n이야기','','m4'),
 ('U',('02.mp4',.15,6.35),[('02',.15)],'',''),
 ('V',('01',6.75,13.9),[('04',14.3)],'',''),
 ('U',('05.mp4',0,2.75),[('05',0)],'',''),
@@ -24,11 +23,11 @@ L=[('M',('00B',0,5.12),[('13',1)],'왜 텅 비었을까?',''),
 ('V',('02',0,2.85),[('09',0)],'',''),
 ('V',('02',2.9,6.1),[('08',10.4)],'',''),
 ('U',('11.mp4',49.15,52.8),[('11',30)],'1,000원',''),
-('V',('02',6.95,13.9),[('07',2.2,5.1),('06',9.7)],'',''),
+('V',('02',6.95,13.9),[('07',2.2)],'',''),
 ('V',('02',14.2,22.4),[('06',0,3),('10',5)],'100개 = 5만 원','재료비를 절반으로 가정'),
 ('V',('02',22.9,29.1),[('07',8.3,1.62),('07*',9.92)],'월 120만 원',''),
 ('V',('02',29.6,36.1),[('10',19.5)],'',''),
-('M',('02',36.2,40.58),[('09',10)],'아침 8시 30분','평일에 천막을 걷는 시간'),
+('M',('02',36.2,40.58),[('09',10)],'아침 8시 30분','평일에 천막을 걷는 시간','m2'),
 ('V',('03',0,5.95),[('12',0,2.9),('13',0)],'',''),
 ('U',('13.mp4',2.35,8.3),[('13',2.35)],'',''),
 ('V',('03',6.35,9.6),[('call',0)],'',''),
@@ -36,11 +35,12 @@ L=[('M',('00B',0,5.12),[('13',1)],'왜 텅 비었을까?',''),
 ('U',('14.m4a',10.65,13.3),[('call',0)],'일요일',''),
 ('U',('14.m4a',20.4,26.95),[('call',0)],'',''),
 ('V',('03',9.9,15.3),[('13',4.2)],'',''),
-('M',('03',15.6,24.3),[('10',2)],'30곳 → 200곳','평일 → 일요일 (대구 중구 집계)'),
+('M',('03',15.6,24.3),[('10',2)],'30곳 → 200곳','평일 → 일요일 (대구 중구)','m3'),
 ('V',('03',24.4,30.5),[('11',15.2)],'',''),
 ('U',('15.mp4',1.2,5.15),[('15',1.2)],'',''),
 ('V',('03',30.95,36.65),[('15',16)],'','')]
-L+=[('M',('04',*map(float,os.environ['E04'].split(','))),[('10',8)],'일요일에는?','2편에서 계속')] if E04 else [('M',None,[('10',8)],'일요일에는?','(마무리 목소리는 녹음 기다리는 중)')]
+L+=[('M',('04',6.76,13.82),[('10',8)],'일요일에는?','2편에서 계속','m1'),
+('M',('04',14.95,20.45),[('09',12)],'여러분 동네는?','댓글로 알려 주세요','m4')]
 def pcm(f):
     p=f+'.wav' if not f.endswith(('mp4','m4a')) else R+f
     return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-vn','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
@@ -67,22 +67,26 @@ g=np.convolve(g,np.ones(k)/k,'same');a+=np.resize(loop,len(a))*g
 w_=wave.open('a.wav','wb');w_.setparams((1,2,SR,0,'NONE',''));w_.writeframes((a*32767).clip(-32767,32767).astype('<i2').tobytes());w_.close()
 F=lambda s:ImageFont.truetype(B,s,index=1)
 def text(d,xy,s,sz,anc,col='white'): d.text(xy,s,font=F(sz),fill=col,anchor=anc,stroke_width=max(4,sz//14),stroke_fill=(10,12,20))
+def fit(s,w,mx):   # 폭에 맞는 가장 큰 글자
+    while max(F(mx).getlength(x) for x in s.split('\n'))>w: mx-=2
+    return mx
 def over(i,l):
     im=Image.new('RGBA',(1920,1080),(0,0,0,0));d=ImageDraw.Draw(im)
     if l[0]=='M':
-        bg=Image.open('mini.png').convert('RGB').resize((1920,1081),Image.LANCZOS).crop((0,0,1920,1080)).convert('RGBA')
-        m=Image.new('L',bg.size,255);ImageDraw.Draw(m).rounded_rectangle((70,120,850,559),24,fill=0);bg.putalpha(m);im=bg;d=ImageDraw.Draw(im)
-        d.rounded_rectangle((68,118,852,561),26,outline=(255,255,255,255),width=5)
-        if l[3]: text(d,(460,700),l[3],104,'mm','#FFD84A')
-        if l[4]: text(d,(460,805),l[4],44,'mm')
+        d.rounded_rectangle((58,58,1022,602),28,outline=(255,255,255,255),width=5)
+        im.alpha_composite(Image.open(l[5]+'c.png'));d=ImageDraw.Draw(im)   # 민이는 패널 앞에
+        q=l[3].split('\n');z=fit(l[3],1000,190 if len(q)==1 else 180 if not l[4] else 158)
+        ys={(1,1):[765],(2,0):[725,935],(2,1):[700,870]}[len(q),int(bool(l[4]))]
+        for y,x in zip(ys,q): text(d,(540,y),x,z,'mm','#FFD84A')
+        if l[4]: text(d,(540,945 if len(q)==1 else 1005),l[4],fit(l[4],1000,84),'mm')
     else:
-        if l[3]: text(d,(400,540) if l[3]=='일요일' else (960,900 if '월 1' in l[3] else 190),l[3],150,'mm','#FFD84A')
-        if l[4]: text(d,(960,310),l[4],52,'mm')
+        if l[3]: text(d,(390,330) if l[3]=='일요일' else (960,900 if '월 1' in l[3] else 200),l[3],200 if l[3]=='일요일' else fit(l[3],1700,230),'mm','#FFD84A')
+        if l[4]: text(d,(960,390),l[4],84,'mm')
     im.save(f'v/o{i}.png')
 CALL=next(i for i,l in enumerate(L) if l[2][0][0]=='call')
 def shot(i):
     l=L[i];n=T[i][1];over(i,l);inp=[];fc=[];left=n
-    size='780:440' if l[0]=='M' else '1920:1080'
+    size='1920:1080'
     for j,v in enumerate(l[2]):
         m=left if j==len(l[2])-1 else round(v[2]*FPS);left-=m;c=v[0]
         if c=='call': inp+=['-ss',f'{(T[i][0]-T[CALL][0])/FPS:.4f}','-i','call.mp4']   # call.py가 만든 통화 화면
@@ -90,7 +94,8 @@ def shot(i):
         else: inp+=(['-noautorotate'] if c in('10','15') else [])+['-ss',str(v[1]),'-i',R+c+'.mp4']
         fc.append(f'[{j}:v]fps={FPS},trim=end_frame={m},setpts=PTS-STARTPTS,scale={size}:flags=lanczos,setsar=1,format=yuv420p[c{j}]')
     k=len(l[2]);fc.append(''.join(f'[c{j}]' for j in range(k))+f'concat=n={k}:v=1[x]')
-    fc.append((f'[x]pad=1920:1080:70:120[y];' if l[0]=='M' else '[x]null[y];')+f'[y][{k}:v]overlay=0:0:eof_action=repeat,format=yuv420p[o]')
+    # 민이 장면: 뒤는 같은 시장 영상을 흐리고 어둡게, 왼쪽은 또렷한 패널
+    fc.append(('[x]split[p][q];[q]scale=160:90,gblur=sigma=5,scale=1920:1080:flags=bicubic,eq=brightness=-0.06:saturation=0.9[b];[p]scale=960:540:flags=lanczos[s];[b][s]overlay=60:60[y];' if l[0]=='M' else '[x]null[y];')+f'[y][{k}:v]overlay=0:0:eof_action=repeat,format=yuv420p[o]')
     r=subprocess.run(['ffmpeg','-v','error','-y',*inp,'-i',f'v/o{i}.png','-filter_complex',';'.join(fc),'-map','[o]','-frames:v',str(n),'-an','-c:v','libx264','-preset','veryfast','-crf','19','-threads','2',f'v/s{i:02}.mp4'],capture_output=True,text=True)
     if r.returncode: sys.exit(f'{i} {r.stderr[:500]}')
 subprocess.run(['ffmpeg','-v','error','-y','-ss','9.92','-i',R+'07.mp4','-vf','crop=640:360:560:0','-frames:v','1','sign.png'],check=True)
