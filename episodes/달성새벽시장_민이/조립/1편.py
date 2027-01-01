@@ -84,6 +84,10 @@ def over(i,l):
         if l[4]: text(d,(960,390),l[4],84,'mm')
     im.save(f'v/o{i}.png')
 CALL=next(i for i,l in enumerate(L) if l[2][0][0]=='call')
+# 휴대폰 원본은 HDR(HLG, BT.2020)이다. 밝기 곡선은 그대로 두고 색 영역만 일반 영상(BT.709)으로 바꾼다. 표시를 남기면 HDR 화면에서 붉고 진하게 나온다.
+SDR='setparams=color_trc=bt709,zscale=min=2020_ncl:pin=2020:tin=709:rin=limited:m=709:p=709:t=709:r=limited,format=yuv420p'
+OV='scale=out_color_matrix=bt709:out_range=tv,format=yuva444p'
+T709=['-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-color_range','tv']
 def shot(i):
     l=L[i];n=T[i][1];over(i,l);inp=[];fc=[];left=n
     size='1920:1080'
@@ -92,13 +96,14 @@ def shot(i):
         if c=='call': inp+=['-ss',f'{(T[i][0]-T[CALL][0])/FPS:.4f}','-i','call.mp4']   # call.py가 만든 통화 화면
         elif c[-1]=='*': inp+=['-loop','1','-framerate',str(FPS),'-i','sign.png']
         else: inp+=(['-noautorotate'] if c in('10','15') else [])+['-ss',str(v[1]),'-i',R+c+'.mp4']
-        fc.append(f'[{j}:v]fps={FPS},trim=end_frame={m},setpts=PTS-STARTPTS,scale={size}:flags=lanczos,setsar=1,format=yuv420p[c{j}]')
+        cv='null' if c=='call' else 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p' if c[-1]=='*' else SDR
+        fc.append(f'[{j}:v]{cv},fps={FPS},trim=end_frame={m},setpts=PTS-STARTPTS,scale={size}:flags=lanczos,setsar=1,format=yuv420p[c{j}]')
     k=len(l[2]);fc.append(''.join(f'[c{j}]' for j in range(k))+f'concat=n={k}:v=1[x]')
     # 민이 장면: 뒤는 같은 시장 영상을 흐리고 어둡게, 왼쪽은 또렷한 패널
-    fc.append(('[x]split[p][q];[q]scale=160:90,gblur=sigma=5,scale=1920:1080:flags=bicubic,eq=brightness=-0.06:saturation=0.9[b];[p]scale=960:540:flags=lanczos[s];[b][s]overlay=60:60[y];' if l[0]=='M' else '[x]null[y];')+(f'[y][{k}:v]overlay=0:0:eof_action=repeat[y1];[y1][{k+1}:v]overlay=0:0:eof_action=repeat[y2];[y2][{k+2}:v]overlay=0:0:eof_action=repeat,format=yuv420p[o]' if l[0]=='M' else f'[y][{k}:v]overlay=0:0:eof_action=repeat,format=yuv420p[o]'))
-    r=subprocess.run(['ffmpeg','-v','error','-y',*inp,*(['-i',f'v/p{i}.png','-i',f'v/h{i}.mov'] if l[0]=='M' else []),'-i',f'v/o{i}.png','-filter_complex',';'.join(fc),'-map','[o]','-frames:v',str(n),'-an','-c:v','libx264','-preset','veryfast','-crf','19','-threads','2',f'v/s{i:02}.mp4'],capture_output=True,text=True)
+    fc.append(('[x]split[p][q];[q]scale=160:90,gblur=sigma=5,scale=1920:1080:flags=bicubic,eq=brightness=-0.06:saturation=0.9[b];[p]scale=960:540:flags=lanczos[s];[b][s]overlay=60:60[y];' if l[0]=='M' else '[x]null[y];')+(f'[{k}:v]{OV}[q0];[{k+1}:v]{OV}[q1];[{k+2}:v]{OV}[q2];[y][q0]overlay=0:0:eof_action=repeat[y1];[y1][q1]overlay=0:0:eof_action=repeat[y2];[y2][q2]overlay=0:0:eof_action=repeat,format=yuv420p[o]' if l[0]=='M' else f'[{k}:v]{OV}[q0];[y][q0]overlay=0:0:eof_action=repeat,format=yuv420p[o]'))
+    r=subprocess.run(['ffmpeg','-v','error','-y',*inp,*(['-i',f'v/p{i}.png','-i',f'v/h{i}.mov'] if l[0]=='M' else []),'-i',f'v/o{i}.png','-filter_complex',';'.join(fc),'-map','[o]','-frames:v',str(n),'-an','-c:v','libx264','-preset','veryfast','-crf','19','-threads','2',*T709,f'v/s{i:02}.mp4'],capture_output=True,text=True)
     if r.returncode: sys.exit(f'{i} {r.stderr[:500]}')
-subprocess.run(['ffmpeg','-v','error','-y','-ss','9.92','-i',R+'07.mp4','-vf','crop=640:360:560:0','-frames:v','1','sign.png'],check=True)
+subprocess.run(['ffmpeg','-v','error','-y','-ss','9.92','-i',R+'07.mp4','-vf',SDR+',crop=640:360:560:0','-frames:v','1','sign.png'],check=True)
 with ThreadPoolExecutor(3) as p: list(p.map(shot,[i for i in range(len(L)) if 'ONLY' not in os.environ or str(i) in os.environ['ONLY'].split(',')]))
 open('v/l.txt','w').write(''.join(f"file 's{i:02}.mp4'\n" for i in range(len(L))))
 subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-i','v/l.txt','-i','a.wav','-c:v','copy','-af','loudnorm=I=-15:TP=-1.5:LRA=11','-ar','48000','-c:a','aac','-b:a','192k','-movflags','+faststart','ep1.mp4'],check=True)

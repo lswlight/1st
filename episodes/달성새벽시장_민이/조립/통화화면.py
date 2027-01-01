@@ -37,7 +37,7 @@ m=Image.new('L',(W,H),0);ImageDraw.Draw(m).rounded_rectangle((0,0,W-1,H-1),56,fi
 n=[int(x) for x in sys.argv[1:]]; tot=sum(n); cache={}
 # 구간마다 크게/작게: (시작 장, 확대)
 close=[(n[0]+105,n[0]+n[1]),(n[0]+n[1]+n[2]+88,n[0]+n[1]+n[2]+134)]
-p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','15','-pix_fmt','yuv420p','call.mp4'],stdin=subprocess.PIPE)
+p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','30','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-c:v','libx264','-preset','veryfast','-crf','15','-pix_fmt','yuv420p','call.mp4'],stdin=subprocess.PIPE)
 N=len(I)
 for f in range(tot):
     j=f%(2*N-2);j=j if j<N else 2*N-2-j
