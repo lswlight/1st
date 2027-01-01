@@ -81,12 +81,12 @@ def frame(n, t):
         q = c.get('cut', 99); z = 1.5 if c['d'] == 'f3' else 1.12
         if t < q+.3:
             if c['d'] not in _m: _m[c['d']] = Min(f'{D}/../mv/{c["d"]}')
-            f = _m[c['d']].frame(n, t, c['blink'], *((560, 400) if c['d'] == 'f3' else (960, 480)), z+.008*t)
+            f = _m[c['d']].frame(c.get('o', n), t, c['blink'], *((560, 400) if c['d'] == 'f3' else (960, 480)), z+.008*t)
             p = ez((t-.4)/.5); put(f, f'{n}m', p, 0, 34*(1-p))
         if t >= q: a = min(1, (t-q)/.3); k = pick(c, t-q, T-q); shade(k); f = k if a >= 1 else cv2.addWeighted(k, a, f, 1-a, 0)
     elif c['t'] == 'full':
         f = pick(c, t, T)
-        if c['h'] and c.get('style') != 'mini': shade(f, *((.9, 460) if n in (31, 37, 39, 61, 62, 63) else (.78, 420) if n in (3, 14, 64, 73) else ()))
+        if c['h'] and c.get('style') != 'mini': shade(f, *((.9, 460) if n in (31, 37, 39, 61, 62, 63) else (.78, 420) if n in (6, 14, 64, 73) else ()))
     else:
         f = zoom(img(c['m']), .5, .5, 1+.018*t/T).copy()
         if c['g']:
