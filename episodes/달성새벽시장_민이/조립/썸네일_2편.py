@@ -45,8 +45,18 @@ def G():   # 수요일과 토요일
     b=grade(fr('072545',.3),c=1.15,s=1.3,b=1.08).crop((0,0,1115,1080)).resize((960,930));im.paste(b,(960,150));top(im,560,235)
     d=ImageDraw.Draw(im);d.rectangle((952,0,968,1080),fill='white')
     text(im,60,60,'수요일',560,W,230);text(im,1030,60,'토요일',560,Y,230);return im
+def H():   # 현장 그대로: 현수막과 손님(얼굴은 뭉갬)
+    f=np.array(fr('072650',.2)).astype(np.float32)
+    def soft(box,col=None,r=8):
+        nonlocal f
+        m=np.zeros((1080,1920),np.float32);x0,y0,x1,y1=box;m[y0:y1,x0:x1]=1;m=cv2.GaussianBlur(m,(0,0),r)[...,None];f=f*(1-m)+(np.float32(col) if col is not None else cv2.GaussianBlur(f,(0,0),34))*m
+    c=f[385:405,1460:1560].reshape(-1,3).mean(0);soft((1436,326,1606,386),c,4)
+    for b in ((400,610,620,800),(300,740,540,960),(640,720,830,920),(510,710,600,800),(1470,735,1700,960)): soft(b,None,14)
+    im=Image.fromarray(f.clip(0,255).astype(np.uint8)).crop((180,42,1900,1010)).resize((1920,1080),Image.LANCZOS)
+    im=grade(im,c=1.15,s=1.3,b=1.03);top(im,420,225);low(im,700,920,235)
+    text(im,60,44,'달성공원 새벽시장',1500,W);text(im,60,842,'2탄(토요일)',1000,Y,230);return im
 O=[]
-for n,f in zip('DE',(D,E)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'2편_썸네일_{n}.jpg',quality=93);O.append(im)
+for n,f in zip('H',(H,)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'2편_썸네일_{n}.jpg',quality=93);O.append(im)
 s=Image.new('RGB',(2400,640),(24,24,24))
 for i,im in enumerate(O): s.paste(im.resize((790,444)),(i*800,0));s.paste(im.resize((320,180),Image.LANCZOS),(i*800,455))
 s.save('sheet2.jpg',quality=92)
