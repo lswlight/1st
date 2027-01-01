@@ -70,10 +70,12 @@ def text(d,xy,s,sz,anc,col='white'): d.text(xy,s,font=F(sz),fill=col,anchor=anc,
 def fit(s,w,mx):   # 폭에 맞는 가장 큰 글자
     while max(F(mx).getlength(x) for x in s.split('\n'))>w: mx-=2
     return mx
+# 민이 장면 배치: 화면(x,y,w,h)과 민이를 오른쪽으로 미는 거리. 옆으로 손을 뻗은 사진(m3)은 손끝이 화면을 덮지 않고 바로 옆에서 가리키게 한다.
+def lay(l): return ((40,84,864,486),90) if l[5]=='m3' else ((60,60,960,540),0)
 def over(i,l):
     im=Image.new('RGBA',(1920,1080),(0,0,0,0));d=ImageDraw.Draw(im)
     if l[0]=='M':
-        d.rounded_rectangle((58,58,1022,602),28,outline=(255,255,255,255),width=5)
+        x0,y0,w0,h0=lay(l)[0];d.rounded_rectangle((x0-2,y0-2,x0+w0+2,y0+h0+2),28,outline=(255,255,255,255),width=5)
         im.save(f'v/p{i}.png');im=Image.new('RGBA',(1920,1080),(0,0,0,0));d=ImageDraw.Draw(im)   # 순서: 패널 테두리 → 움직이는 민이(comp.py의 h번호.mov) → 글자
         q=l[3].split('\n');z=fit(l[3],1000,190 if len(q)==1 else 180 if not l[4] else 158)
         ys={(1,1):[765],(2,0):[725,935],(2,1):[700,870]}[len(q),int(bool(l[4]))]
@@ -100,7 +102,8 @@ def shot(i):
         fc.append(f'[{j}:v]{cv},fps={FPS},trim=end_frame={m},setpts=PTS-STARTPTS,scale={size}:flags=lanczos,setsar=1,format=yuv420p[c{j}]')
     k=len(l[2]);fc.append(''.join(f'[c{j}]' for j in range(k))+f'concat=n={k}:v=1[x]')
     # 민이 장면: 뒤는 같은 시장 영상을 흐리고 어둡게, 왼쪽은 또렷한 패널
-    fc.append(('[x]split[p][q];[q]scale=160:90,gblur=sigma=5,scale=1920:1080:flags=bicubic,eq=brightness=-0.06:saturation=0.9[b];[p]scale=960:540:flags=lanczos[s];[b][s]overlay=60:60[y];' if l[0]=='M' else '[x]null[y];')+(f'[{k}:v]{OV}[q0];[{k+1}:v]{OV}[q1];[{k+2}:v]{OV}[q2];[y][q0]overlay=0:0:eof_action=repeat[y1];[y1][q1]overlay=0:0:eof_action=repeat[y2];[y2][q2]overlay=0:0:eof_action=repeat,format=yuv420p[o]' if l[0]=='M' else f'[{k}:v]{OV}[q0];[y][q0]overlay=0:0:eof_action=repeat,format=yuv420p[o]'))
+    (X,Y,W,H),DX=lay(l) if l[0]=='M' else ((0,0,2,2),0)
+    fc.append(('[x]split[p][q];[q]scale=160:90,gblur=sigma=5,scale=1920:1080:flags=bicubic,eq=brightness=-0.06:saturation=0.9[b];[p]scale='+f'{W}:{H}'+':flags=lanczos[s];[b][s]overlay='+f'{X}:{Y}'+'[y];' if l[0]=='M' else '[x]null[y];')+(f'[{k}:v]{OV}[q0];[{k+1}:v]{OV}[q1];[{k+2}:v]{OV}[q2];[y][q0]overlay=0:0:eof_action=repeat[y1];[y1][q1]overlay={DX}:0:eof_action=repeat[y2];[y2][q2]overlay=0:0:eof_action=repeat,format=yuv420p[o]' if l[0]=='M' else f'[{k}:v]{OV}[q0];[y][q0]overlay=0:0:eof_action=repeat,format=yuv420p[o]'))
     r=subprocess.run(['ffmpeg','-v','error','-y',*inp,*(['-i',f'v/p{i}.png','-i',f'v/h{i}.mov'] if l[0]=='M' else []),'-i',f'v/o{i}.png','-filter_complex',';'.join(fc),'-map','[o]','-frames:v',str(n),'-an','-c:v','libx264','-preset','veryfast','-crf','19','-threads','2',*T709,f'v/s{i:02}.mp4'],capture_output=True,text=True)
     if r.returncode: sys.exit(f'{i} {r.stderr[:500]}')
 subprocess.run(['ffmpeg','-v','error','-y','-ss','9.92','-i',R+'07.mp4','-vf',SDR+',crop=640:360:560:0','-frames:v','1','sign.png'],check=True)
