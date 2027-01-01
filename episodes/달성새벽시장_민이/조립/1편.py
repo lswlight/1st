@@ -76,18 +76,16 @@ def over(i,l):
         if l[3]: text(d,(460,700),l[3],104,'mm','#FFD84A')
         if l[4]: text(d,(460,805),l[4],44,'mm')
     else:
-        if l[3]: text(d,(960,900 if '월 1' in l[3] else 190),l[3],150,'mm','#FFD84A')
+        if l[3]: text(d,(400,540) if l[3]=='일요일' else (960,900 if '월 1' in l[3] else 190),l[3],150,'mm','#FFD84A')
         if l[4]: text(d,(960,310),l[4],52,'mm')
     im.save(f'v/o{i}.png')
-im=Image.new('RGB',(1920,1080),(14,16,26));d=ImageDraw.Draw(im)
-d.ellipse((820,400,1100,680),fill=(46,52,78));d.ellipse((912,452,1008,548),fill=(190,196,215));d.pieslice((860,560,1060,760),180,360,fill=(190,196,215))
-d.ellipse((820,400,1100,680),outline=(90,100,140),width=5);d.text((960,770),'아버지',font=F(92),fill='white',anchor='mm');d.text((960,875),'통화 중',font=F(44),fill='#8FE0A0',anchor='mm');im.save('call.png')
+CALL=next(i for i,l in enumerate(L) if l[2][0][0]=='call')
 def shot(i):
     l=L[i];n=T[i][1];over(i,l);inp=[];fc=[];left=n
     size='780:440' if l[0]=='M' else '1920:1080'
     for j,v in enumerate(l[2]):
         m=left if j==len(l[2])-1 else round(v[2]*FPS);left-=m;c=v[0]
-        if c=='call': inp+=['-loop','1','-framerate',str(FPS),'-i','call.png']
+        if c=='call': inp+=['-ss',f'{(T[i][0]-T[CALL][0])/FPS:.4f}','-i','call.mp4']   # call.py가 만든 통화 화면
         elif c[-1]=='*': inp+=['-loop','1','-framerate',str(FPS),'-i','sign.png']
         else: inp+=(['-noautorotate'] if c in('10','15') else [])+['-ss',str(v[1]),'-i',R+c+'.mp4']
         fc.append(f'[{j}:v]fps={FPS},trim=end_frame={m},setpts=PTS-STARTPTS,scale={size}:flags=lanczos,setsar=1,format=yuv420p[c{j}]')
