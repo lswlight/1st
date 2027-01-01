@@ -32,7 +32,7 @@ def C():
     text(im,70,60,'상인들은',900,W,210);text(im,70,275,'다 어디로 갔을까?',1500,Y,250);return im
 def D():   # Lee 문구(2027-01-01)
     im=grade(frame('10',7.3),b=1.1);top(im);mini(im,'m2',1.32,-545,-10)
-    text(im,60,64,'평일 새벽시장',1000,W);text(im,60,278,'백만 원은 벌까?',1130,Y);return im
+    text(im,60,64,'달성공원 새벽시장',1130,W);text(im,60,278,'백만 원은 벌까?',1130,Y);return im
 O=[]
 for n,f in zip('ABCD',(A,B,C,D)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'1편_썸네일_{n}.jpg',quality=93);O.append(im)
 s=Image.new('RGB',(1940,760),(24,24,24))
