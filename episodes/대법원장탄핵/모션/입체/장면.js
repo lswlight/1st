@@ -61,11 +61,11 @@ function school(k){
   const beam=new THREE.Mesh(new THREE.PlaneGeometry(10.5,11),new THREE.MeshBasicMaterial({map:beamTex,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false}));beam.position.set(0,5.4,5.4);g.add(beam);
   const halo=new THREE.Mesh(new THREE.PlaneGeometry(26,15),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));halo.position.set(0,4,-6);g.add(halo);
   // 인형 100개
-  const all=[...Array(100).keys()],yes=new Set(k===1?all.filter(i=>i!==47):pick(all,50)),go=pick([...yes],20);
+  const all=[...Array(100).keys()],yes=new Set(k===1?all.filter(i=>i!==47):pick(all,50)),go=pick([...yes],11);
   const mat=M('#ffffff',{roughness:.38}),B=new THREE.InstancedMesh(bodyG,mat,100),D=new THREE.InstancedMesh(headG,mat,100);
   for(const m of [B,D]){m.castShadow=m.receiveShadow=true;m.frustumCulled=false;g.add(m)}
   const dolls=all.map(i=>{const r=Math.floor(i/20),n=go.indexOf(i);[B,D].forEach(m=>m.setColorAt(i,yes.has(i)?YEL:GRY));
-    return{x:-5.13+(i%20)*.54,y:.25+.5*(r+1),z:.35-r*.84,n,tx:-3.15+(n%10)*.7,tz:n<10?4.2:5.15,ry:rnd()*.5-.25}});
+    return{x:-5.13+(i%20)*.54,y:.25+.5*(r+1),z:.35-r*.84,n,tx:-3.2+n*.64,tz:4.7,ry:rnd()*.5-.25}});
   return{g,f,B,D,dolls,spot,lamp,beam,rim,halo,T:k===1?14:22};
 }
 const S=[school(1),school(2)];
@@ -74,7 +74,7 @@ const S=[school(1),school(2)];
 
 // 카메라: [시각, 걸리는 시간, 자리, 보는 곳]
 const wide=[0,9.2,34],wl=[0,4.0,0];
-const cams=[[0,3.2,wide,wl],[8,6,[0,8.4,32.4],[0,4.0,0]],[14,1.7,[-X-1.2,7.2,25.5],[-X,2.55,0]],[16,6,[-X+1,6.8,24.8],[-X,2.55,0]],[22,1.7,[X+1.2,7.2,25.5],[X,2.55,0]],[24,6,[X-1,6.8,24.8],[X,2.55,0]],[30,2,wide,wl],[32.2,5.8,[0,8.6,33],wl]];
+const cams=[[0,3.2,wide,wl],[3.3,4.7,[.5,9,33.4],[0,4,0]],[8,6,[0,8.4,32.4],[0,4.0,0]],[14,1.7,[-X-1.2,7.2,25.5],[-X,2.55,0]],[16,6,[-X+1,6.8,24.8],[-X,2.55,0]],[22,1.7,[X+1.2,7.2,25.5],[X,2.55,0]],[24,6,[X-1,6.8,24.8],[X,2.55,0]],[30,2,wide,wl],[32.2,5.8,[0,8.6,33],wl]];
 const v=new THREE.Vector3(),L=new THREE.Vector3();
 function camera(t){let p=[-6,15,46],l=[0,2,0];for(const[a,d,q,m]of cams){const k=seg(t,a,d,io);if(!k)break;p=p.map((x,i)=>mix(x,q[i],k));l=l.map((x,i)=>mix(x,m[i],k))}cam.position.set(...p);L.set(...l);cam.lookAt(L);cam.updateMatrixWorld()}
 const place=(el,x,y,z,o,s=1,k=0,fx=0,fy=0)=>{v.set(x,y,z).project(cam);el.style.opacity=o;el.style.transform=`translate(${mix((v.x+1)*W/2,fx,k)}px,${mix((1-v.y)*H/2,fy,k)}px) translate(-50%,-50%) scale(${s})`};
@@ -88,11 +88,11 @@ window.draw=t=>{
     s.lamp.intensity=op*30*(1-other*.75);const go=seg(t,T+4.1,.6);s.spot.intensity=go*300*(1-other*.8);s.beam.material.opacity=go*.42*(1-other*.8);s.lamp.visible=op>0;s.spot.visible=go>0;s.beam.visible=go>0;
     s.rim.material.emissiveIntensity=.3+go*1.6;s.halo.material.opacity=.2+.12*near;
     s.dolls.forEach((d,n)=>{let x=d.x,y=d.y,z=d.z,sc1=1,ry=d.ry;
-      if(d.n>=0){const k=clamp((t-T-4.5-d.n*.085)/.95),e=io(k);x=mix(d.x,d.tx,e);z=mix(d.z,d.tz,e);y=mix(d.y,.36,e)+Math.sin(Math.PI*k)*1.9;ry=d.ry*(1-e);const a=(t-T-5.45-d.n*.085)/.3;if(a>0&&a<1)sc1=1-Math.sin(a*Math.PI)*.18}
+      if(d.n>=0){const k=clamp((t-T-4.5-d.n*.15)/.95),e=io(k);x=mix(d.x,d.tx,e);z=mix(d.z,d.tz,e);y=mix(d.y,.36,e)+Math.sin(Math.PI*k)*1.9;ry=d.ry*(1-e);const a=(t-T-5.45-d.n*.15)/.3;if(a>0&&a<1)sc1=1-Math.sin(a*Math.PI)*.18}
       else if(t>T+2.6&&t<T+3.4)y+=Math.max(0,Math.sin((t-T-2.6-(n%20)*.012)/.5*Math.PI))*.12*(t<T+3.1+(n%20)*.012?1:0);
       tmp.position.set(x,y,z);tmp.rotation.set(0,ry,0);const w=1+(1-sc1)*.6;tmp.scale.set(1.12*w,1.12*sc1,1.12*w);tmp.updateMatrix();s.B.setMatrixAt(n,tmp.matrix);s.D.setMatrixAt(n,tmp.matrix)});
     s.B.instanceMatrix.needsUpdate=s.D.instanceMatrix.needsUpdate=true;
-    const x=s.g.position.x,c=seg(t,2.5+i*.25,.6,out),val=98.9*seg(t,3.4,2,out),done=seg(t,T+6.9,.4,out);
+    const x=s.g.position.x,c=seg(t,2.5+i*.25,.6,out),val=99.5*seg(t,3.4,2,out),done=seg(t,T+6.9,.4,out);
     const card=$('#k'+(i+1));place(card,x,9.35,0,c*(1-other),.8+.2*c,near,235,120);
     $('#r'+(i+1)).textContent=t<3.4?'?':val.toFixed(1)+'%';card.classList.toggle('on',done>.5);
     const q=seg(t,9+i*.35,.6,back)*(1-seg(t,14,.4));place($('#q'+(i+1)),x,3,1.6,clamp(q),Math.max(.01,q)*(1+.04*Math.sin(t*3+i)));
