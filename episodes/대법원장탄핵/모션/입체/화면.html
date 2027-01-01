@@ -11,17 +11,17 @@
 .q{font-weight:900;font-size:330px;line-height:1;color:#fff;text-shadow:0 0 70px #7ea6ffcc,0 14px 34px #000c}
 .tag{font-size:50px;padding:10px 38px 14px;border-radius:60px;background:#0a1020d9;border:2px solid #ffffff2e;box-shadow:0 14px 40px #0009}.tag b{font-weight:900;font-size:78px;letter-spacing:-2px;color:#ffc73f;margin:0 10px;vertical-align:-6px}
 .sign{width:112px;height:112px;border-radius:56px;background:#fff;box-shadow:0 0 50px #ffffff66,0 12px 30px #0008}.sign i{position:absolute;left:26px;width:60px;height:14px;border-radius:7px;background:#17203a}.sign i:nth-child(1){top:34px}.sign i:nth-child(2){top:64px}.sign i:nth-child(3){left:10px;top:49px;width:92px;transform:rotate(-58deg)}
-.big{position:absolute;left:0;width:1920px;top:20px;text-align:center;font-weight:900;font-size:84px;letter-spacing:-3px;opacity:0;text-shadow:0 6px 30px #000,0 0 60px #5f86ff66}
+.big{position:absolute;left:0;width:1920px;top:8px;text-align:center;font-weight:900;font-size:74px;letter-spacing:-3px;opacity:0;text-shadow:0 6px 30px #000,0 0 60px #5f86ff66}
 #key{position:absolute;left:52px;bottom:26px;font-size:32px;opacity:0;text-shadow:0 2px 8px #000}#key i{display:inline-block;width:24px;height:24px;border-radius:12px;margin:0 10px 0 26px;vertical-align:-2px}
 #note{position:absolute;right:52px;bottom:26px;font-size:27px;line-height:1.35;text-align:right;color:#b9c4dd;text-shadow:0 2px 8px #000}
 </style></head><body><div id="root" data-composition-id="root" data-start="0" data-duration="38" data-width="1920" data-height="1080" data-fps="30">
 <canvas id="c" width="1920" height="1080"></canvas><div id="vig"></div>
-<div class="a tag" id="t1">전교생 <b style="margin-right:2px">99.5%</b>가 탄핵 반대라면</div><div class="a tag" id="t2">전교생 <b>절반만</b> 탄핵 반대라면</div>
+<div class="a tag" id="t1">100명 중 <b style="margin-right:2px">99명</b>이 탄핵 반대라면</div><div class="a tag" id="t2">100명 중 <b style="margin-right:2px">50명</b>만 탄핵 반대라면</div>
 <div class="a q" id="q1">?</div><div class="a q" id="q2">?</div>
 <div class="a card" id="k1">계명대학교 <em>가정 A</em><b id="r1">?</b>총회 결과</div><div class="a card" id="k2">계명대학교 <em>가정 B</em><b id="r2">?</b>총회 결과</div>
 <div class="a sign" id="eq"><i></i><i></i></div><div class="a sign" id="ne"><i></i><i></i><i></i></div>
 <div class="big" id="b1">총회 결과는 똑같다</div><div class="big" id="b2">학생들 생각도 똑같을까?</div><div class="big" id="n1">골고루 왔다</div><div class="big" id="n2">반대하는 학생이 훨씬 많이 왔다</div><div class="big" id="b3">누가 왔느냐가 달랐다</div>
-<div id="key"><i style="background:#ffb92e;margin-left:0"></i>탄핵 반대<i style="background:#aba69e"></i>그 밖의 생각</div><div id="note">실제 학생 조사가 아닌 가상 계산<br>인형 1개 = 전교생의 1%</div></div>
+<div id="key"><i style="background:#ffb92e;margin-left:0"></i>탄핵 반대<i style="background:#aba69e"></i>그 밖의 생각</div><div id="note">전교생을 100명으로 줄인 모습<br>실제 학생 조사가 아닌 가상 계산</div></div>
 <script src="a/scene.js"></script><script>
 const o={t:0},tl=gsap.timeline({paused:true});tl.fromTo(o,{t:0},{t:38,duration:38,ease:'none',onUpdate:()=>draw(o.t)},0);draw(0);
 window.__timelines=window.__timelines||{};window.__timelines.root=tl;

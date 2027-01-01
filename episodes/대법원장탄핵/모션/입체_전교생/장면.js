@@ -20,7 +20,7 @@ P.forEach((p,i)=>{p.u=rnd();o.position.set(p.x+(rnd()-.5)*.1,0,p.z+(rnd()-.5)*.1
 const no=new Set();while(no.size<CAME-YES)no.add(Math.floor(rnd()*CAME));
 // 오지 않은 학생 가운데 44%가 찬성하면 전교생의 절반을 막 넘는다
 const order=[...Array(N-CAME).keys()].sort((a,b)=>P[a+CAME].u-P[b+CAME].u),rank=[];order.forEach((v,i)=>rank[v]=i);
-const Y=new THREE.Color('#ffae12'),G=new THREE.Color('#c9c2b6'),D=new THREE.Color('#2c3752'),C=new THREE.Color();
+const Y=new THREE.Color('#ffae12'),G=new THREE.Color('#c9c2b6'),D=new THREE.Color('#3b3c43'),C=new THREE.Color();
 const cams=[[0,0,[0,9,17],[0,.5,-7]],[1.2,6,[0,58,58],[0,0,-27]],[8,29,[0,62,54],[0,0,-28]]];
 const fade=(id,t,a,b,y=30)=>{const k=seg(t,a,.5,out),e=$(id);e.style.opacity=k*(1-seg(t,b,.35,out));e.style.transform=`translateY(${(1-k)*y}px)`};
 const wave=(p,t,a)=>clamp((t-a-(p.r-RC)/(RM-RC)*1.7)/.35);
@@ -28,8 +28,8 @@ window.draw=t=>{
   let p=[0,7,13],l=[0,.5,-6];for(const[a,d,q,m]of cams){const k=d?seg(t,a,d):1;if(t<a)break;p=p.map((x,i)=>mix(x,q[i],k));l=l.map((x,i)=>mix(x,m[i],k))}cam.position.set(...p);cam.lookAt(...l);
   const lim=YES+Math.round((N-CAME)*.44)-YES;
   for(let i=0;i<N;i++){const q=P[i];if(i<CAME)C.copy(no.has(i)?G:Y);else{C.copy(D);C.lerp(G,wave(q,t,15.2));C.lerp(Y,wave(q,t,22.4));if(rank[i-CAME]>=lim)C.lerp(G,wave(q,t,29.6))}im.setColorAt(i,C)}im.instanceColor.needsUpdate=true;
-  const v=t<15.2?99.5:t<22.4?mix(99.5,10.96,seg(t,15.6,2)):t<29.6?mix(10.96,99.95,seg(t,22.8,2)):mix(99.95,50.1,seg(t,30,2)),on=seg(t,14.6,.5,out);
-  $('#g').style.opacity=on;$('#fill').style.width=v+'%';$('#v').textContent=(v>99.9?'99.9':t>32?'50':v.toFixed(v<12?0:1))+'%';$('#v').style.left=clamp(v,7,93)+'%';$('#g').classList.toggle('hit',t>32);
+  const v=t<22.4?10.96*seg(t,15,1.2):t<29.6?mix(10.96,99.95,seg(t,22.8,2)):mix(99.95,50.1,seg(t,30,2)),on=seg(t,14.6,.5,out);
+  $('#g').style.opacity=on;$('#fill').style.width=v+'%';$('#v').textContent=Math.round(t<15.2?YES:t<22.4?YES:t<29.6?mix(YES,20308,seg(t,22.8,2)):mix(20308,10160,seg(t,30,2))).toLocaleString('en')+'명';$('#v').style.left=clamp(v,11,87)+'%';$('#g').classList.toggle('hit',t>32);
   fade('#a1',t,3.6,8);fade('#a2',t,5,8);fade('#b1',t,8.2,14.4);fade('#b2',t,10,14.4);fade('#c1',t,15,22);fade('#c2',t,22.2,29.2);fade('#c3',t,29.4,99);
   ren.render(sc,cam);$('#c').dataset.t=t.toFixed(3);
 };
