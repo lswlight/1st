@@ -15,6 +15,7 @@ def words():
             a, b, q = h.split('|'); o = f'<h1 style="left:80px;text-align:left;top:70px;font-size:150px">{a}</h1><h1 style="left:70px;text-align:left;top:225px;font-size:320px;letter-spacing:-14px;color:#ff3b2e;-webkit-text-stroke:14px #fff;paint-order:stroke fill">{b}</h1><h1 style="left:80px;text-align:left;top:640px;font-size:150px;color:#ffd23f">{q}</h1>'
         elif st == 'left': a, b = h.split('|'); o = f'<h1 style="left:80px;text-align:left;top:150px;font-size:300px;letter-spacing:-12px">{a}</h1><h1 style="left:80px;text-align:left;top:520px;font-size:150px">{b}</h1>'
         elif st == 'mini': a, b = h.split('|'); o = f'<h1 style="left:180px;width:520px;top:330px;font-size:118px">{a}</h1><h1 style="left:1215px;width:600px;top:330px;font-size:104px">{b}</h1>'
+        elif st == 'boxes': a, b = h.split('|'); o = f'<h1 style="left:330px;width:620px;top:600px;font-size:170px">{a}</h1><h1 style="left:970px;width:620px;top:600px;font-size:170px">{b}</h1><div class=s style="left:330px;width:620px;top:800px;font-size:46px">탄핵 반대</div><div class=s style="left:970px;width:620px;top:800px;font-size:46px">탄핵 찬성</div><h1 style="top:80px;font-size:120px">{s}</h1>'
         elif st == 'ask': a, b = c['h2'].split('|'); o = f'<h1 style="top:250px;font-size:210px;letter-spacing:-8px">{a}</h1><h1 style="top:530px;font-size:170px;letter-spacing:-6px">{b}</h1>'
         elif st == 'screen': o = f'<h1 style="left:850px;width:1010px;top:330px;font-size:190px">{h}</h1>'
         elif c['t'] == 'brief': o = f'<h1 style="left:850px;width:1010px;top:84px;font-size:{z or 118}px">{h}</h1><div class=s style="left:850px;width:1010px;top:836px;font-size:37px">{s}</div>'
@@ -76,7 +77,7 @@ def frame(n, t):
     if c['t'] == 'bar': f = barimg(c, t, T)
     elif c['t'] == 'full':
         f = pick(c, t, T)
-        if c['h'] and c.get('style') != 'mini': shade(f, *((.9, 460) if n in (61, 62, 63) else (.78, 420) if n in (3, 14, 64, 73) else ()))
+        if c['h'] and c.get('style') != 'mini': shade(f, *((.9, 460) if n in (31, 37, 39, 61, 62, 63) else (.78, 420) if n in (3, 14, 64, 73) else ()))
     else:
         f = zoom(img(c['m']), .5, .5, 1+.018*t/T).copy()
         if c['g']:
@@ -93,7 +94,7 @@ def frame(n, t):
     if c.get('style') == 'thumb': e, dy = 1, 0
     put(f, f'{n}h', e, 0, dy); put(f, f'{n}g'); return f
 def shot(n):
-    N = round(L[n]*FPS); prev = frame(n-1, 99) if n > 1 else None
+    N = round(L[n]*FPS); b = [k for k in C if k < n]; prev = frame(b[-1], 99) if b else None
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-an', '-c:v', 'libx264', '-threads', '1', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-vf', 'scale=out_color_matrix=bt709', f'{D}/v_{n:02d}.mp4'], stdin=subprocess.PIPE)
     X = 9
     for i in range(N):
