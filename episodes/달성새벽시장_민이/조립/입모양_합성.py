@@ -27,7 +27,7 @@ def lid(base,ph,c):
         w=np.exp(-((Y-v-.4)/1.3)**2)*np.clip((v-up)/3,0,1)*np.clip(np.minimum(X-x0-4,x1-X-5)/6,0,1)*.8;im[y0:y1,x0:x1]=im[y0:y1,x0:x1]*(1-w[...,None])+np.array([58,36,34],np.float32)*w[...,None]
     return im
 def photo(ph): x=np.asarray(Image.open(f'../ep1/{ph}c.png'));return x[...,:3].astype(np.float32),x[...,3]
-BL={'s0':[1.6,4.3],'s7':[1.1,3.9,6.1],'s23':[2.0,4.2],'s31':[1.3,4.0,6.9],'s35':[1.9,4.3,6.6],'s36':[1.5,4.7]}
+BL={'s0':[1.7,4.0],'s7':[1.1,3.9,6.1],'s23':[2.0,4.2],'s31':[1.3,4.0,6.9],'s35':[1.9,4.3,6.6],'s36':[1.5,4.7]}
 if A_==['eyes']:
     o=[]
     for ph in EYE:
