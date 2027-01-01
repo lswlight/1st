@@ -45,18 +45,39 @@ def G():   # 수요일과 토요일
     b=grade(fr('072545',.3),c=1.15,s=1.3,b=1.08).crop((0,0,1115,1080)).resize((960,930));im.paste(b,(960,150));top(im,560,235)
     d=ImageDraw.Draw(im);d.rectangle((952,0,968,1080),fill='white')
     text(im,60,60,'수요일',560,W,230);text(im,1030,60,'토요일',560,Y,230);return im
-def fin(im):   # 글자 세 줄을 아주 크게, 민이는 오른쪽 끝으로
-    g=np.zeros((1080,1920,4),np.uint8);x=np.arange(1920);g[...,3]=(np.clip(1.25-x/1250,0,1)*120)[None];im.alpha_composite(Image.fromarray(g))
-    put(im,'n5',1.45,1560,0)
-    text(im,48,52,'달성공원',1120,W,400);text(im,48,404,'새벽시장',1120,W,400);text(im,48,772,'2탄(토요일)',1190,Y,400);return im
-def K():   # 김 나는 어묵 솥
-    f=fr('072545',.3).crop((60,0,1500,810)).resize((1920,1080),Image.LANCZOS);return fin(grade(f,c=1.15,s=1.3,b=1.12))
-def L():   # 불 켜진 포장마차와 의자(1편 원본 09)
-    return fin(grade(frame('09',1.2),c=1.1,s=1.2,b=1.15))
-def M():   # 생선 팬
-    f=fr('071508',2).crop((330,60,1770,870)).resize((1920,1080),Image.LANCZOS);return fin(grade(f,c=1.15,s=1.25,b=1.03))
+def scene(x,y,w):   # 현장 그대로: 현수막과 손님(얼굴은 뭉갬)
+    f=np.array(fr('072650',.2)).astype(np.float32)
+    def soft(box,col=None,r=8):
+        nonlocal f
+        m=np.zeros((1080,1920),np.float32);x0,y0,x1,y1=box;m[y0:y1,x0:x1]=1;m=cv2.GaussianBlur(m,(0,0),r)[...,None];f=f*(1-m)+(np.float32(col) if col is not None else cv2.GaussianBlur(f,(0,0),34))*m
+    c=f[385:405,1460:1560].reshape(-1,3).mean(0);soft((1436,326,1606,386),c,4)
+    for b in ((400,610,620,800),(300,740,540,960),(640,720,830,920),(510,710,600,800),(1470,735,1700,960)): soft(b,None,14)
+    im=Image.fromarray(f.clip(0,255).astype(np.uint8)).crop((x,y,x+w,y+int(w*.5625))).resize((1920,1080),Image.LANCZOS)
+    return grade(im,c=1.12,s=1.25,b=1.0)
+import glob
+_f='blackhan.ttf'   # Black Han Sans, OFL 무료 글꼴(npm @expo-google-fonts/black-han-sans)
+B=lambda z:ImageFont.truetype(_f,z)
+def big(parts,w,rot=-2.5,sh=.14,st=.085):   # 두껍고 기울어진 글씨 한 줄. parts=[(글,색)]
+    z=500;full=''.join(p for p,_ in parts)
+    while B(z).getlength(full)>w*.93: z-=3
+    f=B(z);o=int(z*st);b=f.getbbox(full);W0,H0=int(b[2]+o*4),int(b[3]-b[1]+o*4);L=Image.new('RGBA',(W0,H0),(0,0,0,0));d=ImageDraw.Draw(L)
+    d.text((o*2,o*2-b[1]),full,font=f,fill='#08080C',stroke_width=o,stroke_fill='#08080C');x=o*2
+    for p,c in parts: d.text((x,o*2-b[1]),p,font=f,fill=c);x+=f.getlength(p)
+    e=int(H0*sh);L=L.transform((W0+e,H0),Image.AFFINE,(1,sh,-e,0,1,0),Image.BICUBIC);return L.rotate(-rot,expand=True,resample=Image.BICUBIC)
+def lay(im,L,x,y):
+    k=Image.new('RGBA',im.size,(0,0,0,0));q=Image.new('RGBA',L.size,(0,0,0,0));q.putalpha(L.getchannel('A').point(lambda v:v*200//255));k.paste(q,(x+10,y+14),q);im.alpha_composite(k.filter(ImageFilter.GaussianBlur(10)));t=Image.new('RGBA',im.size,(0,0,0,0));t.paste(L,(x,y),L);im.alpha_composite(t)
+def tail(im,ph,sc,cx,y):
+    low(im,760,1000,150);put(im,ph,sc,cx,y)
+    lay(im,big([('달성공원 ',W),('새벽시장',Y)],1985),-22,-22)
+    lay(im,big([('2탄 ',W),('(토요일)',Y)],940),0,800)
+def P():
+    im=scene(0,0,1920);f=np.array(im.convert('RGB'));f=np.hstack([f[:,560:1740],cv2.resize(f[:,1740:],(740,1080),interpolation=cv2.INTER_CUBIC)]);im=Image.fromarray(f).convert('RGBA')
+    tail(im,'n5',1.25,1420,205);return im
+def Q():
+    f=fr('072545',.3).crop((60,0,1500,810)).resize((1920,1080),Image.LANCZOS);im=grade(f,c=1.15,s=1.35,b=1.15)
+    tail(im,'n6',1.22,1400,235);lay(im,big([('오뎅 2개',W)],560,rot=-5),215,310);lay(im,big([('1,000원',Y)],690,rot=-5),120,475);return im
 O=[]
-for n,f in zip('KLM',(K,L,M)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'2편_썸네일_{n}.jpg',quality=93);O.append(im)
+for n,f in zip('PQ',(P,Q)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'2편_썸네일_{n}.jpg',quality=93);O.append(im)
 s=Image.new('RGB',(2400,640),(24,24,24))
 for i,im in enumerate(O): s.paste(im.resize((790,444)),(i*800,0));s.paste(im.resize((320,180),Image.LANCZOS),(i*800,455))
 s.save('sheet2.jpg',quality=92)
