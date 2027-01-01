@@ -25,9 +25,28 @@ def B():
 def C():
     im=pot();top(im,640,200);put(im,'m4',1.3,1530,20)
     text(im,60,64,'달성공원 새벽시장',1060,W);text(im,60,270,'토요일은 벌까?',960,Y);return im
+def low(im,y0,y1,a):   # 아래쪽을 어둡게
+    y=np.arange(1080);al=np.clip((y-y0)/(y1-y0),0,1)*a;m=np.zeros((1080,1920,4),np.uint8);m[...,3]=al[:,None];im.alpha_composite(Image.fromarray(m))
+def D():   # 현장 그대로: 현수막과 손님(얼굴은 뭉갬)
+    f=np.array(fr('072650',.2)).astype(np.float32)
+    def soft(box,col=None,r=8):
+        nonlocal f
+        m=np.zeros((1080,1920),np.float32);x0,y0,x1,y1=box;m[y0:y1,x0:x1]=1;m=cv2.GaussianBlur(m,(0,0),r)[...,None];f=f*(1-m)+(np.float32(col) if col is not None else cv2.GaussianBlur(f,(0,0),34))*m
+    c=f[385:405,1460:1560].reshape(-1,3).mean(0);soft((1436,326,1606,386),c,4)
+    for b in ((400,610,620,800),(300,740,540,960),(640,720,830,920),(510,710,600,800),(1470,735,1700,960)): soft(b,None,14)
+    im=Image.fromarray(f.clip(0,255).astype(np.uint8)).crop((330,210,1786,1029)).resize((1920,1080),Image.LANCZOS)
+    im=grade(im,c=1.15,s=1.3,b=1.03);low(im,620,900,235)
+    text(im,70,800,'이렇게 팔면 남을까?',1500,W);return im
+def E():   # 생선 팬
+    f=fr('071508',2);im=grade(f.crop((330,90,1770,900)).resize((1920,1080),Image.LANCZOS),c=1.15,s=1.3,b=1.05);top(im,520,235)
+    text(im,60,56,'이 새벽에 누가 먹을까?',1500,Y);return im
+def G():   # 수요일과 토요일
+    a=grade(frame('10',7.3),b=1.15).crop((300,150,1260,1080+150-150)).resize((960,930));im=Image.new('RGBA',(1920,1080),(8,8,12,255));im.paste(a,(0,150))
+    b=grade(fr('072545',.3),c=1.15,s=1.3,b=1.08).crop((0,0,1115,1080)).resize((960,930));im.paste(b,(960,150));top(im,560,235)
+    d=ImageDraw.Draw(im);d.rectangle((952,0,968,1080),fill='white')
+    text(im,60,60,'수요일',560,W,230);text(im,1030,60,'토요일',560,Y,230);return im
 O=[]
-for n,f in zip('ABC',(A,B,C)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'2편_썸네일_{n}.jpg',quality=93);O.append(im)
-s=Image.new('RGB',(1940,760),(24,24,24))
-for i,im in enumerate(O):
-    s.paste(im.resize((640,360)),(i*650,0));t=im.resize((320,180),Image.LANCZOS);ImageDraw.Draw(t).rectangle((270,155,314,174),fill=(0,0,0));s.paste(t,(i*650,380));h=im.resize((320,180));h.paste((60,60,60),(0,90,320,180));s.paste(h,(i*650+322,380))
+for n,f in zip('DE',(D,E)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'2편_썸네일_{n}.jpg',quality=93);O.append(im)
+s=Image.new('RGB',(2400,640),(24,24,24))
+for i,im in enumerate(O): s.paste(im.resize((790,444)),(i*800,0));s.paste(im.resize((320,180),Image.LANCZOS),(i*800,455))
 s.save('sheet2.jpg',quality=92)
