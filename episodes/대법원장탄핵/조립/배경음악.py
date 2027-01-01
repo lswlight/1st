@@ -3,6 +3,6 @@ import os, sys; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(
 import 음악 as M
 from 컷 import start
 S = [0]+[start(n) for n in (9, 17, 41, 60, 66)]+[start(78)]
-Q = [(start(a), start(b)) for a, b in ((3, 5), (8, 9), (24, 26), (37, 39), (47, 48), (56, 57), (66, 67), (75, 76))]   # 조용히: 질문과 반전
+Q = [(start(a), start(b)) for a, b in ((2, 3), (4, 5), (8, 9), (24, 26), (37, 39), (47, 48), (56, 57), (66, 67), (75, 76))]   # 조용히: 질문과 반전
 M.SONG = [('Am7 Fmaj7 Dm7 Em7', 4, 11, 0), ('Dm7 Bbmaj7 F C', 24, 11, 0), ('Am9 Fmaj7 Cmaj7 G6', 4, 11, 1), ('Fmaj7 Em7 Dm7 Cmaj7', 4, 11, 1), ('Fmaj7 G6 Em7 Am7', 4, 11, 0), ('G D/F# Em7 Cmaj7', 0, 11, 0)]
 M.plan = lambda: (S, Q); M.main(*sys.argv[1:3])

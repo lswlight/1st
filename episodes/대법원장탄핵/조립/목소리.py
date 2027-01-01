@@ -6,8 +6,11 @@ for n, d in K.ALL.items():
     if n > 8 and n not in K.SKIP: seg.append((t, d))
     t += d
 m = []
-for a, d in seg:                                  # 이어진 구간은 합쳐서 자르는 곳을 줄인다
-    if m and abs(m[-1][0]+m[-1][1]-a) < 1e-6: m[-1][1] += d
+for a, d, *x in seg:                                  # 이어진 구간은 합쳐서 자르는 곳을 줄인다
+    if x: m.append([a, d, *x]); continue
+    if m and len(m[-1]) == 2 and abs(m[-1][0]+m[-1][1]-a) < 1e-6: m[-1][1] += d
     else: m.append([a, d])
-f = ''.join(f'[0]atrim={a}:{a+d},asetpts=PTS-STARTPTS,afade=in:d=0.01,afade=out:st={d-.01}:d=0.01[s{i}];' for i, (a, d) in enumerate(m))+''.join(f'[s{i}]' for i in range(len(m)))+f'concat=n={len(m)}:v=0:a=1'
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', sys.argv[1], '-filter_complex', f, sys.argv[2]], check=True); print(m, sum(d for _, d in m), K.start(78))
+def one(i, a, d, lead=0, n=None):
+    n = n or d; q = f'[0]atrim={a}:{a+n},asetpts=PTS-STARTPTS,afade=in:d=0.02,afade=out:st={n-.02:.3f}:d=0.02'; return q+(f',adelay={int(lead*1000)}:all=1,apad=whole_dur={d}' if lead else '')+f'[s{i}];'
+f = ''.join(one(i, *q) for i, q in enumerate(m))+''.join(f'[s{i}]' for i in range(len(m)))+f'concat=n={len(m)}:v=0:a=1'
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', sys.argv[1], '-filter_complex', f, sys.argv[2]], check=True); print(m, sum(q[1] for q in m), K.start(78))

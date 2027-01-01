@@ -78,7 +78,7 @@ def frame(n, t):
     c, T = C[n], L[n]; t = min(t, T-1/FPS); hd = c.get('hd', .15); e = ez((t-hd)/.5); dy = 34*(1-e)
     if c['t'] == 'bar': f = barimg(c, t, T)
     elif c['t'] == 'talk':
-        q = c.get('cut', 99); z = 1.5 if c['d'] == 'f3' else 1.12
+        q = c.get('cut', 99); z = c.get('zm') or 1.5 if c['d'] == 'f3' else 1.12
         if t < q+.3:
             if c['d'] not in _m: _m[c['d']] = Min(f'{D}/../mv/{c["d"]}')
             f = _m[c['d']].frame(c.get('o', n), t, c['blink'], *((560, 400) if c['d'] == 'f3' else (960, 480)), z+.008*t)
