@@ -64,4 +64,15 @@ def event(src, out):
     im = im.crop((320, 0, 1920, 900)).resize((1920, 1080), Image.LANCZOS); d = ImageDraw.Draw(im)
     print(9, s.t(d, '1.4억 주고 산 택시', 50, 35, 138, s.WH), s.t(d, '못 판다고?', 50, 180, 225, s.Y)); im.save(out+'/썸네일_9.jpg', quality=94)
     s.t(d, '무인택시 4천만', 50, 905, 118, s.WH); im.save(out+'/썸네일_10.jpg', quality=94)  # 큰 차가 1.4억 택시로 보이지 않게 이름표
-if __name__ == '__main__': (event if sys.argv[3:] == ['event'] else top if sys.argv[3:] == ['top'] else easy if sys.argv[3:] == ['easy'] else new if sys.argv[3:] == ['new'] else main)(*sys.argv[1:3])
+def dday(src, out, tag='D-24'):
+    """11(A)·12(B): 10번·8번 왼쪽 위에 붉은 상자와 흰 글자로 날짜를 넣고, 글자를 그 아래로 내린다(Lee 2026-12-31)"""
+    im = Image.open(src+'/2.png').convert('RGB').resize((1920, 1080), Image.LANCZOS)
+    for c, q in zip((lamp(), plate()), TAXI[2]): put(im, c, q)
+    im = im.crop((320, 0, 1920, 900)).resize((1920, 1080), Image.LANCZOS); d = ImageDraw.Draw(im)
+    print(s.band(d, tag, 40, 30, 88), s.t(d, '1.4억 주고 산 택시', 50, 188, 130, s.WH), s.t(d, '못 판다고?', 50, 322, 200, s.Y)); s.t(d, '무인택시 4천만', 50, 905, 118, s.WH); im.save(out+'/썸네일_11.jpg', quality=94)
+    im = Image.open(src+'/4.png').convert('RGB').resize((1920, 1080), Image.LANCZOS)
+    for c, q in zip((lamp(), plate()), TAXI[3]): put(im, c, q)
+    d = ImageDraw.Draw(im); print(s.band(d, tag, 40, 30, 88), s.t(d, '택시기사 사라질까?', 960, 182, 178, s.Y, 'm'))
+    for a, b, x, c in (('무인택시', '4천만', 365, s.WH), ('개인택시', '1.4억', 1490, s.HOT)): s.t(d, a, x, 770, 92, s.WH, 'm'); s.t(d, b, x, 880, 170, c, 'm')
+    im.save(out+'/썸네일_12.jpg', quality=94)
+if __name__ == '__main__': (dday if sys.argv[3:] == ['dday'] else event if sys.argv[3:] == ['event'] else top if sys.argv[3:] == ['top'] else easy if sys.argv[3:] == ['easy'] else new if sys.argv[3:] == ['new'] else main)(*sys.argv[1:3])
