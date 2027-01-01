@@ -45,21 +45,18 @@ def G():   # 수요일과 토요일
     b=grade(fr('072545',.3),c=1.15,s=1.3,b=1.08).crop((0,0,1115,1080)).resize((960,930));im.paste(b,(960,150));top(im,560,235)
     d=ImageDraw.Draw(im);d.rectangle((952,0,968,1080),fill='white')
     text(im,60,60,'수요일',560,W,230);text(im,1030,60,'토요일',560,Y,230);return im
-def scene(x,y,w):   # 현장 그대로: 현수막과 손님(얼굴은 뭉갬)
-    f=np.array(fr('072650',.2)).astype(np.float32)
-    def soft(box,col=None,r=8):
-        nonlocal f
-        m=np.zeros((1080,1920),np.float32);x0,y0,x1,y1=box;m[y0:y1,x0:x1]=1;m=cv2.GaussianBlur(m,(0,0),r)[...,None];f=f*(1-m)+(np.float32(col) if col is not None else cv2.GaussianBlur(f,(0,0),34))*m
-    c=f[385:405,1460:1560].reshape(-1,3).mean(0);soft((1436,326,1606,386),c,4)
-    for b in ((400,610,620,800),(300,740,540,960),(640,720,830,920),(510,710,600,800),(1470,735,1700,960)): soft(b,None,14)
-    im=Image.fromarray(f.clip(0,255).astype(np.uint8)).crop((x,y,x+w,y+int(w*.5625))).resize((1920,1080),Image.LANCZOS)
-    return grade(im,c=1.12,s=1.25,b=1.0)
-def J():   # 한입. 현수막 전체가 민이 왼쪽에 다 보이게 화면을 왼쪽으로 민다
-    im=scene(0,0,1920);f=np.array(im.convert('RGB'));f=np.hstack([f[:,535:1740],cv2.resize(f[:,1740:],(715,1080),interpolation=cv2.INTER_CUBIC)])   # 민이 뒤는 파란 천막을 늘려 채움
-    im=Image.fromarray(f).convert('RGBA');top(im,360,225);low(im,690,900,225);put(im,'n5',1.45,1490,0)
-    text(im,60,52,'달성공원 새벽시장',1120,W);text(im,60,826,'2탄(토요일)',960,Y,240);return im
+def fin(im):   # 글자 세 줄을 아주 크게, 민이는 오른쪽 끝으로
+    g=np.zeros((1080,1920,4),np.uint8);x=np.arange(1920);g[...,3]=(np.clip(1.25-x/1250,0,1)*120)[None];im.alpha_composite(Image.fromarray(g))
+    put(im,'n5',1.45,1560,0)
+    text(im,48,52,'달성공원',1120,W,400);text(im,48,404,'새벽시장',1120,W,400);text(im,48,772,'2탄(토요일)',1190,Y,400);return im
+def K():   # 김 나는 어묵 솥
+    f=fr('072545',.3).crop((60,0,1500,810)).resize((1920,1080),Image.LANCZOS);return fin(grade(f,c=1.15,s=1.3,b=1.12))
+def L():   # 불 켜진 포장마차와 의자(1편 원본 09)
+    return fin(grade(frame('09',1.2),c=1.1,s=1.2,b=1.15))
+def M():   # 생선 팬
+    f=fr('071508',2).crop((330,60,1770,870)).resize((1920,1080),Image.LANCZOS);return fin(grade(f,c=1.15,s=1.25,b=1.03))
 O=[]
-for n,f in zip('J',(J,)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'2편_썸네일_{n}.jpg',quality=93);O.append(im)
+for n,f in zip('KLM',(K,L,M)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'2편_썸네일_{n}.jpg',quality=93);O.append(im)
 s=Image.new('RGB',(2400,640),(24,24,24))
 for i,im in enumerate(O): s.paste(im.resize((790,444)),(i*800,0));s.paste(im.resize((320,180),Image.LANCZOS),(i*800,455))
 s.save('sheet2.jpg',quality=92)
