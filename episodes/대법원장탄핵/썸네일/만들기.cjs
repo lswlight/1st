@@ -1,0 +1,16 @@
+// 썸네일 세 안(글자는 코드로, 크레딧 0). 사용: node 만들기.cjs <그림 폴더(절대 경로)> <나올 폴더>
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const[,,I,O]=process.argv,F=process.env.HOME+'/.cache/hyperframes_점수판/proj3d_plaza/a',u=n=>`file://${I}/${n}`;
+const css=`@font-face{font-family:P;font-weight:900;src:url(file://${F}/Pretendard-Black.woff2)}*{margin:0;box-sizing:border-box}body{width:1920px;height:1080px;position:relative;overflow:hidden;background:#000;font-family:P;font-weight:900;color:#fff}
+.i{position:absolute;background-size:cover}.t{position:absolute;white-space:nowrap;line-height:1;letter-spacing:-.04em;-webkit-text-stroke:18px #000;paint-order:stroke fill;text-shadow:0 10px 40px #000}r{color:#ff2b2b}y{color:#ffd21f}.n{-webkit-text-stroke:22px #fff;color:#f01818}`;
+const T={
+A:`<div class=i style="inset:0;background-image:url(${u('A.png')});background-size:112%;background-position:100% 45%;filter:brightness(1.55) contrast(1.05)"></div><div class=i style="inset:0;background:linear-gradient(90deg,#000b 0 35%,#0000 68%)"></div>
+<div class=t style="left:70px;top:45px;font-size:150px">탄핵 반대</div><div class="t n" style="left:50px;top:200px;font-size:370px">99%</div><div class=t style="left:70px;top:600px;font-size:180px"><y>학생 전체의 뜻?</y></div>`,
+B:`<div class=i style="inset:0;background-image:url(${u('128.png')});background-size:205%;background-position:22% 14%;filter:brightness(1.08)"></div><div class=i style="inset:0;background:linear-gradient(90deg,#060a1cf2 0 42%,#060a1c00 66%)"></div>
+<div class=t style="left:70px;top:50px;font-size:165px">탄핵 반대 <r>99%</r></div><div class=t style="left:70px;top:260px;font-size:235px"><y>전교생</y></div><div class=t style="left:70px;top:520px;font-size:235px"><y>생각일까?</y></div>`,
+C:`<div class=i style="left:0;top:0;width:800px;height:1080px;background-image:url(${u('101.png')});background-size:auto 150%;background-position:45% 100%;filter:brightness(1.5)"></div><div class=i style="left:800px;top:0;width:1120px;height:1080px;background-image:url(${u('119.png')});background-size:auto 135%;background-position:30% 100%;filter:brightness(1.25) saturate(.75)"></div><div class=i style="left:790px;top:0;width:20px;height:1080px;background:#fff"></div>
+<div class=i style="inset:0;background:linear-gradient(#000d 0 26%,#0006 50%,#0003)"></div>
+<div class=t style="left:0;width:1920px;text-align:center;top:40px;font-size:190px">탄핵 반대 <r>99%</r>?</div>
+<div class=t style="left:0;width:790px;text-align:center;top:275px;font-size:88px">계명대 투표한 학생</div><div class=t style="left:0;width:790px;text-align:center;top:400px;font-size:175px">2,238명</div>
+<div class=t style="left:810px;width:1110px;text-align:center;top:275px;font-size:100px">투표 안 한 학생</div><div class=t style="left:810px;width:1110px;text-align:center;top:390px;font-size:245px"><y>18,081명</y></div>`};
+const b=await chromium.launch({args:['--allow-file-access-from-files']}),p=await b.newPage({viewport:{width:1920,height:1080}});
+for(const k in T){fs.writeFileSync(O+'/_.html',`<!DOCTYPE html><meta charset=utf-8><style>${css}</style>${T[k]}`);await p.goto('file://'+O+'/_.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:`${O}/썸네일_${k}.jpg`,type:'jpeg',quality:90})}fs.unlinkSync(O+'/_.html');await b.close()})()
