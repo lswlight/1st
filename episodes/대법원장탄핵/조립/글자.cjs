@@ -1,0 +1,9 @@
+// 글자 그림(투명 PNG)을 만든다. 사용: node 글자.cjs 작업폴더 (작업폴더/글자.json 을 읽음)
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const d=process.argv[2],J=JSON.parse(fs.readFileSync(d+'/글자.json')),F=process.env.HOME+'/.cache/hyperframes_점수판/proj3d_plaza/a';
+const css=`<style>@font-face{font-family:P;font-weight:900;src:url(file://${F}/Pretendard-Black.woff2)}@font-face{font-family:P;font-weight:700;src:url(file://${F}/Pretendard-Bold.woff2)}*{margin:0;box-sizing:border-box}body{width:1920px;height:1080px;position:relative;font-family:P;font-weight:700;color:#fff;overflow:hidden;background:transparent}
+h1{position:absolute;left:0;width:1920px;text-align:center;font-weight:900;letter-spacing:-3px;line-height:1.12;text-shadow:0 5px 26px #000,0 0 10px #000a;white-space:nowrap}e{color:#ffc73f}r{color:#ff5546}b{color:#6aa2ff;font-weight:900}
+.s{position:absolute;text-align:center;font-size:35px;line-height:1.4;color:#f0ece2;text-shadow:0 2px 10px #000,0 0 6px #000;white-space:nowrap}.g{position:absolute;bottom:26px;font-size:24px;color:#e9e5dccc;text-shadow:0 1px 6px #000,0 0 4px #000}
+.c{position:absolute;border-radius:22px;background:#0b1224e6;border:3px solid #ffffff66;text-align:center;box-shadow:0 20px 60px #000a}</style>`;
+const b=await chromium.launch({args:['--allow-file-access-from-files']}),p=await b.newPage({viewport:{width:1920,height:1080}});
+for(const[k,h]of Object.entries(J)){fs.writeFileSync(d+'/_.html','<!DOCTYPE html><meta charset=utf-8>'+css+h);await p.goto('file://'+d+'/_.html');await p.evaluate(()=>document.fonts.ready);
+const w=await p.evaluate(()=>[...document.querySelectorAll('h1,.s')].map(e=>{const r=document.createRange();r.selectNodeContents(e);const q=r.getBoundingClientRect();return[q.left,q.right]}).filter(q=>q[0]<30||q[1]>1890));if(w.length)console.log('넘침',k,w);await p.screenshot({path:`${d}/t_${k}.png`,omitBackground:true})}await b.close()})()
