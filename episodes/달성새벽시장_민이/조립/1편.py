@@ -71,7 +71,7 @@ def fit(s,w,mx):   # 폭에 맞는 가장 큰 글자
     while max(F(mx).getlength(x) for x in s.split('\n'))>w: mx-=2
     return mx
 # 민이 장면 배치: 화면(x,y,w,h)과 민이를 오른쪽으로 미는 거리. 옆으로 손을 뻗은 사진(m3)은 손끝이 화면을 덮지 않고 바로 옆에서 가리키게 한다.
-def lay(l): return ((40,84,864,486),90) if l[5]=='m3' else ((60,60,960,540),0)
+def lay(l): return ((40,60,960,540),182) if l[5]=='m3' else ((60,60,960,540),0)
 def over(i,l):
     im=Image.new('RGBA',(1920,1080),(0,0,0,0));d=ImageDraw.Draw(im)
     if l[0]=='M':
