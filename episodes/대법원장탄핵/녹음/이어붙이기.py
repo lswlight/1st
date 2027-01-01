@@ -1,5 +1,5 @@
 """민이 녹음을 문장마다 잘라 1.1배로 바꾸고, 컷 길이에 맞춰 이어 붙인다.
-python3 이어붙이기.py 녹음폴더 결과.wav [A|B]   (녹음폴더: 00A.wav 00B.wav 01.wav ... 08.wav, 24kHz 모노)
+python3 이어붙이기.py 녹음폴더 결과.wav [A|B]   (녹음폴더: 00A.wav 00B.wav 01.wav ... 08.wav 09B.wav, 24kHz 모노)
 문장 자리는 자를자리.json(원래 속도, 초). 컷 = 말 + 0.5초를 0.5초 단위로 올림. 녹음 파일은 커밋하지 않는다."""
 import json,math,re,subprocess,sys
 from pathlib import Path
@@ -9,7 +9,7 @@ A=json.loads((H/'자를자리.json').read_text());L=[l[4:] for l in (H.parent/'�
 R=24000;LUFS=-16;PRE,POST=.08,.16
 mm=lambda t:f"{int(t//60)}:{t%60:04.1f}"
 out=[];rows=[];t=0;n=0
-for f in ['00'+AB,'01','02','03','04','05','06','07','08']:
+for f in ['00'+AB,'01','02','03','04','05','06','07','08','09B']:
     w=V/f'{f}.wav'
     I=float(re.findall(r'I:\s+(-[\d.]+) LUFS',subprocess.run(['ffmpeg','-i',w,'-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr)[-1])
     for s,e in A[f]:
