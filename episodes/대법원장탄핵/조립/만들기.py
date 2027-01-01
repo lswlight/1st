@@ -4,6 +4,7 @@ python3 만들기.py 글자 <작업폴더> / 컷 <작업폴더> <컷 번호들> 
 import json, os, subprocess, sys
 import cv2, numpy as np
 import 컷 as K
+from 말하기 import Min
 cv2.setNumThreads(1); W, H, FPS = 1920, 1080, 30; D = sys.argv[2]; C, L = K.C, K.LEN
 TAG = 'AI 재현 이미지 · 실제 촬영 아님'
 ez = lambda p: 1-(1-min(1, max(0, p)))**3
@@ -17,20 +18,21 @@ def words():
         elif st == 'mini': a, b = h.split('|'); o = f'<h1 style="left:180px;width:520px;top:330px;font-size:118px">{a}</h1><h1 style="left:1215px;width:600px;top:330px;font-size:104px">{b}</h1>'
         elif st == 'boxes': a, b = h.split('|'); o = f'<h1 style="left:330px;width:620px;top:600px;font-size:170px">{a}</h1><h1 style="left:970px;width:620px;top:600px;font-size:170px">{b}</h1><div class=s style="left:330px;width:620px;top:800px;font-size:46px">탄핵 반대</div><div class=s style="left:970px;width:620px;top:800px;font-size:46px">탄핵 찬성</div><h1 style="top:80px;font-size:120px">{s}</h1>'
         elif st == 'ask': a, b = c['h2'].split('|'); o = f'<h1 style="top:250px;font-size:210px;letter-spacing:-8px">{a}</h1><h1 style="top:530px;font-size:170px;letter-spacing:-6px">{b}</h1>'
-        elif st == 'screen': o = f'<h1 style="left:850px;width:1010px;top:330px;font-size:190px">{h}</h1>'
+        elif st == 'screen' or (c['t'] == 'talk' and not c['g'] and st != 'mini'): o = f'<h1 style="left:850px;width:1010px;top:330px;font-size:190px">{h}</h1>'
         elif c['t'] == 'brief': o = f'<h1 style="left:850px;width:1010px;top:84px;font-size:{z or 118}px">{h}</h1><div class=s style="left:850px;width:1010px;top:836px;font-size:37px">{s}</div>'
         elif h:
             f = 250 if c.get('big') else z or (112 if c['t'] == 'bar' else 132); y = 44 if c['t'] == 'bar' else 70
             o = f'<h1 style="top:{y}px;font-size:{f}px">{h}</h1>'
             o += f'<div class=s style="left:0;width:1920px;' + ('bottom:70px;font-size:36px' if c['t'] == 'bar' else f'top:{y+f*1.12+12}px;font-size:40px' if s.count('<br>') == 0 else f'top:{y+f*1.12+10}px;font-size:28px') + f'">{s}</div>'
         if o: J[f'{n}h'] = o
+        if c.get('h0'): J[f'{n}m'] = f'<h1 style="left:850px;width:1010px;top:330px;font-size:180px">{c["h0"]}</h1>'
         J[f'{n}g'] = f'<div class=g style="left:40px">{"출처: "+c["src"] if c["src"] else ""}</div><div class=g style="right:40px">{TAG}</div>'
         for i, (p, a, b, _) in enumerate(c.get('cards', [])):
             x = 130 if p in 'Ll' else 1010
             J[f'{n}c{i}'] = (f'<div class=c style="left:{x}px;top:360px;width:780px;height:330px"><div style="font-size:40px;color:#c9d2e6;padding-top:54px">{a}</div><div style="font-size:84px;font-weight:900;letter-spacing:-3px;padding-top:26px;white-space:nowrap">{b}</div></div>' if p in 'LR'
                 else f'<div class=c style="left:{x+60}px;top:800px;width:660px;height:150px;font-size:66px;font-weight:900;letter-spacing:-2px;line-height:140px;white-space:nowrap">{b}</div>')
     json.dump(J, open(D+'/글자.json', 'w'), ensure_ascii=False); subprocess.run(['node', K.H+'/글자.cjs', D], check=True)
-_i, _t = {}, {}
+_i, _t, _m = {}, {}, {}
 def img(k):
     if k not in _i:
         p = f'{D}/img/{k}.png'; i = cv2.imread(p if os.path.exists(p) and k != '109' else f'{D}/img/{k}.jpg'); h, w = i.shape[:2]
@@ -75,6 +77,13 @@ def barimg(c, t, T):
 def frame(n, t):
     c, T = C[n], L[n]; t = min(t, T-1/FPS); hd = c.get('hd', .15); e = ez((t-hd)/.5); dy = 34*(1-e)
     if c['t'] == 'bar': f = barimg(c, t, T)
+    elif c['t'] == 'talk':
+        q = c.get('cut', 99); z = 1.5 if c['d'] == 'f3' else 1.12
+        if t < q+.3:
+            if c['d'] not in _m: _m[c['d']] = Min(f'{D}/../mv/{c["d"]}')
+            f = _m[c['d']].frame(n, t, c['blink'], *((560, 400) if c['d'] == 'f3' else (960, 480)), z+.008*t)
+            p = ez((t-.4)/.5); put(f, f'{n}m', p, 0, 34*(1-p))
+        if t >= q: a = min(1, (t-q)/.3); k = pick(c, t-q, T-q); shade(k); f = k if a >= 1 else cv2.addWeighted(k, a, f, 1-a, 0)
     elif c['t'] == 'full':
         f = pick(c, t, T)
         if c['h'] and c.get('style') != 'mini': shade(f, *((.9, 460) if n in (31, 37, 39, 61, 62, 63) else (.78, 420) if n in (3, 14, 64, 73) else ()))
