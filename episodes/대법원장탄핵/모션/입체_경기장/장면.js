@@ -18,23 +18,27 @@ const gnd=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshLambertM
 const inst=(g,m)=>{const i=new THREE.InstancedMesh(g,m,MAX);i.frustumCulled=false;sc.add(i);i.setColorAt(0,new THREE.Color());return i};
 const sg=new THREE.BoxGeometry(.56,.1,.5);{const b=new THREE.BoxGeometry(.56,.5,.09);b.translate(0,.25,-.25);const p=[...sg.attributes.position.array,...b.attributes.position.array],nn=[...sg.attributes.normal.array,...b.attributes.normal.array],ii=[...sg.index.array,...[...b.index.array].map(x=>x+24)];sg.setAttribute('position',new THREE.Float32BufferAttribute(p,3));sg.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));sg.deleteAttribute('uv');sg.setIndex(ii)}
 const chair=inst(sg,new THREE.MeshLambertMaterial()),kid=inst(new THREE.LatheGeometry([[0,0],[.25,0],[.24,.4],[.13,.68],[.1,.72],[.19,.84],[.19,.97],[.1,1.1],[0,1.12]].map(p=>new THREE.Vector2(...p)),12),new THREE.MeshLambertMaterial()),sign=inst(new THREE.BoxGeometry(.46,.34,.04),new THREE.MeshLambertMaterial({}));
-const Y=new THREE.Color('#ffb000'),G=new THREE.Color('#00c9ae'),E=new THREE.Color('#d9d6d2'),YP=new THREE.Color('#e9c77a'),GP=new THREE.Color('#7fcabf'),C=new THREE.Color(),o=new THREE.Object3D();let cur=-1,P;
+const Y=new THREE.Color('#ffc400'),G=new THREE.Color('#1467ff'),E=new THREE.Color('#e0241b'),YP=Y,GP=G,C=new THREE.Color(),D=new THREE.Color('#4a4441'),o=new THREE.Object3D();let cur=-1,P,K,line;
 function school(k){const[,N]=S[k];if(cur===k)return;cur=k;P=seats(N);build(P.rows);const c=S[k][2],tr=Math.max(8,Math.round(Math.sqrt(c)*.48)),w=c*SP/tr/2;
-  P.forEach(p=>{p.key=Math.max(p.d*(B0+12)*1.15/w,p.r/tr*.98);p.u=rnd()});[...P].sort((a,b)=>a.key-b.key).forEach((p,i)=>p.n=i)}
+  P.forEach(p=>{p.key=Math.max(p.d*(B0+12)*1.15/w,p.r/tr*.98);p.u=rnd()});[...P].sort((a,b)=>a.key-b.key).forEach((p,i)=>{p.n=i;if(i===c)K=p.key});
+  // 온 학생 자리를 두르는 흰 테두리
+  if(line)sc.remove(line);const tb=K*w/((B0+12)*1.15),rb=Math.min(P.rows-.4,K*tr/.98),q=[],put=(r,d)=>{const v=at(r,-Math.PI/2+d);q.push(new THREE.Vector3(v[0],v[1]+1.3,v[2]))};
+  for(let i=0;i<=30;i++)put(-.6,-tb+2*tb*i/30);for(let i=1;i<=12;i++)put(-.6+(rb+.6)*i/12,tb);for(let i=1;i<=30;i++)put(rb,tb-2*tb*i/30);for(let i=1;i<12;i++)put(rb-(rb+.6)*i/12,-tb);
+  const cv=new THREE.CatmullRomCurve3(q,true,'catmullrom',.02);line=new THREE.Mesh(new THREE.TubeGeometry(cv,400,.42,8,true),new THREE.MeshBasicMaterial({color:'#ffffff'}));sc.add(line)}
 // 장면: 학교, 빈자리의 생각(null이면 빈 의자, 숫자면 전교생 가운데 탄핵 반대인 사람), 카메라
 const near=[[0,13.5,-5],[0,7.1,-46]],wide=[[0,128,172],[0,0,-21]];
 const SC=[[0,null,near],[0,null,wide],[0,20217,wide],[0,10160,wide],[1,null,wide],[2,null,wide],[3,null,wide],[4,null,wide],[5,null,wide]];
 const f=n=>n.toLocaleString('en')+'명';
-window.draw=x=>{const n=clampI(Math.round(x));const[k,op,[cp,cl]]=SC[n];school(k);const[name,N,v,y,ap]=S[k];cam.position.set(...cp);cam.lookAt(...cl);
+window.draw=x=>{const n=clampI(Math.round(x));const[k,op,[cp,cl]]=SC[n];school(k);line.visible=op!==null;const[name,N,v,y,ap]=S[k];cam.position.set(...cp);cam.lookAt(...cl);
   const rest=P.filter(p=>p.n>=v).sort((a,b)=>a.u-b.u),yes=new Set(op===null?[]:rest.slice(0,op-y).map(p=>p.n)),not={has:i=>i<v-y};   // 찬성하지 않은 학생은 눈에 띄게 앞줄 가운데에 모은다
-  P.forEach((p,i)=>{const q=at(p.r,p.th),in_=p.n<v,g=in_||op!==null;o.position.set(...q);o.lookAt(0,q[1],q[2]*.25);o.scale.setScalar(1);o.updateMatrix();chair.setMatrixAt(i,o.matrix);chair.setColorAt(i,C.copy(E));
+  P.forEach((p,i)=>{const q=at(p.r,p.th),in_=p.n<v,g=in_||op!==null;o.position.set(...q);o.lookAt(0,q[1],q[2]*.25);o.scale.setScalar(1);o.updateMatrix();chair.setMatrixAt(i,o.matrix);chair.setColorAt(i,C.copy(g?D:E));
     o.scale.setScalar(g?1:0.0001);o.updateMatrix();kid.setMatrixAt(i,o.matrix);C.copy(in_?(not.has(p.n)?G:Y):yes.has(p.n)?YP:GP);kid.setColorAt(i,C);
     o.scale.setScalar(in_?1:0.0001);o.translateY(1.32);o.translateX((p.u-.5)*.12);o.updateMatrix();sign.setMatrixAt(i,o.matrix);sign.setColorAt(i,not.has(p.n)?G:Y)});
   [chair,kid,sign].forEach(m=>{m.count=N;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true});
-  const T=n===0?`규탄 찬성 <em>${f(y)}</em>`:n===1?`빈 의자 <em>${(N-v).toLocaleString('en')}개</em>`:n===2?`가정 A · 탄핵 반대 <em>20,217명</em>`:n===3?`가정 B · 탄핵 반대 <em>10,160명</em>`:`${name} <em>${f(v)}</em>`;
-  $('#h').innerHTML=T;$('#s').textContent=n===0?`온 학생 ${f(v)} · 꽉 찬 관중석`:n===1?`계명대 전교생 ${f(N)} 가운데 온 학생은 ${f(v)}`:n<4?'총회에 온 2,238명은 그대로인데, 빈자리의 생각만 바꿨다':`전교생 ${ap?'약 ':''}${f(ap?Math.round(N/100)*100:N)} 가운데 표결한 학생`;
-  const L=op===null?[['#ffb000','규탄 찬성(탄핵 반대)',f(y)],['#00d9bc','찬성 안 함',f(v-y)],['#e8e5e1','미투표',(ap?'약 ':'')+f(ap?Math.round((N-v)/100)*100:N-v)]]:[['#ffb000','온 학생: 탄핵 반대',''],['#f0cf85','미투표: 탄핵 반대라고 가정',''],['#86d3c8','미투표: 다른 생각이라고 가정','']];
-  $('#k').innerHTML=L.map(([c,t,q])=>`<span><i style="background:${c}"></i>${t}${q?` <b>${q}</b>`:''}</span>`).join('');
-  $('#n').textContent=op!==null?'실제 조사가 아닌 가상 계산':`의자 1개 = 학생 1명${ap?' · 전교생은 정족수로 계산한 어림값':''}`;
+  const T=n===0?`규탄 찬성 <em>${f(y)}</em>`:n===1?`빈 의자 <em>${(N-v).toLocaleString('en')}개</em>`:n===2?`만약 빈자리도 <em>같은 생각</em>이라면?`:n===3?`만약 <em>절반만</em> 같은 생각이라면?`:`${name} <em>${f(v)}</em>`;
+  $('#h').innerHTML=T;$('#s').innerHTML=n===0?`온 학생 ${f(v)} · 꽉 찬 관중석`:n===1?`계명대 전교생 ${f(N)} 가운데 온 학생은 ${f(v)}`:n<4?'총회 결과는 똑같이 <b>99.5%</b>':`전교생 ${ap?'약 ':''}${f(ap?Math.round(N/100)*100:N)} 가운데 표결한 학생`;
+  const L=op===null?[['#ffc400','규탄 찬성(탄핵 반대)',f(y)],['#2f7bff','찬성 안 함',f(v-y)],['#f0342a','미투표',(ap?'약 ':'')+f(ap?Math.round((N-v)/100)*100:N-v)]]:[['#ffc400','탄핵 반대',''],['#2f7bff','그 밖의 생각',''],['box','실제로 온 학생 2,238명','']];
+  $('#k').innerHTML=L.map(([c,t,q])=>`<span><i ${c==='box'?'class="x"':`style="background:${c}"`}></i>${t}${q?` <b>${q}</b>`:''}</span>`).join('');
+  $('#n').textContent=op!==null?'테두리 밖은 실제 조사가 아니라 가정한 것':`의자 1개 = 학생 1명${ap?' · 전교생은 정족수로 계산한 어림값':''}`;
   ren.render(sc,cam);$('#c').dataset.t=x.toFixed(3)};
 const clampI=n=>Math.min(SC.length-1,Math.max(0,n));
