@@ -9,7 +9,7 @@ L=[('M',('00B',0,5.12),[('13',1)],'왜 텅\n비었을까?','','m1'),
 ('U',('11.mp4',17.85,21.75),[('11',17.85)],'가게 10곳?',''),
 ('V',('00B',9.3,13.75),[('09',9.6)],'1,000원짜리 어묵',''),
 ('U',('11.mp4',53.3,54.75),[('11',61.5)],'',''),
-('V',('00B',14.1,18.8),[('10',3)],'',''),
+('V',('00B',14.1,18.8),[('10',5.3)],'',''),
 ('V',('00B',19.2,23.08),[('09',12.6)],'',''),
 ('M',('01',0,6.35),[('06',0)],'새벽시장\n이야기','','m4'),
 ('U',('02.mp4',.15,6.35),[('02',.15)],'',''),
@@ -24,7 +24,7 @@ L=[('M',('00B',0,5.12),[('13',1)],'왜 텅\n비었을까?','','m1'),
 ('V',('02',2.9,6.1),[('08',10.4)],'',''),
 ('U',('11.mp4',49.15,52.8),[('11',30)],'1,000원',''),
 ('V',('02',6.95,13.9),[('07',2.2)],'',''),
-('V',('02',14.2,22.4),[('06',0,3),('10',5)],'100개 = 5만 원','재료비를 절반으로 가정'),
+('V',('02',14.2,22.4),[('06',0,3),('10',5.3)],'100개 = 5만 원','재료비를 절반으로 가정'),
 ('V',('02',22.9,29.1),[('07',8.3,1.62),('07*',9.92)],'월 120만 원',''),
 ('V',('02',29.6,36.1),[('10',19.5)],'',''),
 ('M',('02',36.2,40.58),[('09',10)],'아침 8시 30분','평일에 천막을 걷는 시간','m2'),
@@ -35,11 +35,11 @@ L=[('M',('00B',0,5.12),[('13',1)],'왜 텅\n비었을까?','','m1'),
 ('U',('14.m4a',10.65,13.3),[('call',0)],'일요일',''),
 ('U',('14.m4a',20.4,26.95),[('call',0)],'',''),
 ('V',('03',9.9,15.3),[('13',4.2)],'',''),
-('M',('03',15.6,24.3),[('10',2)],'30곳 → 200곳','평일 → 일요일 (대구 중구)','m3'),
+('M',('03',15.6,24.3),[('10',5.3)],'30곳 → 200곳','평일 → 일요일 (대구 중구)','m3'),
 ('V',('03',24.4,30.5),[('11',15.2)],'',''),
 ('U',('15.mp4',1.2,5.15),[('15',1.2)],'',''),
 ('V',('03',30.95,36.65),[('15',16)],'','')]
-L+=[('M',('04',6.76,13.82),[('10',8)],'일요일에는?','2편에서 계속','m1'),
+L+=[('M',('04',6.76,13.82),[('10',12)],'일요일에는?','2편에서 계속','m1'),
 ('M',('04',14.95,20.45),[('09',12)],'여러분 동네는?','댓글로 알려 주세요','m4')]
 def pcm(f):
     p=f+'.wav' if not f.endswith(('mp4','m4a')) else R+f
@@ -74,7 +74,7 @@ def over(i,l):
     im=Image.new('RGBA',(1920,1080),(0,0,0,0));d=ImageDraw.Draw(im)
     if l[0]=='M':
         d.rounded_rectangle((58,58,1022,602),28,outline=(255,255,255,255),width=5)
-        im.alpha_composite(Image.open(l[5]+'c.png'));d=ImageDraw.Draw(im)   # 민이는 패널 앞에
+        im.save(f'v/p{i}.png');im=Image.new('RGBA',(1920,1080),(0,0,0,0));d=ImageDraw.Draw(im)   # 순서: 패널 테두리 → 움직이는 민이(comp.py의 h번호.mov) → 글자
         q=l[3].split('\n');z=fit(l[3],1000,190 if len(q)==1 else 180 if not l[4] else 158)
         ys={(1,1):[765],(2,0):[725,935],(2,1):[700,870]}[len(q),int(bool(l[4]))]
         for y,x in zip(ys,q): text(d,(540,y),x,z,'mm','#FFD84A')
@@ -95,8 +95,8 @@ def shot(i):
         fc.append(f'[{j}:v]fps={FPS},trim=end_frame={m},setpts=PTS-STARTPTS,scale={size}:flags=lanczos,setsar=1,format=yuv420p[c{j}]')
     k=len(l[2]);fc.append(''.join(f'[c{j}]' for j in range(k))+f'concat=n={k}:v=1[x]')
     # 민이 장면: 뒤는 같은 시장 영상을 흐리고 어둡게, 왼쪽은 또렷한 패널
-    fc.append(('[x]split[p][q];[q]scale=160:90,gblur=sigma=5,scale=1920:1080:flags=bicubic,eq=brightness=-0.06:saturation=0.9[b];[p]scale=960:540:flags=lanczos[s];[b][s]overlay=60:60[y];' if l[0]=='M' else '[x]null[y];')+f'[y][{k}:v]overlay=0:0:eof_action=repeat,format=yuv420p[o]')
-    r=subprocess.run(['ffmpeg','-v','error','-y',*inp,'-i',f'v/o{i}.png','-filter_complex',';'.join(fc),'-map','[o]','-frames:v',str(n),'-an','-c:v','libx264','-preset','veryfast','-crf','19','-threads','2',f'v/s{i:02}.mp4'],capture_output=True,text=True)
+    fc.append(('[x]split[p][q];[q]scale=160:90,gblur=sigma=5,scale=1920:1080:flags=bicubic,eq=brightness=-0.06:saturation=0.9[b];[p]scale=960:540:flags=lanczos[s];[b][s]overlay=60:60[y];' if l[0]=='M' else '[x]null[y];')+(f'[y][{k}:v]overlay=0:0:eof_action=repeat[y1];[y1][{k+1}:v]overlay=0:0:eof_action=repeat[y2];[y2][{k+2}:v]overlay=0:0:eof_action=repeat,format=yuv420p[o]' if l[0]=='M' else f'[y][{k}:v]overlay=0:0:eof_action=repeat,format=yuv420p[o]'))
+    r=subprocess.run(['ffmpeg','-v','error','-y',*inp,*(['-i',f'v/p{i}.png','-i',f'v/h{i}.mov'] if l[0]=='M' else []),'-i',f'v/o{i}.png','-filter_complex',';'.join(fc),'-map','[o]','-frames:v',str(n),'-an','-c:v','libx264','-preset','veryfast','-crf','19','-threads','2',f'v/s{i:02}.mp4'],capture_output=True,text=True)
     if r.returncode: sys.exit(f'{i} {r.stderr[:500]}')
 subprocess.run(['ffmpeg','-v','error','-y','-ss','9.92','-i',R+'07.mp4','-vf','crop=640:360:560:0','-frames:v','1','sign.png'],check=True)
 with ThreadPoolExecutor(3) as p: list(p.map(shot,[i for i in range(len(L)) if 'ONLY' not in os.environ or str(i) in os.environ['ONLY'].split(',')]))
