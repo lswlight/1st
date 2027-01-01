@@ -1,7 +1,7 @@
 """녹음을 새 순서로 잇는다: python3 목소리.py <전체 녹음 wav(8:10)> <나올 wav>"""
 import subprocess, sys
 import 컷 as K
-t, seg = 0, list(K.INTRO)
+t, seg = 0, list(K.INTRO.values())
 for n, d in K.ALL.items():
     if n > 8 and n not in K.SKIP: seg.append((t, d))
     t += d
