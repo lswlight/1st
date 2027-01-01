@@ -10,7 +10,7 @@ def txt(d,t,x,y,mx,c,w=1130):
     f=fit(t,mx,w);d.text((x+7,y+9),t,font=f,fill=K,stroke_width=20,stroke_fill=K,anchor='lt');d.text((x,y),t,font=f,fill=c,stroke_width=16,stroke_fill=K,anchor='lt');return y+f.size
 def tag(d,t,x,y,s,bg=Y,fg='#111111'):
     f=ImageFont.truetype(FP,s);w=f.getlength(t);d.rounded_rectangle((x,y,x+w+70,y+s*1.42),18,fill=bg);d.text((x+35,y+s*.71),t,font=f,fill=fg,anchor='lm')
-im=base();d=ImageDraw.Draw(im);tag(d,'공공기관 지방 이전',60,60,112);txt(d,'연봉 1억 3천',60,275,230,Y);txt(d,'그래도 떠난다?',60,545,210,W);im.save(OUT+'/썸네일_2판_1.jpg',quality=94)
+im=base();d=ImageDraw.Draw(im);tag(d,'공공기관 지방 이전',60,60,112);txt(d,'연봉 1억 3천',60,275,230,Y);txt(d,'그래도 퇴사?',60,545,230,W);im.save(OUT+'/썸네일_2판_1.jpg',quality=94)
 im=base();d=ImageDraw.Draw(im);txt(d,'회사가',60,65,250,W);txt(d,'지방으로 간다',60,325,230,W);txt(d,'연봉 1억 3천도 퇴사?',60,620,190,Y,1010);im.save(OUT+'/썸네일_2판_2.jpg',quality=94)
 im=base();d=ImageDraw.Draw(im);tag(d,'공공기관 지방 이전',60,60,112);txt(d,'어디가 제일 좋을까?',60,290,240,W)
 for i,g in enumerate('SABCD'):
