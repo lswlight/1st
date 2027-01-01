@@ -30,8 +30,11 @@ def C():
     im=Image.new('RGB',(1920,1080),(6,7,13));p=f.resize((2304,1296),Image.LANCZOS);im.paste(p,(-345,290))
     im=grade(im,b=1.08);m=np.zeros((1080,1920,4),np.uint8);y=np.arange(1080);m[...,:3]=(6,7,13);m[...,3]=(np.clip(1-(y-290)/130,0,1)*255)[:,None];k=Image.fromarray(m);im.alpha_composite(k)
     text(im,70,60,'상인들은',900,W,210);text(im,70,275,'다 어디로 갔을까?',1500,Y,250);return im
+def D():   # Lee 문구(2027-01-01)
+    im=grade(frame('10',7.3),b=1.1);top(im);mini(im,'m2',1.32,-545,-10)
+    text(im,60,64,'평일 새벽시장',1000,W);text(im,60,278,'백만 원은 벌까?',1130,Y);return im
 O=[]
-for n,f in zip('ABC',(A,B,C)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'1편_썸네일_{n}.jpg',quality=93);O.append(im)
+for n,f in zip('ABCD',(A,B,C,D)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'1편_썸네일_{n}.jpg',quality=93);O.append(im)
 s=Image.new('RGB',(1940,760),(24,24,24))
 for i,im in enumerate(O):
     s.paste(im.resize((640,360)),(i*650,0));t=im.resize((320,180),Image.LANCZOS);ImageDraw.Draw(t).rectangle((270,155,314,174),fill=(0,0,0));s.paste(t,(i*650,380));h=im.resize((320,180));h.paste((60,60,60),(0,90,320,180));s.paste(h,(i*650+322,380))
