@@ -21,12 +21,12 @@ L=[('P','q00',[('072545',.2,1.5),(M_,88.7)],''),   # 썸네일과 같은 화면�
 ('U','ue',[('070247',6.7)],'',8),
 ('U','uf',[('070247',31.3)],'',9),
 ('V','q04',[(M_,158.2,2.4),(M_,264.6)],'',10),
-('M','q05',[('072545',.3)],'뭐부터 먹지?','t5',11),
+('M','q05',[('072545',.3)],'뭐부터 먹지?','h5'),
 ('U','ug',[(M_,21.9)],'',12),
 ('V','q06',[('073021',6.6,3.2),('072545',2.9)],'꼬치오뎅'),
 ('V','q07',[('073021',14.9)],'배추전'),
 ('S',2.8,[('073021',19.44)],''),
-('V','r03',[(M_,127.6)],'시사모 튀김'),
+('V','r03',[(M_,127.6)],'열빙어 튀김'),
 ('V','q08',[(M_,100.6,2.1),('072050',18)],'염통꼬치'),
 ('V','r06',[('072050',10)],''),
 ('S',2.8,[('072050',30.4)],''),
@@ -67,8 +67,9 @@ L=[('P','q00',[('072545',.2,1.5),(M_,88.7)],''),   # 썸네일과 같은 화면�
 ('U','ur',[(M_,164.9)],''),
 ('U','uk',[('071354',5)],'일요일은?',28),
 ('V','q18',[(M_,168.6,2.0),('071703',4)],'',29),
-('M','q19',[('073021',7.4,2.6),('071508',.4)],'뭐부터 드실래요?','t19',30)]
-OLD={i:l[-1] for i,l in enumerate(L) if isinstance(l[-1],int)};KEY={(l[1] if l[0]!='S' else f'S{i}'):i for i,l in enumerate(L)}
+('M','q19',[('073021',7.4,2.6),('071508',.4)],'뭐부터 드실래요?','h19'),
+('E',3.0,[],'')]   # 구독·좋아요 장표: 사이버캡 편과 같은 민이 윙크 셀카 + 단추(Lee)
+OLD={i:l[-1] for i,l in enumerate(L) if isinstance(l[-1],int)};KEY={(l[1] if l[0] not in 'SE' else f'S{i}'):i for i,l in enumerate(L)}
 HIDE={};ZOOM={};YMAX={};DRIVE=set();YMAX={(0,0):0,(0,1):430,(KEY['r21'],0):480,(KEY['r08'],0):430,(KEY['r10'],0):330}
 FOOD={KEY[k] for k in ('q06','q07','q08','r06','q09','r07','r05','r12','r13','uq')}|{i for i,l in enumerate(L) if l[0]=='S' and l[2][0][0]!=M_}
 if os.path.exists('2편_초안2_가릴자리.py'): exec(open('2편_초안2_가릴자리.py').read())
@@ -82,8 +83,9 @@ A=[];T=[];t=0
 for l in L:
     if l[0]=='S':   # 현장 소리만
         n=round(l[1]*FPS);v=l[2][0];z=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-ss',str(v[1]),'-t',str(l[1]+.1),'-i',R+v[0]+'.mp4','-vn','-ac','1','-ar',str(SR),'-af','highpass=f=90','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float)[:n*SR//FPS].copy();z*=10**(-23/20)/np.sqrt((z**2).mean());z=np.clip(z,-.7,.7);k=SR//6;z[:k]*=np.linspace(0,1,k);z[-k:]*=np.linspace(1,0,k);A.append(z);T.append((t,n));t+=n;continue
+    if l[0]=='E': n=round(l[1]*FPS);A.append(np.zeros(n*SR//FPS));T.append((t,n));t+=n;continue
     y=seg(l[1]);n=round((len(y)/SR+(.3 if l[0]=='U' else .42))*FPS);z=np.zeros(n*SR//FPS);a=int(.12*SR);z[a:a+len(y)]=y[:len(z)-a];A.append(z);T.append((t,n));t+=n
-a=np.concatenate(A);g=np.repeat([0. if l[0] in 'US' else 1. for l in L],[len(z) for z in A]);g=np.convolve(g,np.ones(SR//8)/(SR//8),'same');a+=np.resize(loop,len(a))*g
+a=np.concatenate(A);g=np.repeat([0. if l[0] in 'US' else 1. for l in L],[len(z) for z in A]);g=np.convolve(g,np.ones(SR//8)/(SR//8),'same');a+=np.resize(loop,len(a))*g;k=int(1.2*SR);a[-k:]*=np.linspace(1,0,k)
 q=wave.open('a3.wav','wb');q.setparams((1,2,SR,0,'NONE',''));q.writeframes((a*32767).clip(-32767,32767).astype('<i2').tobytes());q.close()
 W,Y,G='#FFFFFF','#FFD92E','#4DF08A'
 def big(parts,w,mx=400,rot=-2.5,sh=.14,st=.085):   # 썸네일과 같은 두껍고 기울어진 글씨
@@ -121,7 +123,16 @@ def blur(im,x,y,w,h,ov=1):
     if ov: cv2.ellipse(m,((x1-x0)//2,(y1-y0)//2),((x1-x0)//2,(y1-y0)//2),0,0,360,1,-1)
     else: m[:]=1
     m=cv2.GaussianBlur(m,(0,0),3)[...,None];im[y0:y1,x0:x1]=(c*(1-m)+k*m).astype(np.uint8)
+def card(i):   # 사진은 아주 천천히 커지고, 단추는 0.15초에 톡 나타난다
+    n=T[i][1];b=cv2.cvtColor(np.asarray(Image.open('wink.png').convert('RGB').resize((1920,1081),Image.LANCZOS).crop((0,0,1920,1080))),cv2.COLOR_RGB2BGR);u=np.asarray(Image.open('btn.png').convert('RGBA')).astype(np.float32);u=cv2.copyMakeBorder(u,0,660,0,920,cv2.BORDER_CONSTANT);u[...,:3]*=u[...,3:]/255
+    e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','30','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','18','-threads','2','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-color_range','tv',f'v3/s{i:02}.mp4'],stdin=subprocess.PIPE)
+    for k in range(n):
+        tt=k/FPS;z=1+.02*tt/3;f=cv2.warpAffine(b,np.float32([[z,0,1400*(1-z)],[0,z,400*(1-z)]]),(1920,1080),flags=cv2.INTER_LINEAR).astype(np.float32);q=np.clip((tt-.15)/.3,0,1);s_=0 if q==0 else 1+1.9*(q-1)**3+.9*(q-1)**2   # 살짝 튀며 멈춤
+        if s_>0: s_*=1.0;m=cv2.warpAffine(u,np.float32([[s_,0,430*(1-s_)+40],[0,s_,175*(1-s_)+40]]),(1920,1080),flags=cv2.INTER_AREA);f=f*(1-m[...,3:]/255)+m[...,2::-1]
+        e.stdin.write(f.clip(0,255).astype(np.uint8).tobytes())
+    e.stdin.close();e.wait();print(i,'장표',n/30,flush=True)
 def shot(i):
+    if L[i][0]=='E': return card(i)
     l=L[i];n=T[i][1];F=[];S_=[];B=[];det=cv2.FaceDetectorYN.create('yunet.onnx','',(1600,900),.42,.3,500)
     dt=cv2.FaceDetectorYN.create('yunet.onnx','',(1280,1080),.42,.3,500)
     wd=words(l);wa=wd[...,3]/255.;wc=wd[...,2::-1]

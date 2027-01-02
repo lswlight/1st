@@ -17,6 +17,7 @@ T=np.array([[17,20],[58,20],[37.5,40]])*2.8
 def mat(p):
     a,b=T-T.mean(0),p-p.mean(0);d=(a*a).sum();c=(a*b).sum()/d;s=(a[:,0]*b[:,1]-a[:,1]*b[:,0]).sum()/d;Q=np.array([[c,-s],[s,c]]);return Q@np.diag([210/256,280/256]),p.mean(0)-Q@T.mean(0)
 def crop(ph):
+    if os.path.exists(f'{ph}closed.png'): return Image.open(f'{ph}closed.png').convert('RGB')   # 입 다문 얼굴이 있으면 그것을 바탕으로: 쉬는 동안 입이 닫힌다
     M,o=mat(np.array(FACE[ph],float));return Image.open(f'../ep1/{ph}.png').convert('RGB').resize((1920,1081),Image.LANCZOS).transform((256,256),Image.AFFINE,(M[0,0],M[0,1],o[0],M[1,0],M[1,1],o[1]),Image.BICUBIC)
 if __name__=='__main__':
     wm=WhisperModel.from_pretrained('wh').encoder.eval();fe=WhisperFeatureExtractor.from_pretrained('wh');last=[];wm.layers[-1].register_forward_hook(lambda m,i,o:last.append(o[0] if isinstance(o,tuple) else o))
