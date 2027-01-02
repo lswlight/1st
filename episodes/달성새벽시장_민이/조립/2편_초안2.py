@@ -7,7 +7,7 @@ R='../raw2/';SR=48000;FPS=30
 # 종류에 S(현장 소리만), C(수요일|토요일 나란히)를 더함. 화면 네 번째 값: {'sp':재생 속도, 'cr':(왼쪽,위,확대)} — 글자·번호가 있는 쪽을 화면 밖으로 뺀다.
 # 맨 끝 숫자 = 초안 1의 장면 번호(그대로 쓰는 장면)
 M_='070708'
-L=[('P','q00',[('072545',.2)],'',0),
+L=[('P','q00',[('072545',.2,1.5),(M_,88.7)],''),   # 썸네일과 같은 화면은 1.5초만, 그 뒤는 시장 화면을 꽉 차게(Lee)
 ('V','q01',[('../raw/10',5.3)],'수요일',1),
 ('U','ua',[(M_,13.2)],'토요일',2),
 ('V','q02',[(M_,138.2)],'토요일은 다를까?',3),
@@ -69,7 +69,7 @@ L=[('P','q00',[('072545',.2)],'',0),
 ('V','q18',[(M_,168.6,2.0),('071703',4)],'',29),
 ('M','q19',[('073021',7.4,2.6),('071508',.4)],'뭐부터 드실래요?','t19',30)]
 OLD={i:l[-1] for i,l in enumerate(L) if isinstance(l[-1],int)};KEY={(l[1] if l[0]!='S' else f'S{i}'):i for i,l in enumerate(L)}
-HIDE={};ZOOM={};YMAX={};DRIVE=set();YMAX={(KEY['r21'],0):480,(KEY['r08'],0):430,(KEY['r10'],0):330}
+HIDE={};ZOOM={};YMAX={};DRIVE=set();YMAX={(0,0):0,(0,1):430,(KEY['r21'],0):480,(KEY['r08'],0):430,(KEY['r10'],0):330}
 FOOD={KEY[k] for k in ('q06','q07','q08','r06','q09','r07','r05','r12','r13','uq')}|{i for i,l in enumerate(L) if l[0]=='S' and l[2][0][0]!=M_}
 if os.path.exists('2편_초안2_가릴자리.py'): exec(open('2편_초안2_가릴자리.py').read())
 def rd(f):
@@ -125,6 +125,7 @@ def shot(i):
     l=L[i];n=T[i][1];F=[];S_=[];B=[];det=cv2.FaceDetectorYN.create('yunet.onnx','',(1600,900),.42,.3,500)
     dt=cv2.FaceDetectorYN.create('yunet.onnx','',(1280,1080),.42,.3,500)
     wd=words(l);wa=wd[...,3]/255.;wc=wd[...,2::-1]
+    if l[0]=='P': q=Image.new('RGBA',(1920,1080));lay(q,big([('2탄 (토요일)',G)],1500,230),60,40);q=np.asarray(q).astype(np.float32);wa2=q[...,3]/255.;wc2=q[...,2::-1]
     if l[0]=='P': mn=np.asarray(Image.open('n5c.png'));mov=None
     if l[0]=='M': mov=SP(['ffmpeg','-v','error','-i',f'v/{l[4]}.mov','-f','rawvideo','-pix_fmt','rgba','-'])
     e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','30','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','18','-threads','2','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-color_range','tv',f'v3/s{i:02}.mp4'],stdin=subprocess.PIPE)
@@ -138,6 +139,7 @@ def shot(i):
                 ts=[c[0] for c in h];tt=k/FPS
                 if ts[0]-.05<=tt<=ts[-1]+.05: blur(im,*[np.interp(tt,ts,[c[q] for c in h]) for q in (1,2,3,4)],ov=0)
         f=im.astype(np.float32);tt=k/FPS
+        if l[0]=='P' and tt>=1.5: e.stdin.write(put(f,wc2,wa2).clip(0,255).astype(np.uint8).tobytes());return
         if l[0]=='P':   # 썸네일과 같은 화면. 민이는 숨 쉬듯 아주 작게만 움직인다
             z=1.45*(1+.012*min(tt/4,1));M=np.float32([[z,0,1560-1498*z+1],[0,z,8-8*z]]);m=cv2.warpAffine(mn,M,(1920,1080),flags=cv2.INTER_LINEAR);f=put(f,m[...,2::-1].astype(np.float32),m[...,3]/255.)
         if l[0]=='M':
