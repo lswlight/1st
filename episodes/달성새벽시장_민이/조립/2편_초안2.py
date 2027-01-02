@@ -2,6 +2,7 @@
 import subprocess,os,shutil,sys,numpy as np,wave,cv2
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
+import itertools;from flow import slow
 R='../raw2/';SR=48000;FPS=30
 # 종류(P 오뎅 먹는 민이 / M 말하는 민이 / V 목소리 / U 본인), 소리, 화면[(클립,시작,초)], 큰글자
 # 종류에 S(현장 소리만), C(수요일|토요일 나란히)를 더함. 화면 네 번째 값: {'sp':재생 속도, 'cr':(왼쪽,위,확대)} — 글자·번호가 있는 쪽을 화면 밖으로 뺀다.
@@ -48,7 +49,7 @@ L=[('P','q00',[('072545',.2,1.5),(M_,88.7)],''),   # 썸네일과 같은 화면�
 ('V','q13',[('073236',13)],'',20),
 ('U','uq',[('073236',18)],''),
 ('V','r13',[(M_,234.2,4.1,{'sp':.6})],''),
-('V','r20',[(M_,83.45,3.6,{'sp':.5})],''),
+('V','r20',[(M_,83.9,3.6,{'sp':.45})],''),
 ('V','r10',[(M_,144.9,3.5,{'sp':.53})],'빵 수레'),
 ('U','un',[(M_,147.7)],''),
 ('V','q14',[(M_,202.4)],'',21),
@@ -110,8 +111,9 @@ def frames(vs,n):
     left=n
     for j,v in enumerate(vs):
         m=left if j==len(vs)-1 else round(v[2]*FPS);left-=m;o=v[3] if len(v)>3 else {}
-        p=SP(['ffmpeg','-v','error',*(['-noautorotate'] if 'raw/10' in v[0] else []),'-ss',str(v[1]),'-i',R+v[0]+'.mp4','-vf',SDR+(f',setpts=PTS/{o["sp"]}' if 'sp' in o else '')+(f',crop=iw/{o["cr"][2]}:ih/{o["cr"][2]}:iw*{o["cr"][0]}:ih*{o["cr"][1]}' if 'cr' in o else '')+f',fps={FPS},scale=1920:1080,tpad=stop_mode=clone:stop_duration=3,scale=in_color_matrix=bt709:in_range=tv,format=bgr24','-frames:v',str(m),'-f','rawvideo','-'])
-        for _ in range(m): yield j,np.frombuffer(p.stdout.read(1920*1080*3),np.uint8).reshape(1080,1920,3)
+        p=SP(['ffmpeg','-v','error',*(['-noautorotate'] if 'raw/10' in v[0] else []),'-ss',str(v[1]),'-i',R+v[0]+'.mp4','-vf',SDR+(f',crop=iw/{o["cr"][2]}:ih/{o["cr"][2]}:iw*{o["cr"][0]}:ih*{o["cr"][1]}' if 'cr' in o else '')+f',fps={FPS},scale=1920:1080,tpad=stop_mode=clone:stop_duration=3,scale=in_color_matrix=bt709:in_range=tv,format=bgr24','-frames:v',str(int(m*o.get('sp',1))+4),'-f','rawvideo','-'])
+        g=(np.frombuffer(p.stdout.read(1920*1080*3),np.uint8).reshape(1080,1920,3) for _ in range(int(m*o.get('sp',1))+4))
+        for x in (slow(g,m,o['sp']) if 'sp' in o else itertools.islice(g,m)): yield j,x
         p.stdout.close();p.wait()
 def both(vs,n):   # 왼쪽 수요일 | 오른쪽 토요일
     for (_,x),(_,y) in zip(frames([vs[0]],n),frames([vs[1]],n)):
