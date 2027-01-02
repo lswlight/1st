@@ -73,11 +73,13 @@ def tail(im,ph,sc,cx,y):
 def P():
     im=scene(0,0,1920);f=np.array(im.convert('RGB'));f=np.hstack([f[:,560:1740],cv2.resize(f[:,1740:],(740,1080),interpolation=cv2.INTER_CUBIC)]);im=Image.fromarray(f).convert('RGBA')
     tail(im,'n5',1.25,1420,205);return im
-def Q():
+def R():   # 가격 없이. 어묵 솥 + 한입 먹는 민이
     f=fr('072545',.3).crop((60,0,1500,810)).resize((1920,1080),Image.LANCZOS);im=grade(f,c=1.15,s=1.35,b=1.15)
-    tail(im,'n6',1.22,1400,235);lay(im,big([('오뎅 2개',W)],560,rot=-5),215,310);lay(im,big([('1,000원',Y)],690,rot=-5),120,475);return im
+    low(im,700,1000,170);put(im,'n5',1.34,1420,215)
+    lay(im,big([('달성공원 ',W),('새벽시장',Y)],1985),-22,-22)
+    lay(im,big([('2탄',W)],560),10,455);lay(im,big([('(토요일)',Y)],1000),-10,755);return im
 O=[]
-for n,f in zip('PQ',(P,Q)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'2편_썸네일_{n}.jpg',quality=93);O.append(im)
+for n,f in zip('R',(R,)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'2편_썸네일_{n}.jpg',quality=93);O.append(im)
 s=Image.new('RGB',(2400,640),(24,24,24))
 for i,im in enumerate(O): s.paste(im.resize((790,444)),(i*800,0));s.paste(im.resize((320,180),Image.LANCZOS),(i*800,455))
 s.save('sheet2.jpg',quality=92)
