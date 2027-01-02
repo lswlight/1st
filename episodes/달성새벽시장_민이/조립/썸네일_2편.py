@@ -75,9 +75,9 @@ def P():
     tail(im,'n5',1.25,1420,205);return im
 def R():   # 가격 없이. 어묵 솥 + 한입 먹는 민이
     f=fr('072545',.3).crop((60,0,1500,810)).resize((1920,1080),Image.LANCZOS);im=grade(f,c=1.15,s=1.35,b=1.15)
-    low(im,700,1000,170);put(im,'n5',1.34,1420,215)
-    lay(im,big([('달성공원 ',W),('새벽시장',Y)],1985),-22,-22)
-    lay(im,big([('2탄',W)],560),10,455);lay(im,big([('(토요일)',Y)],1000),-10,755);return im
+    low(im,760,1000,170);put(im,'n5',1.45,1545,0)
+    lay(im,big([('달성공원',W)],1230),-18,-14);lay(im,big([('새벽시장',Y)],1230),-18,352)
+    lay(im,big([('2탄 ',W),('(토요일)',Y)],1130),-8,752);return im
 O=[]
 for n,f in zip('R',(R,)): im=f().convert('RGB').resize((1280,720),Image.LANCZOS);im.save(f'2편_썸네일_{n}.jpg',quality=93);O.append(im)
 s=Image.new('RGB',(2400,640),(24,24,24))
